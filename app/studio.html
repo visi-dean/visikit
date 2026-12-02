@@ -85,7 +85,8 @@ body.templating .stage{align-items:start;padding-top:48px}
 .chip2[aria-pressed=true]{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
 .qfee{margin:0;padding:10px 14px;border-radius:12px;background:var(--card);font-size:13.5px}.qfee.warn{color:var(--ink);border-left:3px solid var(--orange)}
 .qsec .btns{display:flex;gap:10px;flex-wrap:wrap}
-.q.wide{grid-column:1/-1}.q-title .field{font-weight:500}.req{color:var(--bad);font-style:normal}
+.q.wide{grid-column:1/-1}.q-title .field{font-weight:500}
+.field.locked{background:var(--pill);color:var(--soft);border-color:transparent;cursor:default;pointer-events:none;box-shadow:none}.req{color:var(--bad);font-style:normal}
 .hs{display:grid;gap:8px}.hs-row{display:flex;gap:8px;align-items:center}.hs-row .field{flex:1;min-width:0}
 .hs-busy{animation:cdot 1.2s ease-in-out infinite}
 .hs-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -2116,11 +2117,11 @@ async function logoFind(f) {
 }
 // Document name, written for them as they fill the form: "[client name] x Visibuild_[template]_[month], [year]".
 function autoTitle(tpl, a) {
-  const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'long' })}, ${d.getFullYear()}`, name = tpl.name.replace(/^One-pager: /, '');
+  const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${d.getFullYear()}`, name = tpl.name.replace(/^One-pager: /, '').split(':')[0].trim();
   const client = st.audience === 'external' ? (a.client || '').trim() : '';
   return `${client ? `${client} x ` : ''}Visibuild_${name}_${when}`;
 }
-const titleFor = (tpl, a) => (a.titleTouched && (a.title || '').trim()) || autoTitle(tpl, a);
+const titleFor = (tpl, a) => autoTitle(tpl, a);   // set for them, not editable
 function questionsFor(tpl) {
   const ext = st.audience === 'external', k = tpl.key, Q = [];
   if ((tpl.type === 'pitch_deck' || tpl.type === 'proposal') && ext) {
@@ -2142,12 +2143,12 @@ function questionsFor(tpl) {
     if (k === 'tpl-op-module') Q.push({ k: 'module', type: 'choice', label: 'Module', opts: MODULES.map((x) => [x, x]), def: 'Inspections' });
     if (['tpl-op-why', 'tpl-op-onboarding', 'tpl-op-pricing', 'tpl-op-tickets'].includes(k)) Q.push({ k: 'clientType', type: 'choice', label: 'Who it’s for', opts: [['gc', 'General contractor or client'], ['partner', 'Trade partner']], def: 'gc' });
   }
-  Q.unshift({ k: 'title', type: 'title', label: 'Document name', wide: true, help: 'Filled in for you as you go. Change it if you need to.' });
+  Q.unshift({ k: 'title', type: 'title', label: 'Document name', wide: true, help: 'Set automatically from the client, template and date.' });
   return Q;
 }
 function fieldNode(q, a, rerender) {
   const f = st.flow;
-  if (q.type === 'title') { const tpl = st.lib?.get(f.tpl); return h('input', { class: 'field', id: 'q-title', value: tpl ? titleFor(tpl, a) : '', oninput: (e) => { a.title = e.target.value; a.titleTouched = !!e.target.value.trim(); } }); }
+  if (q.type === 'title') { const tpl = st.lib?.get(f.tpl); return h('input', { class: 'field locked', id: 'q-title', readonly: true, tabindex: -1, 'aria-readonly': 'true', value: tpl ? titleFor(tpl, a) : '' }); }
   if (q.type === 'select') return h('select', { class: 'field', id: `q-${q.k}`, onchange: (e) => { a[q.k] = e.target.value; rerender(); } }, h('option', { value: '', text: 'Choose…' }), ...q.opts.map(([v, l]) => h('option', { value: v, selected: a[q.k] === v }, l)));
   if (q.type === 'cs') {
     if (!st.team) { loadTeam().then(rerender).catch(() => { st.team = []; rerender(); }); return h('select', { class: 'field', id: 'q-cs-0', disabled: true }, h('option', { text: 'Loading team…' })); }
@@ -2193,7 +2194,7 @@ function fieldNode(q, a, rerender) {
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Remove project', onclick: () => { a.projects.splice(i, 1); rerender(); } }, '×'));
     return h('div', { class: 'projs', id: 'q-projects' }, ...a.projects.map(row), h('button', { type: 'button', class: 'pill add', id: 'proj-add', onclick: () => { a.projects.push({ name: '', start: '', end: '' }); rerender(); } }, '+ Add project'));
   }
-  if (q.type === 'text') { const i = h('input', { class: 'field', id: `q-${q.k}`, placeholder: q.ph || '', value: a[q.k] ?? q.def ?? '', oninput: (e) => { a[q.k] = e.target.value; if (q.k === 'client' && !a.titleTouched) { const tpl = st.lib?.get(f.tpl), ti = $('q-title'); if (tpl && ti) ti.value = autoTitle(tpl, a); } }, onchange: () => { if (q.k === 'turnover') rerender(); } }); return i; }
+  if (q.type === 'text') { const i = h('input', { class: 'field', id: `q-${q.k}`, placeholder: q.ph || '', value: a[q.k] ?? q.def ?? '', oninput: (e) => { a[q.k] = e.target.value; if (q.k === 'client') { const tpl = st.lib?.get(f.tpl), ti = $('q-title'); if (tpl && ti) ti.value = autoTitle(tpl, a); } }, onchange: () => { if (q.k === 'turnover') rerender(); } }); return i; }
   if (q.type === 'choice') return h('div', { class: 'seg', id: `q-${q.k}`, role: 'radiogroup' }, ...q.opts.map(([v, l]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String((a[q.k] ?? q.def) === v), 'aria-pressed': String((a[q.k] ?? q.def) === v), 'data-v': v, onclick: () => { a[q.k] = v; rerender(); } }, l)));
   if (q.type === 'chips') { const cur = a[q.k] || []; return h('div', { class: 'qchips', id: `q-${q.k}` }, ...q.opts.map((v) => h('button', { type: 'button', class: 'chip2', 'aria-pressed': String(cur.includes(v)), onclick: () => { a[q.k] = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]; rerender(); } }, cur.includes(v) ? `${cur.indexOf(v) + 1}. ${v}` : v))); }
 }

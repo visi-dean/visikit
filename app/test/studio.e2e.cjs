@@ -378,7 +378,8 @@ function mockRuntime({ uid, people }) {
   ok((await alice.$$eval('#q-ctype option', (e) => e.map((x) => x.textContent))).includes('Head contractor'), 'Type uses the region’s language (Australia: head contractor)');
   ok((await alice.$eval('#tq .qgrid', (g) => g.firstElementChild.textContent)).startsWith('Document name'), 'Document name sits at the top of the form');
   await alice.fill('#q-client', 'Mirvac');
-  const docName = `Mirvac x Visibuild_Client proposal_${new Date().toLocaleDateString('en-AU', { month: 'long' })}, ${new Date().getFullYear()}`;
+  const docName = `Mirvac x Visibuild_Client proposal_${new Date().toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${new Date().getFullYear()}`;
+  ok((await alice.getAttribute('#q-title', 'readonly')) !== null, 'the document name can’t be edited');
   ok((await alice.inputValue('#q-title')) === docName, 'the document name fills itself in as the client is typed: ' + docName);
   await alice.selectOption('#q-ctype', 'head'); await alice.click('#q-stage [data-v="pilot"]');
   await alice.click('#hs-find'); await alice.waitForSelector('#tq .ins');
