@@ -1,6 +1,6 @@
 # Collateral Studio — Development Record
 
-**Current stage:** Stage 1 complete. The access preview is published and waits on a test with two real accounts ([ARCHITECTURE.md §9](ARCHITECTURE.md#9-what-you-need-to-do)). Stage 2 needs the Claude Design references.
+**Current stage:** Stage 2 (visual foundation) in progress. The app shell follows your two references and is live at the published link. Next: your feedback on the shell, then the two-account test and the remaining Stage 2 screens.
 
 ## Completed and verified
 
@@ -8,15 +8,18 @@
 |---|---|
 | Artifact runtime capability assessment | ARCHITECTURE.md §1–2 |
 | Claude-sign-in-only access design: encrypted documents, per-person keys, admin key store, platform write rules | ARCHITECTURE.md §2–3, §7 |
-| Access preview app (profile chip, my collateral, shared with me, share view/comment/edit, live edits, admin company view, archive/restore/purge, install as app) | `app/access-preview.html`, published at https://claude.ai/artifact/G1BdC8f6XxZ3Y1N5NAdYBc |
-| 22 browser checks with three simulated people under the same rules | `node app/test/preview.e2e.cjs` |
+| Access foundation (profile chip, private documents, view/comment/edit sharing, live edits, admin company view, archive/restore/purge, install as app) | now part of `app/studio.html` |
+| Stage 2 shell: opening canvas with four cards, auto-hiding dock (AI prompt, Home, My collateral, Create, Shared, Library, Account), pop-outs for each item, document view with sharing | `app/studio.html`, published at the same link (version 2) |
+| AI create (Option C): describes a need, AI picks one collateral type, title and client, never invents facts; prompts logged for admins | `app/studio.html`, `ailog` rule verified live |
+| 27 browser checks with three simulated people under the same rules, including dock auto-hide, pop-outs, AI create and phone/side-panel widths | `node app/test/studio.e2e.cjs` |
 | Live platform rule check: team members can't read others' keys or write their documents; admins can read keys | ArtifactData checks after publishing, 2 Dec 2026 |
 | Reference permission model in Postgres (v1 fallback), 40 tests | `backend/` |
 
 ## Not yet done
 
-- Two-real-account test of the preview (needs org sharing at Contributor).
-- Stage 2 visual foundation (needs Claude Design references).
+- Two-real-account test (needs org sharing at Contributor).
+- Stage 2 remainder: Admin Studio shell, Library browsing layout, editor layout (left pages panel, canvas, right properties panel), notifications.
+- Brand: Visibuild logo, colours and fonts are placeholders until you provide them.
 - Stages 4–9: page editor with per-element merge, compact storage format, templates and brand admin, AI, Notion curation, comments and notifications, export, reporting, changelog.
 - Check whether non-editor uploads (`assets` upload for Contributors) are enabled for Visibuild.
 - Storage-usage meter and early warning for admins.
@@ -43,3 +46,6 @@ See ARCHITECTURE.md §6: 25,000-record cap (about 5,000–6,000 documents); uplo
 | D12 | Owners, admins and "Can edit" sharees can duplicate; the copy is theirs | Product owner decision, 2 Dec 2026 |
 | D13 | Uploads private to the uploader and admins; client logos stay with their document | Brief §7, §13 |
 | D14 | v1 Supabase design kept as fallback | Migration path if storage limits bite |
+| D15 | Navigation is a floating dock that hides after ~2.5 s idle (mouse/trackpad only) and returns when the pointer nears the bottom, on `/` or Cmd/Ctrl+K; on touch screens it stays visible | Product owner reference + usability on touch devices |
+| D16 | Each dock item opens a pop-out above the dock; Esc or clicking outside closes it; Account holds admin entry points | Product owner direction |
+| D17 | The four opening cards are Pitch deck, Proposal, One-pager (each opens Create with that type) and My collateral | The brief's creation-first home, kept minimal |

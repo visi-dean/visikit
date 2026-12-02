@@ -1,0 +1,673 @@
+<title>Collateral Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm creative tool for non-designers
+   IDEA a quiet studio table: one white canvas, collateral laid out as cards, tools in a floating dock
+   PICTURE the four cards with fanned mini pages of each collateral type
+   COLOUR grey frame, white canvas, ink black, quiet grey second line, lime create button
+   TYPE Inter 600 display + Inter
+   LAYOUT laptop: centred headline over a row of four cards, dock floating at the bottom; phone: 2x2 cards, full-width dock */
+:root{color-scheme:light dark;--frame:light-dark(#efefef,#0c0d0e);--canvas:light-dark(#ffffff,#161719);--card:light-dark(#f6f6f6,#1e2023);--line:light-dark(#ececec,#2b2e32);--ink:light-dark(#0b0b0c,#f1f2f3);--mute:light-dark(#a4a4a8,#7d8189);--soft:light-dark(#71717a,#a1a5ad);--icon:light-dark(#a1a1aa,#6f747c);--dock:light-dark(#f3f4f6,#202226);--pill:light-dark(#e9ebee,#2a2d31);--ring:light-dark(#ffffff,#33363b);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#a16207,#facc15);--bad:light-dark(#b91c1c,#f87171);--navy:#0f2a4a;--sky:#dbeafe;--peach:#fde3c8;--lilac:#e6e3fb;--mint:#dff5e4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.canvas{position:relative;min-height:calc(100svh - 24px);background:var(--canvas);border-radius:24px;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 20px 0}
+.mark{grid-column:2;width:26px;height:26px;color:var(--ink);background:none;border:0;padding:0}
+.chip{justify-self:end;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--canvas);border-radius:99px;padding:3px 12px 3px 3px;font-size:13px;font-weight:500}
+.chip img{width:26px;height:26px;border-radius:50%}
+.back{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:none;font-weight:500;color:var(--soft);padding:6px 8px;border-radius:10px}
+.back:hover{color:var(--ink);background:var(--card)}
+.stage{display:grid;place-items:center;padding:24px 16px 200px}
+.hero{text-align:center;display:grid;gap:26px;justify-items:center}
+h1{margin:0;font-size:clamp(24px,3vw,30px);line-height:1.08;letter-spacing:-.02em;font-weight:600}
+h1 span{display:block;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(4,150px);gap:10px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:20px;height:188px;padding:0 0 18px;display:grid;grid-template-rows:1fr auto;justify-items:center;font-weight:500;font-size:15px;transition:transform .25s,box-shadow .25s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35);outline:none}
+.card:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+.art{position:relative;width:120px;height:120px}
+.pg{position:absolute;border-radius:5px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden;padding:5px;display:grid;align-content:start;gap:3px}
+.pg i{display:block;height:3px;border-radius:2px;background:#d4d4d8}
+.pg b{display:block;font:700 7px/1.1 Inter,sans-serif;color:#111;letter-spacing:-.01em}
+.pg .blk{border-radius:3px}
+.dk{width:84px;height:50px;left:18px;top:36px}
+.dk.a{transform:rotate(-14deg) translate(-12px,-6px);background:var(--peach)}.dk.b{transform:rotate(-5deg) translate(-4px,-14px);background:var(--sky)}
+.dk.c{transform:rotate(6deg) translate(6px,8px);background:var(--navy)}.dk.c b{color:#fff;font-size:8px}.dk.c i{background:#ffffff55}
+.card:hover .dk.a{transform:rotate(-20deg) translate(-20px,-12px)}.card:hover .dk.c{transform:rotate(9deg) translate(10px,10px)}
+.pr{width:56px;height:76px;top:22px;left:32px}
+.pr.a{transform:rotate(-12deg) translate(-20px,4px);background:var(--mint)}.pr.b{transform:rotate(-3deg) translate(-6px,-2px)}.pr.c{transform:rotate(8deg) translate(12px,4px);background:var(--lilac)}
+.card:hover .pr.a{transform:rotate(-17deg) translate(-28px,6px)}.card:hover .pr.c{transform:rotate(13deg) translate(20px,6px)}
+.op{width:62px;height:86px;top:16px;left:29px;transform:rotate(-4deg)}
+.op .blk{height:26px;background:var(--navy)}.op .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}.op .row span{height:12px;border-radius:2px;background:var(--sky)}
+.card:hover .op{transform:rotate(2deg) translateY(-4px)}
+.op2{width:40px;height:52px;top:48px;left:70px;transform:rotate(12deg);background:var(--peach)}
+.rc{width:52px;height:64px;top:26px}
+.rc.a{left:14px;transform:rotate(-10deg);background:var(--sky)}.rc.b{left:36px;transform:rotate(2deg);background:var(--peach)}.rc.c{left:56px;transform:rotate(12deg);background:var(--lilac)}
+.count{position:absolute;right:6px;top:6px;min-width:26px;height:26px;border-radius:99px;background:var(--ink);color:var(--canvas);font:600 12px/26px Inter,sans-serif;text-align:center;padding:0 7px}
+.continue{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-weight:500;color:var(--soft)}
+.continue{max-width:min(460px,calc(100vw - 64px));white-space:nowrap}.continue strong{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}.continue span{flex:none}
+.continue:hover{color:var(--ink)}
+/* dock */
+.dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 32px));transform:translateX(-50%);background:var(--dock);border-radius:36px;box-shadow:0 0 0 4px var(--ring),0 40px 80px -30px rgba(0,0,0,.35),0 8px 24px -12px rgba(0,0,0,.15);padding:14px;z-index:20;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.dock.away{transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none}
+.ask{display:flex;align-items:center;gap:10px;height:52px;border-radius:99px;background:var(--pill);border:1px solid color-mix(in srgb,var(--line),var(--icon) 15%);padding:0 8px 0 18px}
+.ask svg{flex:none;color:var(--soft)}
+.ask input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
+.ask input::placeholder{color:var(--icon)}
+.ask .go{border:0;background:var(--ink);color:var(--canvas);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.ask:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink),transparent 70%)}
+.items{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr 1fr;align-items:center;gap:4px;margin-top:12px}
+.it{border:0;background:none;display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:14px;color:var(--icon);font-size:12.5px;font-weight:500}
+.it svg{width:26px;height:26px}
+.it img{width:26px;height:26px;border-radius:50%;filter:grayscale(1);opacity:.65}
+.it:hover,.it[aria-pressed=true]{color:var(--ink)}
+.it[aria-pressed=true] img,.it:hover img{filter:none;opacity:1}
+.it span{white-space:nowrap}.it .sm{display:none}
+.plus{width:112px;height:60px;border-radius:99px;border:0;margin:0 6px;display:grid;place-items:center;color:#0b0b0c;background:radial-gradient(120% 150% at 50% 35%,#f4ffc2 0%,#d7f85e 45%,#b4e51e 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 8px 22px -6px rgba(160,220,30,.55);transition:transform .2s}
+.plus:hover{transform:scale(1.04)}.plus[aria-pressed=true]{transform:scale(.97)}
+.hint{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:64px;height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink),transparent 80%);border:0;padding:0;z-index:19;opacity:0;transition:opacity .3s}
+.hint.on{opacity:1}
+/* popout */
+.pop{position:fixed;left:50%;width:min(620px,calc(100% - 32px));transform:translateX(-50%);background:var(--canvas);border:1px solid var(--line);border-radius:28px;box-shadow:0 30px 80px -24px rgba(0,0,0,.4);z-index:21;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;transform-origin:50% 100%;animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.98)}}
+.pop header{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 6px}
+.pop h2{margin:0;font-size:20px;letter-spacing:-.015em;font-weight:600;flex:1}
+.pop h2 small{display:block;font-size:13px;color:var(--soft);font-weight:400;letter-spacing:0;margin-top:2px}
+.x{border:0;background:var(--card);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--soft);flex:none}
+.x:hover{color:var(--ink)}
+.tools{padding:8px 22px 4px;display:grid;gap:10px}
+.body{overflow:auto;padding:6px 14px 18px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tab{border:1px solid var(--line);background:var(--canvas);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
+.field{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-size:16px;outline:none}
+.field:focus{border-color:var(--soft)}
+.row{width:100%;border:0;background:none;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:16px;text-align:left}
+.row:hover,.row:focus-visible{background:var(--card);outline:none}
+.row .t{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m{font-size:13px;color:var(--soft);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.thumb i{display:block;border-radius:3px;background:var(--navy)}
+.thumb.pitch_deck i{width:28px;height:16px}.thumb.proposal i{width:18px;height:25px;background:var(--mint);box-shadow:0 0 0 1px #0001}.thumb.one_pager i{width:20px;height:27px;background:linear-gradient(var(--navy) 40%,var(--sky) 40%)}
+.thumb img{width:32px;height:32px;border-radius:50%}
+.pill{font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--card);border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.pill.done{color:var(--ok)}
+.empty{padding:26px 12px;text-align:center;color:var(--soft)}
+.empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.ways{display:grid;gap:8px;padding:0 8px}
+.way{border:1px solid var(--line);background:var(--canvas);border-radius:18px;padding:14px 16px;text-align:left;display:grid;gap:2px}
+.way:hover{border-color:var(--soft)}
+.way strong{font-size:15px}.way span{font-size:13px;color:var(--soft)}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 8px}
+.type{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 8px;font-weight:600;font-size:14px;display:grid;justify-items:center;gap:8px}
+.type[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.form{display:grid;gap:10px;padding:4px 8px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:99px;padding:11px 20px;font-weight:600;background:var(--pill);min-height:44px}
+.btn.dark{background:var(--ink);color:var(--canvas)}
+.btn:disabled{opacity:.5;cursor:default}
+.status{font-size:13px;color:var(--soft)}.status.ok{color:var(--ok)}.status.warn{color:var(--warn)}.status.bad{color:var(--bad)}
+.who{display:flex;align-items:center;gap:14px;padding:6px 8px 14px}
+.who img{width:56px;height:56px;border-radius:50%}
+.who strong{font-size:18px;display:block}
+.sec{font-size:12px;font-weight:600;color:var(--soft);padding:12px 8px 4px}
+.person{display:grid;grid-template-columns:32px 1fr auto auto;gap:10px;align-items:center;padding:6px 8px}
+.person img{width:32px;height:32px;border-radius:50%}
+.person select{border:1px solid var(--line);background:var(--canvas);border-radius:10px;padding:6px 8px}
+.ai{margin:4px 8px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);display:grid;gap:8px}
+.ai p{margin:0}
+/* document view */
+.docv{display:grid;justify-items:center;padding:20px 16px 220px}
+.sheet{width:min(760px,100%);display:grid;gap:14px}
+.sheet .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--soft);font-size:13px;align-items:center}
+.ttl{border:0;background:none;font-size:clamp(26px,4vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.1;outline:none;padding:4px 0;width:100%}
+.props{display:flex;gap:8px;flex-wrap:wrap}
+.props select,.props input{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:14px}
+.paper{border:1px solid var(--line);border-radius:20px;background:var(--canvas);box-shadow:0 18px 50px -30px rgba(0,0,0,.25);padding:28px}
+.paper textarea{width:100%;min-height:300px;border:0;outline:none;resize:vertical;background:none;font-size:16px;line-height:1.6}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:var(--card);border-radius:0 12px 12px 0;font-size:14px}
+.topact{justify-self:end;display:flex;gap:8px;align-items:center}
+.topact .btn{min-height:36px;padding:7px 16px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,150px)}.stage{padding-bottom:230px}.items{grid-template-columns:repeat(2,1fr) auto repeat(3,1fr)}.plus{width:72px;margin:0}.it span{font-size:11px}.it .lg{display:none}.it .sm{display:inline}.chip span{display:none}.chip{padding:3px}.types{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<main class="canvas">
+  <div class="top">
+    <button class="back" id="back" hidden aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Home</button>
+    <button class="mark" id="mark" aria-label="Collateral Studio home"><svg viewBox="0 0 26 26" width="26" height="26"><path fill="currentColor" fill-rule="evenodd" d="M13 1c7.6 0 12 4.4 12 12s-4.4 12-12 12S1 20.6 1 13 5.4 1 13 1Zm0 4.2c-5.3 0-7.8 2.5-7.8 7.8s2.5 7.8 7.8 7.8 7.8-2.5 7.8-7.8-2.5-7.8-7.8-7.8Z"/></svg></button>
+    <div class="topact" id="topact"><button class="chip" id="chip" hidden><img id="chip-av" alt=""><span id="chip-name"></span></button></div>
+  </div>
+
+  <section class="stage" id="home">
+    <div class="hero">
+      <h1 id="headline">Create Visibuild collateral<span>decks, proposals and one‑pagers</span></h1>
+      <div class="cards" id="cards">
+        <button class="card" data-type="pitch_deck"><div class="art"><div class="pg dk a"></div><div class="pg dk b"></div><div class="pg dk c"><b>Built for quality</b><i style="width:60%"></i><i style="width:40%"></i></div></div>Pitch deck</button>
+        <button class="card" data-type="proposal"><div class="art"><div class="pg pr a"></div><div class="pg pr b"><b>Project proposal</b><i></i><i style="width:80%"></i><i style="width:60%"></i><i></i></div><div class="pg pr c"></div></div>Proposal</button>
+        <button class="card" data-type="one_pager"><div class="art"><div class="pg op2"></div><div class="pg op"><div class="blk"></div><i style="width:70%"></i><div class="row"><span></span><span></span><span></span></div><i style="width:50%"></i></div></div>One-pager</button>
+        <button class="card" data-pop="mine"><div class="art"><div class="pg rc a"></div><div class="pg rc b"></div><div class="pg rc c"><b>Your work</b><i></i><i style="width:70%"></i></div><span class="count" id="mine-count" hidden></span></div>My collateral</button>
+      </div>
+      <div id="resume"></div>
+    </div>
+  </section>
+
+  <section class="docv" id="docv" hidden></section>
+</main>
+
+<nav class="dock" id="dock" aria-label="Main menu">
+  <form class="ask" id="ask" autocomplete="off">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="prompt" placeholder="Ask AI, or search collateral and actions" aria-label="Ask AI or search">
+    <button class="go" id="go" type="submit" aria-label="Send" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </form>
+  <div class="items">
+    <button class="it" data-pop="home" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.5.4.8 1 .8 1.7v8.6a2.4 2.4 0 0 1-2.4 2.4H5.3a2.4 2.4 0 0 1-2.4-2.4v-8.6c0-.7.3-1.3.8-1.7Z"/><rect x="11" y="14" width="2" height="5" rx="1" fill="var(--dock)"/></svg><span>Home</span></button>
+    <button class="it" data-pop="mine" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="2.5" width="13" height="16" rx="3" opacity=".45"/><rect x="4" y="5.5" width="13" height="16" rx="3"/></svg><span class="lg">My collateral</span><span class="sm">Mine</span></button>
+    <button class="plus" data-pop="create" aria-pressed="false" aria-label="Create new collateral"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+    <button class="it" data-pop="shared" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7.5" r="3.6"/><path d="M2.5 19.2c0-3.3 2.9-5.7 6.5-5.7s6.5 2.4 6.5 5.7c0 .9-.7 1.3-1.5 1.3H4c-.8 0-1.5-.4-1.5-1.3Z"/><circle cx="17" cy="8.5" r="2.8" opacity=".45"/><path d="M16.8 13.4c2.7.2 4.7 2.1 4.7 4.8 0 .8-.6 1.3-1.3 1.3h-2.9c.2-.4.2-.8.2-1.3 0-1.8-.6-3.5-1.8-4.7Z" opacity=".45"/></svg><span>Shared</span></button>
+    <button class="it" data-pop="library" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4" opacity=".45"/><rect x="3" y="13" width="8" height="8" rx="2.4" opacity=".45"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg><span>Library</span></button>
+    <button class="it" data-pop="account" aria-pressed="false"><img id="dock-av" alt=""><span>Account</span></button>
+  </div>
+</nav>
+<button class="hint" id="hint" aria-label="Show menu"></button>
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="pop-title" hidden></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'text') el.textContent = v; else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return el;
+}
+const TYPES = { pitch_deck: 'Pitch deck', proposal: 'Proposal', one_pager: 'One-pager' };
+const TYPES_PL = { pitch_deck: 'Pitch decks', proposal: 'Proposals', one_pager: 'One-pagers' };
+const PERMS = { view: 'Can view', comment: 'Can comment', edit: 'Can edit' };
+const ACCESS = { owner: 'Owner', admin: 'Administrator', edit: 'Can edit', comment: 'Can comment', view: 'Can view' };
+const DAY = 86400000, RETAIN = 7 * DAY;
+const when = (t) => {
+  if (!t) return '';
+  const d = Date.now() - t;
+  if (d < 60000) return 'just now';
+  if (d < 3600000) return `${Math.round(d / 60000)} min ago`;
+  if (d < DAY && new Date(t).getDate() === new Date().getDate()) return `today ${new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+const X_ICON = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '16'); s.setAttribute('height', '16'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = '<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'; return s; };
+
+// ======================= DATA: Claude account, encrypted documents =======================
+const enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle;
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' };
+async function seal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), ct: b64(await S.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)))) }; }
+async function unseal(key, rec) { return JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.ct)))); }
+const aesFromRaw = (raw) => S.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']);
+async function newDocKey() { const k = await S.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); return { key: k, raw: b64(await S.exportKey('raw', k)) }; }
+async function wrapFor(pubJwk, rawB64) { const pub = await S.importKey('jwk', pubJwk, RSA, false, ['encrypt']); return b64(await S.encrypt(RSA, pub, unb64(rawB64))); }
+
+const st = { pop: null, open: null, mine: new Map(), shared: new Map(), company: null, keys: new Map(), names: {}, grants: new Map(), pending: false, q: '', tab: 'all', ctype: 'pitch_deck', ai: null };
+let db, user, me, priv, admin = false, canWrite = true, sampler = null, install = null;
+const subs = new Map();
+function sub(key, ref, fn) { if (subs.has(key)) return; subs.set(key, ref.onSnapshot(fn, (e) => console.warn(key, e.code))); }
+function unsub(key) { subs.get(key)?.(); subs.delete(key); }
+const queue = new Map();
+function write(path, fn) { const p = (queue.get(path) || Promise.resolve()).then(fn, fn); queue.set(path, p.catch(() => {})); return p; }
+async function names(ids) { const ps = await user.profiles([...new Set(ids)]); for (const [id, p] of Object.entries(ps)) st.names[id] = p; return ps; }
+const nameOf = (id) => id === me?.id ? 'You' : (st.names[id]?.name || 'A colleague');
+
+async function boot() {
+  gate('Connecting to your Claude account', 'Collateral Studio uses your Claude sign-in. There is nothing else to log in to.');
+  const timer = setTimeout(() => gate('Still waiting for Claude', 'Open Collateral Studio in the Claude desktop app or at claude.ai while signed in.'), 10000);
+  try { [user, db] = window.claude?.use ? await Promise.all([claude.use('user'), claude.use('db')]) : []; }
+  finally { clearTimeout(timer); }
+  if (!user || !db) return gate('Sign in to Claude to use Collateral Studio', 'Open it in the Claude desktop app or at claude.ai while signed in to your Visibuild account.');
+  me = await user.me();
+  if (!me.id) return gate('Sign in to Claude to use Collateral Studio', 'Your Claude account could not be identified here.');
+  admin = me.canEdit;
+  canWrite = (await user.can('data.write')) !== false;
+  $('chip-av').src = me.avatarUrl; $('dock-av').src = me.avatarUrl; $('chip-name').textContent = me.name || 'You'; $('chip').hidden = false;
+  if (!canWrite) return gate('You can look around but not create collateral yet', 'Ask the administrator to share Collateral Studio with the company at Contributor level.');
+  await ensureKeys();
+  ungate();
+  sub('mine', db.collection(`docs/${me.id}/d`), onMine);
+  sub('shares', db.collection('shares').where('to', 'array-contains', me.id), onShareOwners);
+  purgeExpired(me.id);
+  render(); revealDock(4000);
+  claude.use('sample').then((s) => { sampler = s; });
+  const desk = await claude.use('desktop');
+  if ((await desk?.install?.state().catch(() => 'unavailable')) === 'available') install = desk.install;
+}
+function gate(title, msg) {
+  $('headline').replaceChildren(title, h('span', { text: msg }));
+  $('cards').hidden = true; $('dock').classList.add('away');
+}
+function ungate() { $('headline').replaceChildren('Create Visibuild collateral', h('span', { text: 'decks, proposals and one‑pagers' })); $('cards').hidden = false; }
+
+async function ensureKeys() {
+  const ref = db.doc(`data/users/${me.id}/keys`);
+  let snap = await ref.get();
+  if (!snap.exists) {
+    const kp = await S.generateKey({ ...RSA, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ['encrypt', 'decrypt']);
+    await ref.set({ priv: await S.exportKey('jwk', kp.privateKey), pub: await S.exportKey('jwk', kp.publicKey), createdAt: Date.now() });
+    snap = await ref.get();
+  }
+  const k = snap.data();
+  priv = await S.importKey('jwk', k.priv, RSA, false, ['decrypt']);
+  const pub = await db.doc(`pub/${me.id}`).get();
+  if (!pub.exists || pub.data().jwk?.n !== k.pub.n) await db.doc(`pub/${me.id}`).set({ jwk: k.pub, updatedAt: Date.now() });
+}
+async function keyFor(owner, docId, grant) {
+  const k = `${owner}/${docId}`;
+  if (st.keys.has(k)) return st.keys.get(k);
+  let raw;
+  if (grant) raw = b64(await S.decrypt(RSA, priv, unb64(grant)));
+  else { const e = await db.doc(`escrow/${owner}/k/${docId}`).get(); if (!e.exists) throw new Error('missing key'); raw = e.data().key; }
+  const key = await aesFromRaw(unb64(raw)); st.keys.set(k, key); return key;
+}
+async function decode(owner, snap, grant, docId = snap.id) {
+  const rec = snap.data();
+  try { return { id: docId, owner, rec, content: await unseal(await keyFor(owner, docId, grant), rec) }; }
+  catch { return { id: docId, owner, rec, content: null }; }
+}
+async function onMine(q) { const items = await Promise.all(q.docs.map((d) => decode(me.id, d))); st.mine = new Map(items.map((i) => [i.id, i])); render(); }
+
+async function createDoc({ type = 'pitch_deck', title = '', client = '', project = '', body = '' } = {}) {
+  const id = crypto.randomUUID(), now = Date.now();
+  const { key, raw } = await newDocKey();
+  await db.doc(`escrow/${me.id}/k/${id}`).set({ key: raw, createdAt: now });
+  await db.doc(`escrow/${me.id}`).set({ updatedAt: now });
+  st.keys.set(`${me.id}/${id}`, key);
+  const content = { title: title.trim() || `Untitled ${TYPES[type].toLowerCase()}`, type, client, project, body };
+  await db.doc(`docs/${me.id}/d/${id}`).set({ ...(await seal(key, content)), createdAt: now, createdBy: me.id, updatedAt: now, updatedBy: me.id, deletedAt: null, purgeAfter: null });
+  closePop(); openDoc(me.id, id);
+  return id;
+}
+
+function onShareOwners(q) { for (const d of q.docs) if (d.id !== me.id) sub(`g:${d.id}`, db.collection(`shares/${d.id}/g`).where('to', 'array-contains', me.id), (g) => onGrants(d.id, g)); }
+async function onGrants(owner, q) {
+  const current = new Set(q.docs.map((g) => `${owner}/${g.id}`));
+  for (const k of [...st.shared.keys()]) if (k.startsWith(owner + '/') && !current.has(k)) { st.shared.delete(k); st.grants.delete(k); unsub(`sd:${k}`); if (st.open && `${st.open.owner}/${st.open.id}` === k) goHome('Your access to that document was removed.'); }
+  for (const g of q.docs) {
+    const grant = g.data(); const k = `${owner}/${g.id}`;
+    st.grants.set(k, grant); st.keys.delete(k);
+    st.shared.set(k, { ...(st.shared.get(k) || { id: g.id, owner }), perm: grant.perms[me.id] });
+    unsub(`sd:${k}`);
+    sub(`sd:${k}`, db.doc(`docs/${owner}/d/${g.id}`), async (s) => {
+      if (st.grants.get(k) !== grant) return;
+      if (!s.exists) { st.shared.delete(k); return render(); }
+      const item = await decode(owner, s, grant.keys[me.id]);
+      if (st.grants.get(k) !== grant) return;
+      st.shared.set(k, { ...item, perm: grant.perms[me.id] }); render();
+    });
+  }
+  await names([owner]); render();
+}
+
+async function openDoc(owner, id) {
+  for (const k of [...subs.keys()]) if (k.startsWith('open:')) unsub(k);
+  if (st.open?.id !== id) st.shareMsg = null;
+  st.open = { owner, id, copies: {}, grant: null }; st.pending = false; st.remoteNote = null;
+  const isOwner = owner === me.id;
+  const gs = await db.doc(`shares/${owner}/g/${id}`).get();
+  st.open.grant = gs.exists ? gs.data() : { to: [], perms: {}, keys: {} };
+  const grantKey = () => isOwner || admin ? null : (st.grants.get(`${owner}/${id}`) || st.open.grant).keys[me.id];
+  // Only the owner (or an admin) can write the owner's copy, and only person X can write docs/X/...,
+  // so a copy's path proves who wrote it. Copies from people without "Can edit" are never read.
+  const editors = Object.entries(st.open.grant.perms).filter(([, p]) => p === 'edit').map(([u]) => u);
+  const watch = (path, who) => sub(`open:${path}`, db.doc(path), async (s) => {
+    if (st.open?.id !== id) return;
+    if (!s.exists) { delete st.open.copies[who]; return renderDoc(); }
+    const item = await decode(owner, s, grantKey(), id);
+    const prev = effective();
+    st.open.copies[who] = item;
+    const next = effective();
+    if (st.pending && next && prev && next.rec.updatedBy !== me.id && next.rec.updatedAt > prev.rec.updatedAt) st.remoteNote = next.rec.updatedBy;
+    renderDoc(!st.pending && next?.rec.updatedBy !== me.id);
+  });
+  watch(`docs/${owner}/d/${id}`, owner);
+  for (const e of editors) if (e !== owner) watch(`docs/${e}/e/${owner}~${id}`, e);
+  await names([owner, ...st.open.grant.to]);
+  showDoc();
+}
+function effective() { const c = Object.values(st.open?.copies || {}).filter((x) => x.content); return c.sort((a, b) => b.rec.updatedAt - a.rec.updatedAt)[0] || null; }
+function access() { const o = st.open; if (!o) return null; if (o.owner === me.id) return 'owner'; if (admin) return 'admin'; return o.grant.perms[me.id] || null; }
+let saveTimer;
+function edited() { st.pending = true; setSave('Unsaved changes'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); }
+async function save() {
+  const o = st.open, a = access(); if (!o || !['owner', 'admin', 'edit'].includes(a)) return;
+  const prev = effective()?.content || {};
+  const content = { ...prev, title: $('f-title').value.trim() || 'Untitled collateral', type: $('f-type').value, client: $('f-client').value, body: $('f-body').value };
+  const key = await keyFor(o.owner, o.id, a === 'edit' ? o.grant.keys[me.id] : null);
+  const now = Date.now(), sealed = await seal(key, content);
+  const path = a === 'edit' ? `docs/${me.id}/e/${o.owner}~${o.id}` : `docs/${o.owner}/d/${o.id}`;
+  setSave('Saving…');
+  try {
+    await write(path, () => a === 'edit' ? db.doc(path).set({ ...sealed, updatedAt: now, updatedBy: me.id }) : db.doc(path).update({ ...sealed, updatedAt: now, updatedBy: me.id }));
+    st.pending = false; st.remoteNote = null; setSave('Saved', 'ok');
+  } catch (e) { setSave(e.code === 'quota_exceeded' ? 'Storage is full. Tell the administrator.' : 'Not saved. Check your connection; your text is still here.', 'bad'); }
+}
+function setSave(t, cls = '') { const el = $('save'); if (el) { el.textContent = t; el.className = `status ${cls}`; } }
+
+async function setShare(uid, perm) {
+  const o = st.open, g = structuredClone(o.grant);
+  if (perm) {
+    const pub = await db.doc(`pub/${uid}`).get();
+    if (!pub.exists) return shareMsg(`${nameOf(uid)} needs to open Collateral Studio once before you can share with them.`, 'warn');
+    const raw = (await db.doc(`escrow/${o.owner}/k/${o.id}`).get()).data().key;
+    g.keys[uid] = await wrapFor(pub.data().jwk, raw); g.perms[uid] = perm;
+  } else { delete g.keys[uid]; delete g.perms[uid]; await rekey(o, g); }
+  g.to = Object.keys(g.perms); g.updatedAt = Date.now();
+  await db.doc(`shares/${o.owner}/g/${o.id}`).set(g);
+  const all = await db.collection(`shares/${o.owner}/g`).get();
+  await db.doc(`shares/${o.owner}`).set({ to: [...new Set(all.docs.flatMap((d) => d.data().to || []))], updatedAt: Date.now() });
+  o.grant = g;
+  await names(g.to);
+  if (!st.pending) await openDoc(o.owner, o.id);
+  shareMsg(perm ? `Shared with ${nameOf(uid)}: ${PERMS[perm]}` : `Access removed for ${nameOf(uid)}`, 'ok');
+}
+async function rekey(o, g) {
+  const cur = effective(); if (!cur) return;
+  const { key, raw } = await newDocKey(), now = Date.now();
+  await db.doc(`escrow/${o.owner}/k/${o.id}`).set({ key: raw, createdAt: now });
+  await db.doc(`docs/${o.owner}/d/${o.id}`).update({ ...(await seal(key, cur.content)), updatedAt: now, updatedBy: me.id });
+  st.keys.set(`${o.owner}/${o.id}`, key);
+  for (const uid of Object.keys(g.perms)) { const pub = await db.doc(`pub/${uid}`).get(); if (pub.exists) g.keys[uid] = await wrapFor(pub.data().jwk, raw); }
+}
+function shareMsg(t, cls) { st.shareMsg = { t, cls }; if (st.pop === 'share') refreshPop(); }
+
+async function archive(on, item = st.open) {
+  const now = Date.now();
+  await db.doc(`docs/${item.owner}/d/${item.id}`).update({ deletedAt: on ? now : null, purgeAfter: on ? now + RETAIN : null });
+  if (on && st.open?.id === item.id) goHome('Moved to the archive. You can restore it for 7 days from My collateral.');
+  if (st.company) loadCompany();
+}
+async function purgeExpired(owner) {
+  const q = await db.collection(`docs/${owner}/d`).where('purgeAfter', '<', Date.now()).get();
+  for (const d of q.docs) {
+    if (!d.data().purgeAfter) continue;
+    await db.doc(`docs/${owner}/d/${d.id}`).delete();
+    await db.doc(`escrow/${owner}/k/${d.id}`).delete();
+    await db.doc(`shares/${owner}/g/${d.id}`).delete();
+  }
+}
+async function loadCompany() {
+  const owners = await db.collection('escrow').get();
+  const out = [];
+  for (const o of owners.docs) {
+    await purgeExpired(o.id);
+    const ds = await db.collection(`docs/${o.id}/d`).get();
+    for (const d of ds.docs) out.push(await decode(o.id, d));
+  }
+  await names(out.map((x) => x.owner));
+  st.company = out.sort((a, b) => b.rec.updatedAt - a.rec.updatedAt); refreshPop();
+}
+async function logAi(prompt, outcome, extra = {}) {
+  try { await db.collection(`ailog/${me.id}/e`).add({ prompt, outcome, at: Date.now(), ...extra }); } catch {}
+}
+
+// ======================= DOCK: auto-hiding menu =======================
+const dock = $('dock'), hint = $('hint');
+const fine = matchMedia('(pointer: fine)');
+let hideT;
+function canHide() { return fine.matches && !st.pop && !dock.matches(':hover') && !dock.contains(document.activeElement) && !$('prompt').value; }
+function scheduleHide(ms = 2400) { clearTimeout(hideT); hideT = setTimeout(() => { if (canHide()) { dock.classList.add('away'); hint.classList.add('on'); } }, ms); }
+function revealDock(ms) { if (!me) return; dock.classList.remove('away'); hint.classList.remove('on'); scheduleHide(ms); }
+document.addEventListener('pointermove', (e) => { if (e.clientY > innerHeight - 150) revealDock(); });
+dock.addEventListener('pointerleave', () => scheduleHide());
+dock.addEventListener('focusin', () => revealDock());
+dock.addEventListener('focusout', () => scheduleHide());
+hint.addEventListener('click', () => revealDock());
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && st.pop) { closePop(); return; }
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); revealDock(); $('prompt').focus(); }
+});
+for (const b of dock.querySelectorAll('[data-pop]')) b.addEventListener('click', () => {
+  const p = b.dataset.pop;
+  if (p === 'home') { closePop(); goHome(); return; }
+  st.pop === p ? closePop() : openPop(p);
+});
+for (const c of document.querySelectorAll('.card')) c.addEventListener('click', () => c.dataset.type ? (st.ctype = c.dataset.type, openPop('create')) : openPop(c.dataset.pop));
+$('mark').onclick = () => { closePop(); goHome(); };
+$('chip').onclick = () => openPop('account');
+$('back').onclick = () => goHome();
+document.addEventListener('pointerdown', (e) => { if (st.pop && !$('pop').contains(e.target) && !dock.contains(e.target) && !e.target.closest('.card,.chip,.topact')) closePop(); });
+
+// ======================= PROMPT: search + AI =======================
+$('prompt').addEventListener('input', () => { const v = $('prompt').value.trim(); $('go').hidden = !v; st.ai = null; if (v) openPop('ask'); else if (st.pop === 'ask') closePop(); else refreshPop(); });
+$('prompt').addEventListener('focus', () => { if ($('prompt').value.trim()) openPop('ask'); });
+$('ask').addEventListener('submit', (e) => { e.preventDefault(); const v = $('prompt').value.trim(); if (v) runAi(v); });
+
+async function runAi(text) {
+  openPop('ask');
+  if (!sampler) { st.ai = { error: 'AI isn’t available here. Open Collateral Studio in the Claude app.' }; return refreshPop(); }
+  st.ai = { busy: true, text }; refreshPop();
+  const instruction = `You help Visibuild employees start ONE piece of marketing collateral. Read the request and reply with only JSON:
+{"intent":"create"|"other","collateral_type":"pitch_deck"|"proposal"|"one_pager","title":"short title, max 60 chars","client":"client or prospect name if stated, else empty","project":"project name if stated, else empty","reason":"one short sentence on why this type fits","questions":["at most 2 questions, only if essential information is missing"]}
+Rules: pick exactly one collateral type (pitch_deck = presentation; proposal = detailed paginated document, scope, pricing; one_pager = single-page summary). Never invent client names, statistics, quotes or facts; leave fields empty when not stated. If the request is not about creating collateral, use "intent":"other".
+Request: ${text}`;
+  try {
+    const r = await sampler.json(instruction, { modelTier: 'quick', cache: false });
+    if (!r || !TYPES[r.collateral_type]) throw { code: 'invalid_json' };
+    st.ai = { text, result: r };
+    logAi(text, 'answered', { type: r.collateral_type });
+  } catch (e) {
+    st.ai = { text, error: { not_granted: 'You chose not to allow AI for Collateral Studio. You can still create collateral with the + button.', rate_limited: 'You’ve reached your Claude usage limit for now. Try again later.' }[e.code] || 'The AI couldn’t work that out. Try describing it differently, or use the + button.' };
+    logAi(text, 'failed');
+  }
+  refreshPop();
+}
+
+// ======================= POPOUTS =======================
+const POPS = {
+  create: { title: 'New collateral', sub: 'Choose a type, then how to start' },
+  mine: { title: 'My collateral', sub: 'Everything you’ve created' },
+  shared: { title: 'Shared with you', sub: 'Collateral colleagues have shared, and your access' },
+  library: { title: 'Library', sub: 'Approved templates and company assets' },
+  account: { title: 'Account', sub: 'Signed in with your Claude account' },
+  company: { title: 'All company collateral', sub: 'Administrator view of every employee’s work' },
+  share: { title: 'Share', sub: 'Only people you add, and administrators, can open this' },
+  ask: { title: 'Ask or search', sub: 'Press Enter to ask AI' },
+};
+function openPop(name) {
+  if (!me) return;
+  st.pop = name; if (name === 'company' && !st.company) loadCompany();
+  const p = $('pop'), def = POPS[name];
+  const tools = h('div', { class: 'tools', id: 'pop-tools' });
+  if (name === 'mine' || name === 'shared' || name === 'company') {
+    tools.append(h('input', { class: 'field', id: 'pop-q', placeholder: 'Search by title or client', value: st.q, oninput: (e) => { st.q = e.target.value; refreshPop(); } }));
+    if (name !== 'shared') tools.append(h('div', { class: 'tabs', id: 'pop-tabs' }));
+  }
+  if (name === 'share' && ['owner', 'admin'].includes(access())) {
+    tools.append(h('div', { style: 'display:grid;grid-template-columns:1fr auto;gap:8px' },
+      h('input', { class: 'field', id: 'share-q', placeholder: 'Add a colleague by name', autocomplete: 'off', onfocus: () => find(''), oninput: (e) => find(e.target.value) }),
+      h('select', { class: 'field', id: 'share-perm', style: 'width:auto' }, ...Object.entries(PERMS).map(([k, v]) => h('option', { value: k, selected: k === 'edit' }, v)))),
+      h('div', { id: 'hits' }));
+  }
+  p.replaceChildren(h('header', {}, h('h2', { id: 'pop-title' }, def.title, h('small', { text: def.sub })), h('button', { class: 'x', 'aria-label': 'Close', onclick: closePop }, X_ICON())), tools, h('div', { class: 'body', id: 'pop-body' }));
+  p.hidden = false; placePop();
+  for (const b of dock.querySelectorAll('[data-pop]')) b.setAttribute('aria-pressed', String(b.dataset.pop === name));
+  revealDock(); refreshPop();
+}
+function placePop() { const r = dock.getBoundingClientRect(); const bottom = innerHeight - r.top + 14; $('pop').style.bottom = `${bottom}px`; $('pop').style.maxHeight = `${Math.max(260, r.top - 90)}px`; }
+addEventListener('resize', () => { if (st.pop) placePop(); });
+function closePop() {
+  st.pop = null; $('pop').hidden = true; st.q = '';
+  for (const b of dock.querySelectorAll('[data-pop]')) b.setAttribute('aria-pressed', 'false');
+  scheduleHide();
+}
+function docRow(x, extra) {
+  const c = x.content || {};
+  const meta = [x.owner !== me.id ? nameOf(x.owner) : null, c.client, x.rec?.deletedAt ? `Removed for good ${new Date(x.rec.purgeAfter).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : `Edited ${when(x.rec?.updatedAt)}`].filter(Boolean).join(' · ');
+  return h('button', { class: 'row', onclick: () => { closePop(); openDoc(x.owner, x.id); } },
+    h('span', { class: `thumb ${c.type || ''}` }, h('i')),
+    h('span', {}, h('span', { class: 't', text: c.title || 'Locked document' }), h('span', { class: 'm', text: meta })),
+    extra || null);
+}
+const match = (x) => !st.q || `${x.content?.title} ${x.content?.client}`.toLowerCase().includes(st.q.toLowerCase());
+function tabs(list, counts) {
+  const el = $('pop-tabs'); if (!el) return;
+  el.replaceChildren(...list.map(([k, label]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; refreshPop(); } }, `${label}${counts[k] != null ? ` ${counts[k]}` : ''}`)));
+}
+function refreshPop() {
+  const body = $('pop-body'); if (!body || !st.pop) return;
+  const live = (x) => x.rec && !x.rec.deletedAt;
+  const P = st.pop;
+  if (P === 'mine' || P === 'company') {
+    const pool = P === 'mine' ? [...st.mine.values()] : (st.company || []);
+    const active = pool.filter(live), arch = pool.filter((x) => x.rec?.deletedAt);
+    const counts = { all: active.length, archive: arch.length };
+    for (const t of Object.keys(TYPES)) counts[t] = active.filter((x) => x.content?.type === t).length;
+    if (!['all', 'archive', ...Object.keys(TYPES)].includes(st.tab)) st.tab = 'all';
+    tabs([['all', 'All'], ...Object.entries(TYPES_PL), ['archive', 'Archive']], counts);
+    if (P === 'company' && !st.company) return body.replaceChildren(h('div', { class: 'empty', text: 'Loading every employee’s collateral…' }));
+    const list = (st.tab === 'archive' ? arch : active.filter((x) => st.tab === 'all' || x.content?.type === st.tab)).filter(match).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt);
+    body.replaceChildren(...(list.length ? list.map((x) => docRow(x, st.tab === 'archive'
+      ? h('span', { class: 'pill', role: 'button', tabindex: 0, onclick: (e) => { e.stopPropagation(); archive(false, x); }, text: 'Restore' })
+      : x.rec.updatedAt && statusPill(x)))
+      : [h('div', { class: 'empty' }, h('strong', { text: st.tab === 'archive' ? 'The archive is empty' : st.q ? 'Nothing matches' : 'Nothing here yet' }), st.tab === 'archive' ? 'Deleted collateral stays here for 7 days so it can be restored.' : st.q ? 'Try another title or client.' : 'Create your first piece with the + button.')]));
+  } else if (P === 'shared') {
+    const list = [...st.shared.values()].filter(live).filter(match).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt);
+    body.replaceChildren(...(list.length ? list.map((x) => docRow(x, h('span', { class: 'pill', text: PERMS[x.perm] }))) : [h('div', { class: 'empty' }, h('strong', { text: 'Nothing shared with you yet' }), 'When a colleague shares collateral with you, it appears here with their name and your access.')]));
+  } else if (P === 'create') body.replaceChildren(...createView());
+  else if (P === 'library') body.replaceChildren(h('div', { class: 'tabs', style: 'padding:0 8px 8px' }, h('button', { class: 'tab', 'aria-pressed': 'true' }, 'Templates'), h('button', { class: 'tab', 'aria-pressed': 'false', onclick: (e) => { e.target.parentNode.childNodes.forEach((t) => t.setAttribute('aria-pressed', String(t === e.target))); $('lib-empty').replaceChildren(h('strong', { text: 'No company assets yet' }), admin ? 'Approved photography, logos, icons and graphics are added in Admin Studio (coming in Stage 5).' : 'Your administrator adds approved photography, logos and graphics here.'); } }, 'Company assets')),
+    h('div', { class: 'empty', id: 'lib-empty' }, h('strong', { text: 'No templates published yet' }), admin ? 'You’ll publish templates, pages and components from Admin Studio (Stage 5). Until then, people start from scratch or with AI.' : 'Your administrator publishes approved templates here. Until then, start from scratch or with AI.'));
+  else if (P === 'account') body.replaceChildren(...accountView());
+  else if (P === 'share') body.replaceChildren(...shareView());
+  else if (P === 'ask') body.replaceChildren(...askView());
+}
+function statusPill(x) { return x.content?.exported ? h('span', { class: 'pill done', text: 'Exported' }) : h('span', { class: 'pill', text: 'In progress' }); }
+
+function createView() {
+  const t = st.ctype;
+  const title = h('input', { class: 'field', id: 'c-title', placeholder: `e.g. ${{ pitch_deck: 'Harbour Tower pitch', proposal: 'Quality management proposal', one_pager: 'Visibuild for subcontractors' }[t]}` });
+  const client = h('input', { class: 'field', id: 'c-client', placeholder: 'Optional' });
+  const go = h('button', { class: 'btn dark', id: 'c-go', onclick: async (e) => { e.target.disabled = true; await createDoc({ type: t, title: title.value, client: client.value }); } }, `Create ${TYPES[t].toLowerCase()}`);
+  return [
+    h('div', { class: 'types' }, ...Object.entries(TYPES).map(([k, v]) => h('button', { class: 'type', 'aria-pressed': String(k === t), onclick: () => { st.ctype = k; refreshPop(); } }, h('span', { class: `thumb ${k}` }, h('i')), v))),
+    h('div', { class: 'sec', text: 'Start from a template' }),
+    h('div', { class: 'ways' }, h('div', { class: 'way' }, h('strong', { text: 'No templates published yet' }), h('span', { text: 'Approved templates will appear here once your administrator publishes them.' }))),
+    h('div', { class: 'sec', text: 'Start from scratch' }),
+    h('div', { class: 'form' }, h('label', {}, 'Title', title), h('label', {}, 'Client', client), h('div', { class: 'btns' }, go)),
+    h('div', { class: 'sec', text: 'Or describe it' }),
+    h('div', { class: 'ways' }, h('button', { class: 'way', onclick: () => { closePop(); revealDock(); $('prompt').focus(); } }, h('strong', { text: 'Create with AI' }), h('span', { text: 'Describe what you need in the box below and AI picks the right type.' }))),
+  ];
+}
+function accountView() {
+  const v = [h('div', { class: 'who' }, h('img', { src: me.avatarUrl, alt: '' }), h('div', {}, h('strong', { text: me.name || 'You' }), h('span', { class: 'status', text: `Signed in with your Claude account · ${admin ? 'Administrator' : 'Team member'}` })))];
+  if (admin) v.push(h('div', { class: 'sec', text: 'Administration' }), h('div', { class: 'ways' },
+    h('button', { class: 'way', onclick: () => openPop('company') }, h('strong', { text: 'All company collateral' }), h('span', { text: 'Open, edit or restore any employee’s work, without it being shared.' })),
+    h('div', { class: 'way' }, h('strong', { text: 'Admin Studio' }), h('span', { text: 'Templates, brand, assets, AI knowledge and reporting arrive in Stage 5.' }))));
+  if (install) v.push(h('div', { class: 'sec', text: 'Desktop' }), h('div', { class: 'ways' }, h('button', { class: 'way', onclick: () => install.request().then((r) => { if (r === 'installed') { install = null; refreshPop(); } }).catch(() => {}) }, h('strong', { text: 'Install as app' }), h('span', { text: 'Open Collateral Studio in its own window from your desktop.' }))));
+  v.push(h('div', { class: 'sec', text: 'Your work' }), h('div', { class: 'ways' }, h('div', { class: 'way' }, h('strong', { text: `${[...st.mine.values()].filter((x) => !x.rec.deletedAt).length} created · ${[...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt).length} shared with you` }), h('span', { text: 'Your collateral is encrypted. Only you, the people you share with and administrators can open it.' }))));
+  return v;
+}
+function shareView() {
+  const o = st.open; if (!o) return [];
+  const own = ['owner', 'admin'].includes(access());
+  const people = Object.entries(o.grant.perms);
+  return [
+    st.shareMsg ? h('div', { id: 'share-msg', class: `status ${st.shareMsg.cls}`, style: 'padding:0 8px 6px', text: st.shareMsg.t }) : null,
+    h('div', { class: 'person' }, h('img', { src: st.names[o.owner]?.avatarUrl || me.avatarUrl, alt: '' }), h('span', { text: nameOf(o.owner) }), h('span', { class: 'pill', text: 'Owner' }), h('span')),
+    ...people.map(([uid, p]) => h('div', { class: 'person' }, h('img', { alt: '', src: st.names[uid]?.avatarUrl || '' }), h('span', { text: nameOf(uid) }),
+      own ? h('select', { 'aria-label': `Access for ${nameOf(uid)}`, onchange: (e) => setShare(uid, e.target.value) }, ...Object.entries(PERMS).map(([k, v]) => h('option', { value: k, selected: k === p }, v))) : h('span', { class: 'pill', text: PERMS[p] }),
+      own ? h('button', { class: 'pill', onclick: () => setShare(uid, null) }, 'Remove') : h('span'))),
+    people.length ? null : h('div', { class: 'empty', text: 'Not shared with anyone yet.' }),
+    own ? null : h('div', { class: 'status', style: 'padding:8px', text: 'Only the owner can change who has access.' }),
+  ];
+}
+async function find(q) {
+  const hits = (await user.search(q)).filter((p) => p.id !== me.id && p.id !== st.open?.owner).slice(0, 5);
+  const el = $('hits'); if (!el) return;
+  el.replaceChildren(...hits.map((p) => h('button', { class: 'row', style: 'grid-template-columns:44px 1fr', onclick: () => { st.names[p.id] = p; setShare(p.id, $('share-perm').value); $('share-q').value = ''; el.replaceChildren(); } },
+    h('span', { class: 'thumb' }, h('img', { src: p.avatarUrl, alt: '' })), h('span', { class: 't', text: p.name }))));
+}
+function askView() {
+  const q = $('prompt').value.trim(), ql = q.toLowerCase(), out = [];
+  const a = st.ai;
+  if (a?.busy) out.push(h('div', { class: 'ai' }, h('p', { class: 'status', text: 'Thinking about the best collateral for this…' })));
+  else if (a?.error) out.push(h('div', { class: 'ai' }, h('p', { text: a.error })));
+  else if (a?.result) {
+    const r = a.result;
+    if (r.intent === 'other') out.push(h('div', { class: 'ai' }, h('p', { text: 'I can help you start one piece of collateral: a pitch deck, proposal or one-pager. Describe what you need to create.' })));
+    else {
+      const qs = (r.questions || []).slice(0, 2);
+      out.push(h('div', { class: 'ai' },
+        h('p', {}, h('strong', { text: `I’d make a ${TYPES[r.collateral_type].toLowerCase()}` }), r.reason ? `: ${r.reason}` : ''),
+        h('p', { class: 'status', text: [r.title, r.client && `Client: ${r.client}`, r.project && `Project: ${r.project}`].filter(Boolean).join(' · ') }),
+        qs.length ? h('p', { class: 'status', text: `Before I write content, it would help to know: ${qs.join(' ')}` }) : null,
+        h('div', { class: 'btns' },
+          h('button', { class: 'btn dark', id: 'ai-create', onclick: async (e) => { e.target.disabled = true; const t = a.text; $('prompt').value = ''; $('go').hidden = true; st.ai = null; await createDoc({ type: r.collateral_type, title: r.title, client: r.client || '', project: r.project || '', body: `Brief: ${t}` }); logAi(t, 'applied', { type: r.collateral_type }); } }, `Create this ${TYPES[r.collateral_type].toLowerCase()}`),
+          ...Object.keys(TYPES).filter((k) => k !== r.collateral_type).map((k) => h('button', { class: 'btn', onclick: () => { r.collateral_type = k; refreshPop(); } }, `Make it a ${TYPES[k].toLowerCase()}`))),
+        h('p', { class: 'status', text: 'AI writing the pages themselves arrives in Stage 6. For now it sets up the right document with your brief.' })));
+    }
+  } else if (q) out.push(h('button', { class: 'row', onclick: () => runAi(q) }, h('span', { class: 'thumb' }, h('i', { style: 'width:14px;height:14px;border-radius:50%;background:radial-gradient(#d7f85e,#b4e51e)' })), h('span', {}, h('span', { class: 't', text: `Ask AI: “${q}”` }), h('span', { class: 'm', text: 'AI picks the right collateral type and sets it up' })), h('span', { class: 'pill', text: 'Enter' })));
+  const actions = [...Object.entries(TYPES).map(([k, v]) => [`New ${v.toLowerCase()}`, () => { st.ctype = k; openPop('create'); }]), ['My collateral', () => openPop('mine')], ['Shared with you', () => openPop('shared')], ['Library', () => openPop('library')], ['Account', () => openPop('account')], ...(admin ? [['All company collateral', () => openPop('company')]] : [])]
+    .filter(([l]) => ql && l.toLowerCase().includes(ql));
+  const docs = [...st.mine.values(), ...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt && ql && `${x.content?.title} ${x.content?.client}`.toLowerCase().includes(ql)).slice(0, 5);
+  if (docs.length) out.push(h('div', { class: 'sec', text: 'Collateral' }), ...docs.map((x) => docRow(x)));
+  if (actions.length) out.push(h('div', { class: 'sec', text: 'Actions' }), ...actions.map(([l, fn]) => h('button', { class: 'row', style: 'grid-template-columns:1fr', onclick: () => { $('prompt').value = ''; $('go').hidden = true; fn(); } }, h('span', { class: 't', text: l }))));
+  return out;
+}
+
+// ======================= VIEWS =======================
+function render() {
+  const mineLive = [...st.mine.values()].filter((x) => !x.rec.deletedAt);
+  $('mine-count').hidden = !mineLive.length; $('mine-count').textContent = mineLive.length;
+  const recent = [...mineLive, ...[...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt)].filter((x) => x.content).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt)[0];
+  $('resume').replaceChildren(recent ? h('button', { class: 'continue', onclick: () => openDoc(recent.owner, recent.id) }, 'Continue', h('strong', { text: recent.content.title }), h('span', { text: `· ${when(recent.rec.updatedAt)}` })) : (st.homeNote ? h('span', { class: 'status', text: st.homeNote }) : ''));
+  if (st.homeNote && recent) $('resume').prepend(h('div', { class: 'status', style: 'margin-bottom:10px', text: st.homeNote }));
+  if (st.pop && st.pop !== 'ask') refreshPop();
+}
+function showDoc() { $('home').hidden = true; $('docv').hidden = false; $('back').hidden = false; st.homeNote = null; renderDoc(true); }
+function goHome(note) {
+  for (const k of [...subs.keys()]) if (k.startsWith('open:')) unsub(k);
+  if (st.pending) save();
+  st.open = null; st.homeNote = note || null;
+  $('docv').hidden = true; $('home').hidden = false; $('back').hidden = true; $('topact').querySelector('#doc-acts')?.remove();
+  if (st.pop === 'share') closePop();
+  render();
+}
+function renderDoc(refill = true) {
+  const o = st.open; if (!o || $('docv').hidden) return;
+  const cur = effective(), a = access(), box = $('docv');
+  if (!cur) return box.replaceChildren(h('div', { class: 'empty', text: 'Opening…' }));
+  const built = $('f-title') && $('f-title').dataset.doc === o.id;
+  const c = cur.content, ro = !['owner', 'admin', 'edit'].includes(a) || !!cur.rec.deletedAt;
+  if (refill || !built) {
+    box.replaceChildren(h('div', { class: 'sheet' },
+      h('div', { class: 'meta', id: 'd-meta' }),
+      h('input', { class: 'ttl', id: 'f-title', 'data-doc': o.id, value: c.title, disabled: ro, oninput: edited, 'aria-label': 'Title' }),
+      h('div', { class: 'props' },
+        h('select', { id: 'f-type', disabled: ro, onchange: edited, 'aria-label': 'Collateral type' }, ...Object.entries(TYPES).map(([k, v]) => h('option', { value: k, selected: c.type === k }, v))),
+        h('input', { id: 'f-client', value: c.client || '', disabled: ro, oninput: edited, placeholder: 'Client', 'aria-label': 'Client' })),
+      h('div', { id: 'remote' }),
+      h('div', { class: 'paper' }, h('textarea', { id: 'f-body', disabled: ro, oninput: edited, placeholder: 'Start writing. The visual page editor arrives in Stage 4.', 'aria-label': 'Content' }, c.body || '')),
+      h('span', { id: 'save', class: 'status', text: ro ? (cur.rec.deletedAt ? 'In the archive. Restore it from My collateral to edit.' : 'Read only') : 'Changes save automatically' })));
+  }
+  $('d-meta').replaceChildren(h('span', { text: `Owner: ${nameOf(o.owner)}` }), h('span', { class: 'pill', text: ACCESS[a] }), h('span', { text: `Last edited by ${nameOf(cur.rec.updatedBy)}, ${when(cur.rec.updatedAt)}` }));
+  $('remote').replaceChildren(st.remoteNote ? h('div', { class: 'note' }, `${nameOf(st.remoteNote)} saved changes while you were typing. Your next save replaces theirs. `, h('button', { class: 'pill', onclick: () => { st.pending = false; st.remoteNote = null; clearTimeout(saveTimer); renderDoc(true); } }, 'Show their version')) : '');
+  $('doc-acts')?.remove();
+  $('topact').prepend(h('div', { id: 'doc-acts', class: 'btns' },
+    ['owner', 'admin'].includes(a) && !cur.rec.deletedAt ? h('button', { class: 'btn', id: 'del', onclick: () => archive(true) }, 'Delete') : null,
+    h('button', { class: 'btn dark', id: 'share-btn', onclick: () => st.pop === 'share' ? closePop() : openPop('share') }, 'Share')));
+  if (st.pop === 'share') refreshPop();
+}
+
+boot().catch((e) => { console.error(e); gate('Something went wrong starting Collateral Studio', 'Reload the page. If it keeps happening, tell the administrator.'); });
+}
+</script>

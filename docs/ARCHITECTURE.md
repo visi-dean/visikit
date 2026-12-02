@@ -72,14 +72,15 @@ The built-in database pushes changes to everyone with the document open, typical
 | `docs/<editor>/e/<owner>~<doc>` | everyone (encrypted) | that editor | a collaborator's latest edits |
 | `shares/<owner>/g/<doc>` | everyone | owner, admins | who has which access, with keys locked per recipient |
 | `escrow/<owner>/k/<doc>` | owner, admins | owner, admins | the document key |
+| `ailog/<person>/e/<entry>` | that person, admins | that person | AI prompts and outcomes, for admin visibility |
 | everything else (library, brand, knowledge, changelog) | everyone | admins | company resources |
 
 ## 8. Proof of concept: what to test
 
-Published app: https://claude.ai/artifact/G1BdC8f6XxZ3Y1N5NAdYBc. Source: `app/access-preview.html`.
+Published app: https://claude.ai/artifact/G1BdC8f6XxZ3Y1N5NAdYBc. Source: `app/studio.html` (the access preview has been replaced by the Stage 2 app shell at the same link).
 
 Already verified:
-- 22 checks in real browsers, with three simulated people at once, run under the same access rules (`node app/test/preview.e2e.cjs`): sign-in display, encryption at rest, private by default, view vs edit, live edits, admin access, access removal, tamper attempts refused, archive, restore and purge.
+- 27 checks in real browsers, with three simulated people at once, run under the same access rules (`node app/test/studio.e2e.cjs`): sign-in display, encryption at rest, private by default, view vs edit, live edits, admin access, access removal, tamper attempts refused, archive, restore and purge.
 - The platform's own rule checks on the published app (§3).
 
 Not yet verified: two **real** Visibuild accounts on the published app. You need to share the app with the company first (§9).
