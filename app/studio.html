@@ -527,7 +527,39 @@ function gate(title, msg) {
   $('headline').replaceChildren(title, h('span', { text: msg }));
   $('cards').hidden = true; $('ask').hidden = true;
 }
-function ungate() { $('headline').replaceChildren('Create Visibuild collateral', h('span', { text: 'decks, proposals and one‑pagers' })); $('cards').hidden = false; $('ask').hidden = false; }
+// A different opening line each time VisiKit loads. {name} is the viewer's first name; lines without it work for anyone.
+const GREETINGS = [
+  ['No chaos. Just collateral.', 'Decks, proposals and one-pagers, built on brand'],
+  ['Built for dirty boots. And clean decks.', 'Start a pitch deck, proposal or one-pager'],
+  ['Measure twice, pitch once.', 'Decks, proposals and one-pagers, built on brand'],
+  ['G’day {name}. What are we building?', 'Pick a pitch deck, proposal or one-pager'],
+  ['Zero defects. Zero off-brand slides.', 'Start from the approved library and keep it tidy'],
+  ['Punch list: make something great.', 'Decks, proposals and one-pagers, ready when you are'],
+  ['Handover-ready in minutes, {name}.', 'Start a pitch deck, proposal or one-pager'],
+  ['Hold point: is it on brand? Yes.', 'Every page comes from the approved library'],
+  ['Less rework. More wins.', 'Decks, proposals and one-pagers, built on brand'],
+  ['Inspection passed. Ready to pitch?', 'Start a pitch deck, proposal or one-pager'],
+  ['Pour the concrete, not the coffee.', 'Collateral in minutes, not mornings'],
+  ['{daypart}, {name}. Site’s open.', 'What are we putting together today?'],
+  ['No ITPs required for this one.', 'Decks, proposals and one-pagers, built on brand'],
+  ['Every great build starts with a good pitch.', 'Start a pitch deck, proposal or one-pager'],
+  ['Practical completion, practically instant.', 'Decks, proposals and one-pagers, built on brand'],
+  ['Fit-off for your next big meeting.', 'Start a pitch deck, proposal or one-pager'],
+  ['Quality at scale. Slides included.', 'Decks, proposals and one-pagers, built on brand'],
+  ['Hard hat optional, {name}.', 'Pick a pitch deck, proposal or one-pager'],
+  ['From blank page to signed deal.', 'Decks, proposals and one-pagers, built on brand'],
+  ['One source of truth. Many great decks.', 'Start from the approved library'],
+];
+function greeting() {
+  const first = (me?.name || '').split(/\s+/)[0];
+  const pool = GREETINGS.map((g, i) => [g, i]).filter(([g]) => first || !g[0].includes('{name}'));
+  let last = -1; try { last = +(localStorage.getItem('vk-greet') ?? -1); } catch {}
+  const choices = pool.filter(([, i]) => i !== last), [[head, sub], i] = choices[Math.floor(Math.random() * choices.length)];
+  try { localStorage.setItem('vk-greet', String(i)); } catch {}
+  const hr = new Date().getHours(), daypart = hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
+  return [head.replace('{name}', first).replace('{daypart}', daypart), sub];
+}
+function ungate() { const [head, sub] = greeting(); $('headline').replaceChildren(head, h('span', { text: sub })); $('cards').hidden = false; $('ask').hidden = false; }
 
 async function ensureKeys() {
   const ref = db.doc(`data/users/${me.id}/keys`);

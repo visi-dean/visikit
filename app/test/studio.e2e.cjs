@@ -115,7 +115,13 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
   ok((await alice.textContent('#chip-name')) === 'Alice Ng', 'profile chip shows the Claude account');
   ok((await alice.textContent('.topbar .brand')) === 'VisiKit™' && (await alice.title()) === 'VisiKit™' && !(await alice.$('#side .ws')), 'app is called VisiKit™, and the sidebar has no workspace header');
-  ok((await alice.textContent('h1')).startsWith('Create Visibuild collateral'), 'opening page shows the headline');
+  {
+    const h1 = await alice.textContent('h1'); let prev = h1; const seen = new Set([h1]); let repeat = false;
+    ok(h1.length > 10 && !h1.includes('{name}'), 'opening page shows a greeting');
+    for (let k = 0; k < 4; k++) { await alice.reload(); await alice.waitForSelector('.card[data-type="pitch_deck"]:visible'); const t = await alice.textContent('h1'); if (t === prev) repeat = true; prev = t; seen.add(t); }
+    ok(!repeat, 'never the same greeting twice in a row');
+    ok(seen.size >= 2, 'the greeting changes between loads');
+  }
   ok((await alice.$$('.card')).length === 4, 'four cards on the opening page');
 
   // Frame: top bar + sidebar instead of the floating bottom menu.
