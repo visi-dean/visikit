@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+:focus-visible{outline-color:var(--focus)}
 /* Visibuild logo mark: 'Visibuild - Icon - RGB - Electric Green' (supplied EPS; same paths as icon-electric-green in the design system),
    shown on the white canvas at the product owner's request (the brand guide prefers Blue Charcoal on light grounds).
    VOICE work: a calm creative tool for non-designers
@@ -11,7 +12,7 @@
    COLOUR grey frame, white canvas, ink black, quiet grey second line, lime create button
    TYPE Inter 600 display + Inter
    LAYOUT laptop: centred headline over a row of four cards, dock floating at the bottom; phone: 2x2 cards, full-width dock */
-:root{color-scheme:light dark;--frame:light-dark(#efefef,#0c0d0e);--canvas:light-dark(#ffffff,#161719);--card:light-dark(#f6f6f6,#1e2023);--line:light-dark(#ececec,#2b2e32);--ink:light-dark(#0b0b0c,#f1f2f3);--mute:light-dark(#a4a4a8,#7d8189);--soft:light-dark(#71717a,#a1a5ad);--icon:light-dark(#a1a1aa,#6f747c);--dock:light-dark(#f3f4f6,#202226);--pill:light-dark(#e9ebee,#2a2d31);--ring:light-dark(#ffffff,#33363b);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#a16207,#facc15);--bad:light-dark(#b91c1c,#f87171);--navy:#0f2a4a;--sky:#dbeafe;--peach:#fde3c8;--lilac:#e6e3fb;--mint:#dff5e4}
+:root{color-scheme:light dark;--charcoal:#1F2933;--c90:#353E47;--c80:#4B545C;--c20:#D2D4D6;--c10:#E9EAEB;--green:#29FF7A;--midgreen:#006E57;--blue:#4272FF;--orange:#FF7A00;--purple:#BF70FF;--frame:light-dark(var(--c10),#161d24);--canvas:light-dark(#ffffff,var(--charcoal));--card:light-dark(color-mix(in srgb,var(--c10) 45%,#fff),var(--c90));--line:light-dark(var(--c10),var(--c80));--ink:light-dark(var(--charcoal),#ffffff);--mute:light-dark(color-mix(in srgb,var(--c80) 50%,#fff),color-mix(in srgb,var(--c20) 55%,var(--c80)));--soft:light-dark(var(--c80),var(--c20));--icon:light-dark(color-mix(in srgb,var(--c80) 50%,#fff),color-mix(in srgb,var(--c20) 50%,var(--c80)));--dock:light-dark(color-mix(in srgb,var(--c10) 45%,#fff),var(--c90));--pill:light-dark(var(--c10),var(--c80));--ring:light-dark(#ffffff,var(--c80));--ok:light-dark(var(--midgreen),var(--green));--warn:var(--orange);--bad:light-dark(#b91c1c,#f87171);--focus:var(--blue);--navy:var(--charcoal);--sky:color-mix(in srgb,var(--blue) 18%,#fff);--peach:color-mix(in srgb,var(--orange) 20%,#fff);--lilac:color-mix(in srgb,var(--purple) 22%,#fff);--mint:color-mix(in srgb,var(--green) 25%,#fff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -34,7 +35,7 @@ h1 span{display:block;color:var(--mute)}
 .cards{display:grid;grid-template-columns:repeat(4,150px);gap:10px}
 .card{border:1px solid var(--line);background:var(--card);border-radius:20px;height:188px;padding:0 0 18px;display:grid;grid-template-rows:1fr auto;justify-items:center;font-weight:500;font-size:15px;transition:transform .25s,box-shadow .25s}
 .card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35);outline:none}
-.card:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+.card:focus-visible{box-shadow:0 0 0 2px var(--focus)}
 .art{position:relative;width:120px;height:120px}
 .pg{position:absolute;border-radius:5px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden;padding:5px;display:grid;align-content:start;gap:3px}
 .pg i{display:block;height:3px;border-radius:2px;background:#d4d4d8}
@@ -42,7 +43,7 @@ h1 span{display:block;color:var(--mute)}
 .pg .blk{border-radius:3px}
 .dk{width:84px;height:50px;left:18px;top:36px}
 .dk.a{transform:rotate(-14deg) translate(-12px,-6px);background:var(--peach)}.dk.b{transform:rotate(-5deg) translate(-4px,-14px);background:var(--sky)}
-.dk.c{transform:rotate(6deg) translate(6px,8px);background:var(--navy)}.dk.c b{color:#fff;font-size:8px}.dk.c i{background:#ffffff55}
+.dk.c{transform:rotate(6deg) translate(6px,8px);background:var(--navy)}.dk.c b{color:#fff;font-size:8px}.dk.c i{background:var(--green)}
 .card:hover .dk.a{transform:rotate(-20deg) translate(-20px,-12px)}.card:hover .dk.c{transform:rotate(9deg) translate(10px,10px)}
 .pr{width:56px;height:76px;top:22px;left:32px}
 .pr.a{transform:rotate(-12deg) translate(-20px,4px);background:var(--mint)}.pr.b{transform:rotate(-3deg) translate(-6px,-2px)}.pr.c{transform:rotate(8deg) translate(12px,4px);background:var(--lilac)}
@@ -65,13 +66,13 @@ h1 span{display:block;color:var(--mute)}
 .ask input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
 .ask input::placeholder{color:var(--icon)}
 .ask .go{border:0;background:var(--ink);color:var(--canvas);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
-.ask:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink),transparent 70%)}
+.ask:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--focus),transparent 40%)}
 .items{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;gap:4px;margin-top:12px}
 .it{border:0;background:none;display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:14px;color:var(--icon);font-size:12.5px;font-weight:500}
 .it svg{width:26px;height:26px}
 .it:hover,.it[aria-pressed=true]{color:var(--ink)}
 .it span{white-space:nowrap}.it .sm{display:none}
-.plus{width:112px;height:60px;border-radius:99px;border:0;margin:0 6px;display:grid;place-items:center;color:#0b0b0c;background:radial-gradient(120% 150% at 50% 35%,#f4ffc2 0%,#d7f85e 45%,#b4e51e 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 8px 22px -6px rgba(160,220,30,.55);transition:transform .2s}
+.plus{width:112px;height:60px;border-radius:99px;border:0;margin:0 6px;display:grid;place-items:center;color:var(--charcoal);background:radial-gradient(120% 150% at 50% 35%,color-mix(in srgb,var(--green) 35%,#fff) 0%,var(--green) 58%,color-mix(in srgb,var(--green) 82%,var(--midgreen)) 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 8px 22px -6px rgba(41,255,122,.5);transition:transform .2s}
 .plus:hover{transform:scale(1.04)}.plus[aria-pressed=true]{transform:scale(.97)}
 .hint{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:64px;height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink),transparent 80%);border:0;padding:0;z-index:19;opacity:0;transition:opacity .3s}
 .hint.on{opacity:1}
@@ -115,7 +116,7 @@ h1 span{display:block;color:var(--mute)}
 .btn{border:0;border-radius:99px;padding:11px 20px;font-weight:600;background:var(--pill);min-height:44px}
 .btn.dark{background:var(--ink);color:var(--canvas)}
 .btn:disabled{opacity:.5;cursor:default}
-.status{font-size:13px;color:var(--soft)}.status.ok{color:var(--ok)}.status.warn{color:var(--warn)}.status.bad{color:var(--bad)}
+.status{font-size:13px;color:var(--soft)}.status.ok{color:var(--ok)}.status.warn{color:var(--ink);font-weight:600}.status.bad{color:var(--bad)}
 .who{display:flex;align-items:center;gap:14px;padding:6px 8px 14px}
 .who img{width:56px;height:56px;border-radius:50%}
 .who strong{font-size:18px;display:block}
@@ -685,7 +686,7 @@ function askView() {
           ...Object.keys(TYPES).filter((k) => k !== r.collateral_type).map((k) => h('button', { class: 'btn', onclick: () => { r.collateral_type = k; refreshPop(); } }, `Make it a ${TYPES[k].toLowerCase()}`))),
         h('p', { class: 'status', text: 'AI writing the pages themselves arrives in Stage 6. For now it sets up the right document with your brief.' })));
     }
-  } else if (q) out.push(h('button', { class: 'row', onclick: () => runAi(q) }, h('span', { class: 'thumb' }, h('i', { style: 'width:14px;height:14px;border-radius:50%;background:radial-gradient(#d7f85e,#b4e51e)' })), h('span', {}, h('span', { class: 't', text: `Ask AI: “${q}”` }), h('span', { class: 'm', text: 'AI picks the right collateral type and sets it up' })), h('span', { class: 'pill', text: 'Enter' })));
+  } else if (q) out.push(h('button', { class: 'row', onclick: () => runAi(q) }, h('span', { class: 'thumb' }, h('i', { style: 'width:14px;height:14px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--green) 40%,#fff),var(--green))' })), h('span', {}, h('span', { class: 't', text: `Ask AI: “${q}”` }), h('span', { class: 'm', text: 'AI picks the right collateral type and sets it up' })), h('span', { class: 'pill', text: 'Enter' })));
   const actions = [...Object.entries(TYPES).map(([k, v]) => [`New ${v.toLowerCase()}`, () => { st.ctype = k; openPop('create'); }]), ['My collateral', () => openPop('mine')], ['Shared with you', () => openPop('shared')], ['Library', () => openPop('library')], ['Account', () => openPop('account')], ...(admin ? [['All company collateral', () => openPop('company')]] : [])]
     .filter(([l]) => ql && l.toLowerCase().includes(ql));
   const docs = [...st.mine.values(), ...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt && ql && `${x.content?.title} ${x.content?.client}`.toLowerCase().includes(ql)).slice(0, 5);
