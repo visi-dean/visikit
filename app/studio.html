@@ -3,7 +3,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a calm creative tool for non-designers
+/* Visibuild logo mark: 'Visibuild - Icon - RGB - Electric Green' (supplied EPS; same paths as icon-electric-green in the design system),
+   on a Blue Charcoal tile because the brand guide forbids Electric Green on white.
+   VOICE work: a calm creative tool for non-designers
    IDEA a quiet studio table: one white canvas, collateral laid out as cards, tools in a floating dock
    PICTURE the four cards with fanned mini pages of each collateral type
    COLOUR grey frame, white canvas, ink black, quiet grey second line, lime create button
@@ -19,7 +21,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .canvas{position:relative;min-height:calc(100svh - 24px);background:var(--canvas);border-radius:24px;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 20px 0}
-.mark{grid-column:2;width:26px;height:26px;color:var(--ink);background:none;border:0;padding:0}
+.mark{grid-column:2;width:44px;height:44px;border-radius:13px;background:#1f2933;box-shadow:0 6px 16px -8px rgba(31,41,51,.55);display:grid;place-items:center;border:0;padding:0}
 .chip{justify-self:end;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--canvas);border-radius:99px;padding:3px 12px 3px 3px;font-size:13px;font-weight:500}
 .chip img{width:26px;height:26px;border-radius:50%}
 .back{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:none;font-weight:500;color:var(--soft);padding:6px 8px;border-radius:10px}
@@ -143,7 +145,7 @@ h1 span{display:block;color:var(--mute)}
 <main class="canvas">
   <div class="top">
     <button class="back" id="back" hidden aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Home</button>
-    <button class="mark" id="mark" aria-label="Collateral Studio home"><svg viewBox="0 0 26 26" width="26" height="26"><path fill="currentColor" fill-rule="evenodd" d="M13 1c7.6 0 12 4.4 12 12s-4.4 12-12 12S1 20.6 1 13 5.4 1 13 1Zm0 4.2c-5.3 0-7.8 2.5-7.8 7.8s2.5 7.8 7.8 7.8 7.8-2.5 7.8-7.8-2.5-7.8-7.8-7.8Z"/></svg></button>
+    <button class="mark" id="mark" aria-label="Collateral Studio home"><svg viewBox="0 0 299.78 299.782" width="24" height="24" role="img" aria-label="Visibuild"><g fill="#29ff7a"><path d="M249.818 67.5822 C249.818 57.8513 241.929 49.9652 232.201 49.9652 L217.489 49.9652 C207.75 49.9652 199.853 42.071 199.853 32.3293 L199.853 17.617 C199.853 7.88881 191.967 0 182.236 0 L117.545 0 C107.814 0 99.925 7.88881 99.925 17.617 L99.925 32.3293 C99.925 42.071 92.0308 49.9652 82.2918 49.9652 L67.5822 49.9652 C57.8513 49.9652 49.9625 57.8513 49.9625 67.5822 L49.9625 82.2946 C49.9625 92.0335 42.0683 99.9278 32.3293 99.9278 L17.617 99.9278 C7.88611 99.9278 0 107.817 0 117.545 L0 172.87 C0 182.599 7.88611 190.487 17.617 190.487 L32.3455 190.487 C42.0764 190.487 49.9625 182.599 49.9625 172.87 L49.9625 117.564 C49.9625 107.825 57.8594 99.9278 67.5984 99.9278 L82.308 99.9278 C92.0389 99.9278 99.925 92.0416 99.925 82.3107 L99.925 67.5984 C99.925 57.8594 107.822 49.9652 117.561 49.9652 L182.22 49.9652 C191.959 49.9652 199.853 57.8594 199.853 67.5984 L199.853 82.3107 C199.853 92.0416 207.742 99.9278 217.47 99.9278 L232.201 99.9278 C241.929 99.9278 249.818 92.0416 249.818 82.3107 L249.818 67.5822 Z"/><path d="M149.889 109.296 L126.911 109.296 C117.183 109.296 109.294 117.182 109.294 126.913 L109.294 149.892 L109.294 172.87 C109.294 182.599 117.183 190.487 126.911 190.487 L149.889 190.487 L172.868 190.487 C182.599 190.487 190.485 182.599 190.485 172.87 L190.485 149.892 L190.485 126.913 C190.485 117.182 182.599 109.296 172.868 109.296 L149.889 109.296 Z"/><path d="M299.78 126.913 C299.78 117.198 291.878 109.296 282.163 109.296 L267.435 109.296 C257.72 109.296 249.818 117.198 249.818 126.913 L249.818 182.221 C249.818 191.943 241.907 199.854 232.185 199.854 L217.47 199.854 C207.755 199.854 199.853 207.759 199.853 217.474 L199.853 232.183 C199.853 241.909 191.942 249.819 182.219 249.819 L117.561 249.819 C107.838 249.819 99.9248 241.909 99.9248 232.183 L99.9248 217.474 C99.9248 207.759 92.0225 199.854 82.3078 199.854 L67.582 199.854 C57.8646 199.854 49.965 207.759 49.965 217.474 L49.965 232.202 C49.965 241.917 57.8646 249.819 67.582 249.819 L82.2916 249.819 C92.0144 249.819 99.9248 257.73 99.9248 267.455 L99.9248 282.165 C99.9248 291.879 107.83 299.782 117.544 299.782 L182.236 299.782 C191.953 299.782 199.853 291.879 199.853 282.165 L199.853 267.455 C199.853 257.73 207.766 249.819 217.488 249.819 L232.201 249.819 C241.915 249.819 249.818 241.917 249.818 232.202 L249.818 217.49 C249.818 207.767 257.728 199.854 267.454 199.854 L282.163 199.854 C291.878 199.854 299.78 191.952 299.78 182.237 L299.78 126.913 Z"/></g></svg></button>
     <div class="topact" id="topact"><button class="chip" id="chip" hidden><img id="chip-av" alt=""><span id="chip-name"></span></button></div>
   </div>
 
