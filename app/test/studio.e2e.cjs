@@ -127,7 +127,9 @@ function mockRuntime({ uid, people }) {
   {
     const kbItems = await alice.$$eval('#side [data-nav="kb"]', (e) => e.map((x) => x.textContent));
     ok(!(await alice.isVisible('#side [data-tab="personas"]')) && (await alice.$$('#side .ngrp')).length === 4, 'brand assets are grouped into closed dropdowns');
-    await alice.click('.ngrp[data-grp="messaging"] .ngh'); await alice.click('#side [data-nav="kb"][data-tab="personas"]'); await alice.waitForSelector('#pg-body .kb-src');
+    await alice.click('.ngrp[data-grp="identity"] .ngh'); await alice.click('.ngrp[data-grp="messaging"] .ngh');
+    ok(await alice.isVisible('#side [data-tab="personas"]') && !(await alice.isVisible('#side [data-tab="colour"]')), 'opening one Brand assets dropdown collapses the others');
+    await alice.click('#side [data-nav="kb"][data-tab="personas"]'); await alice.waitForSelector('#pg-body .kb-src');
     const href = await alice.getAttribute('#pg-body .kb-src', 'href'), first = await alice.$eval('#pg-body', (b) => b.firstElementChild.className);
     ok(['Messaging framework', 'Tone of voice', 'Personas'].every((n) => kbItems.includes(n)) && href.startsWith('https://app.notion.com/') && first === 'kb-src' && (await alice.textContent('#pagev h1')) === 'Personas' && (await alice.$$('#pg-body .kb-sec')).length >= 2 && (await alice.getAttribute('#side [data-tab="personas"]', 'aria-current')) === 'page', 'brand knowledge pages are listed under Brand assets, each with its source link at the top and a summary below');
     await alice.click('#side [data-nav="kb"][data-tab="tone"]'); await alice.waitForSelector('#pg-body .kb-note');

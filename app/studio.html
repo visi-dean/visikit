@@ -717,14 +717,14 @@ $('theme-btn').onclick = () => setTheme(document.documentElement.dataset.vcsThem
 function setSide(open) { document.body.classList.toggle('side-open', open); $('scrim').hidden = !open; $('menu-btn').setAttribute('aria-expanded', String(open)); }
 $('menu-btn').onclick = () => setSide(!document.body.classList.contains('side-open'));
 $('scrim').onclick = () => setSide(false);
-let navOpen = new Set(); try { navOpen = new Set(JSON.parse(localStorage.getItem('vk-nav-open') || '[]')); } catch {}
-const setGrp = (g, open) => { const el = document.querySelector(`.ngrp[data-grp="${g}"]`); if (!el) return; el.querySelector('.ngh').setAttribute('aria-expanded', String(open)); el.querySelector('.ngi').hidden = !open; };
-for (const g of navOpen) setGrp(g, true);
-for (const el of document.querySelectorAll('.ngrp')) el.querySelector('.ngh').addEventListener('click', () => {
-  const g = el.dataset.grp, open = el.querySelector('.ngi').hidden; setGrp(g, open);
-  if (open) navOpen.add(g); else navOpen.delete(g);
-  try { localStorage.setItem('vk-nav-open', JSON.stringify([...navOpen])); } catch {}
-});
+// Brand assets dropdowns work as an accordion: opening one closes the others. The open one is remembered per viewer.
+let navOpen = null; try { navOpen = localStorage.getItem('vk-nav-open'); } catch {}
+const setGrp = (g, open) => {
+  for (const el of document.querySelectorAll('.ngrp')) { const on = open && el.dataset.grp === g; if (!open && el.dataset.grp !== g) continue; el.querySelector('.ngh').setAttribute('aria-expanded', String(on)); el.querySelector('.ngi').hidden = !on; }
+  navOpen = open ? g : null; try { if (navOpen) localStorage.setItem('vk-nav-open', navOpen); else localStorage.removeItem('vk-nav-open'); } catch {}
+};
+if (navOpen) setGrp(navOpen, true);
+for (const el of document.querySelectorAll('.ngrp')) el.querySelector('.ngh').addEventListener('click', () => setGrp(el.dataset.grp, el.querySelector('.ngi').hidden));
 for (const b of document.querySelectorAll('#side [data-nav]')) b.addEventListener('click', () => { setSide(false); go(b.dataset.nav, b.dataset.tab ? { tab: b.dataset.tab } : undefined); });
 $('new-btn').onclick = () => { st.tpl = null; go('create'); };
 document.addEventListener('keydown', (e) => {
