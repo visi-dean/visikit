@@ -205,6 +205,9 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 .conn h3{margin:0;font-size:15px;flex:1;min-width:0}
 .clogo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:700 17px "Funnel Sans",Inter,sans-serif;flex:none}
 .clogo svg{width:20px;height:20px}
+.conn .clogo{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.cact{display:flex;gap:8px;flex-wrap:wrap}.cfix{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn.sm{min-height:34px;height:34px;padding:0 14px;font-size:13.5px;border-radius:10px;text-decoration:none;display:inline-flex;align-items:center}
 .cstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--card);color:var(--soft);white-space:nowrap}
 .cstate i{width:8px;height:8px;border-radius:50%;background:var(--icon)}
 .cstate.online{color:var(--ok)}.cstate.online i{background:light-dark(#16a34a,var(--green))}
@@ -484,7 +487,7 @@ async function newDocKey() { const k = await S.generateKey({ name: 'AES-GCM', le
 async function wrapFor(pubJwk, rawB64) { const pub = await S.importKey('jwk', pubJwk, RSA, false, ['encrypt']); return b64(await S.encrypt(RSA, pub, unb64(rawB64))); }
 
 const st = { pop: null, open: null, mine: new Map(), shared: new Map(), company: null, keys: new Map(), names: {}, grants: new Map(), pending: false, q: '', tab: 'all', ctype: 'pitch_deck', ai: null, page: 'home', layout: (() => { try { return localStorage.getItem('vcs.layout') || 'grid'; } catch { return 'grid'; } })() };
-let db, user, me, priv, admin = false, canWrite = true, sampler = null, install = null;
+let db, user, me, priv, admin = false, canWrite = true, sampler = null, install = null, mcp = null;
 const subs = new Map();
 function sub(key, ref, fn) { if (subs.has(key)) return; subs.set(key, ref.onSnapshot(fn, (e) => console.warn(key, e.code))); }
 function unsub(key) { subs.get(key)?.(); subs.delete(key); }
@@ -515,6 +518,7 @@ async function boot() {
   render();
   { const r = location.hash.slice(1); if (ROUTES.includes(r)) go(r); }
   claude.use('sample').then((s) => { sampler = s; });
+  claude.use('mcp').then((m) => { mcp = m; if (st.page === 'connectors') refreshPage(); });
   const desk = await claude.use('desktop');
   if ((await desk?.install?.state().catch(() => 'unavailable')) === 'available') install = desk.install;
 }
@@ -1061,23 +1065,68 @@ function kbView() {
     k.fallback ? secs(k.fallback.sections) : null,
   ].filter(Boolean);
 }
-// Sources the brief and the design system call for. Each card shows only what is true in this app right now.
+// Brand logos (Simple Icons, used to identify each service). Paths are static, never data.
+const LOGO = {"claude": "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z", "notion": "M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z", "hubspot": "M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"};
+const svgLogo = (name, fill) => { const l = h('span', { class: 'clogo' }); l.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="${fill}" d="${LOGO[name]}"/></svg>`; return l; };
+// Each person connects their own Notion and HubSpot in Claude (Settings → Connectors); VisiKit only checks
+// the connection with a harmless "who am I" read, made as that person and only after they allow it.
+const CONNS = {
+  Notion: { tool: 'notion-get-self', who: (p) => [p?.user?.name, p?.workspace?.name ? `${p.workspace.name} workspace` : null].filter(Boolean).join(' · ') },
+  HubSpot: { tool: 'get_user_details', who: (p) => [[p?.userInformation?.firstName, p?.userInformation?.lastName].filter(Boolean).join(' '), p?.accountId ? `account ${p.accountId}` : null].filter(Boolean).join(' · ') },
+};
+const SETTINGS_URL = 'https://claude.ai/settings/connectors';
+st.conn = {};
+async function checkConn(name, ask) {
+  const c = CONNS[name];
+  if (!mcp) { st.conn[name] = { state: 'offline', label: 'Unavailable', health: 'Connectors can’t be used in this view. Open VisiKit in the Claude app or at claude.ai.' }; return refreshPage(); }
+  if (!ask) {
+    const ps = await claude.use('permissions').then((x) => x?.state(`mcp:${name}`)).catch(() => 'unavailable');
+    if (ps === 'denied') { st.conn[name] = { state: 'none', label: 'Not connected', health: 'Turned off for VisiKit', fix: 'manage' }; return refreshPage(); }
+    if (ps !== 'granted') { st.conn[name] = { state: 'none', label: 'Not connected', health: 'Not connected yet', fix: 'connect' }; return refreshPage(); }
+  }
+  st.conn[name] = { state: 'checking', label: 'Checking…', health: 'Checking the connection' }; refreshPage();
+  try {
+    const r = await mcp.callTool(name, c.tool, {}, { cache: { staleTime: 5 * 60000, gcTime: 10 * 60000, refresh: !!ask } });
+    st.conn[name] = { state: 'online', label: 'Online', health: 'Working', conn: c.who(r.payload) || 'Connected', at: r.cache?.storedAt || Date.now() };
+  } catch (e) {
+    const m = {
+      server_not_connected: ['none', 'Not connected', `Add ${name} in Claude: Settings → Connectors, then check again`, 'settings'],
+      needs_reauth: ['offline', 'Offline', `Your ${name} sign-in has expired. Reconnect it in Claude: Settings → Connectors`, 'settings'],
+      selection_required: ['none', 'Not connected', `You have more than one ${name} connection. Choose one when Claude asks, then check again`, 'connect'],
+      not_in_manifest: ['none', 'Not connected', `${name} is turned off for VisiKit`, 'manage'],
+      approval_required: ['none', 'Not connected', 'Needs your approval', 'connect'],
+      blocked_by_policy: ['offline', 'Blocked', 'Your organisation’s Claude settings block this connector', null],
+      server_unavailable: ['offline', 'Offline', `${name} isn’t responding right now`, 'retry'],
+      not_granted: ['offline', 'Unavailable', 'Connectors aren’t available in this view', null],
+      capability_disabled: ['offline', 'Unavailable', 'Connectors aren’t available in this view', null],
+    }[e?.code] || ['offline', 'Offline', `${name} returned an error${e?.message ? `: ${String(e.message).slice(0, 120)}` : ''}`, 'retry'];
+    st.conn[name] = { state: m[0], label: m[1], health: m[2], fix: m[3] };
+  }
+  if (st.page === 'connectors') refreshPage();
+}
 function connectorsView() {
   if (!st.lib && !st.libErr) loadLib().then(() => { if (st.page === 'connectors') refreshPage(); }).catch(() => { st.libErr = true; if (st.page === 'connectors') refreshPage(); });
+  for (const n of Object.keys(CONNS)) if (!st.conn[n] || (st.conn[n].label === 'Unavailable' && mcp)) { st.conn[n] = { state: 'checking', label: 'Checking…', health: 'Checking the connection' }; checkConn(n, false); }
   const all = st.lib ? [...st.lib.values()] : [], nP = all.filter((r) => r.kind === 'page').length, nT = all.filter((r) => r.kind === 'template').length;
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const ds = st.libErr ? ['offline', 'Offline', 'Not working: the library could not be read'] : !st.lib ? ['checking', 'Checking…', 'Checking'] : nP ? ['online', 'Online', 'Working'] : ['offline', 'Online', 'Not working: the library is empty'];
+  const fixBtn = (name, fix) => fix === 'connect' ? h('button', { class: 'btn dark sm', onclick: () => checkConn(name, true) }, `Connect ${name}`)
+    : fix === 'retry' ? h('button', { class: 'pill', onclick: () => checkConn(name, true) }, 'Check again')
+    : fix === 'manage' ? h('button', { class: 'pill', onclick: () => claude.use('permissions').then((x) => x?.manage()).then(() => checkConn(name, false)).catch(() => {}) }, 'Manage permissions')
+    : fix === 'settings' ? h('span', { class: 'cfix' }, h('a', { class: 'btn dark sm', href: SETTINGS_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open Claude settings'), h('button', { class: 'pill', onclick: () => checkConn(name, true) }, 'Check again')) : null;
+  const live = (name, logo, pulls) => { const c = st.conn[name] || {}; return { name, logo, state: c.state, label: c.label, health: c.health, conn: c.conn || 'Nothing connected yet', pulls, action: c.state === 'online' ? h('button', { class: 'pill', onclick: () => checkConn(name, true) }, 'Check again') : fixBtn(name, c.fix) }; };
   const C = [
-    { name: 'Claude', logo: h('span', { class: 'clogo', style: 'background:#D97757;color:#fff', text: 'C' }), state: sampler ? 'online' : 'offline', label: sampler ? 'Online' : 'Offline', health: sampler ? 'Working' : 'Not available in this view', conn: `Signed in as ${me?.name || 'you'}`, pulls: 'Your brief; suggests the type, title and client' },
+    { name: 'Claude', logo: svgLogo('claude', '#D97757'), state: sampler ? 'online' : 'offline', label: sampler ? 'Online' : 'Offline', health: sampler ? 'Working' : 'Not available in this view', conn: `Signed in as ${me?.name || 'you'}`, pulls: 'Your brief; suggests the type, title and client' },
     { name: 'Branded Asset Creator', logo: (() => { const l = h('span', { class: 'clogo', style: 'background:var(--charcoal)' }); l.innerHTML = $('mark').innerHTML; return l; })(), state: ds[0], label: ds[1], health: ds[2], conn: st.lib ? `${pl(nP, 'page design')} and ${pl(nT, 'template')} in the Library` : 'Design system library', pulls: 'Page designs, templates, images, fonts and colours · Managed by Dean' },
-    { name: 'Notion', logo: h('span', { class: 'clogo', style: 'background:light-dark(#fff,#191919);color:light-dark(#000,#fff);border:1px solid var(--line)', text: 'N' }), state: 'none', label: 'Not connected', health: 'Planned (Stage 7)', conn: 'Nothing connected yet', pulls: 'Will pull approved company knowledge: messaging, case studies, statistics, pricing' },
-    { name: 'HubSpot', logo: h('span', { class: 'clogo', style: 'background:#FF7A59;color:#fff', text: 'H' }), state: 'none', label: 'Not connected', health: 'Planned (with AI page writing)', conn: 'Nothing connected yet', pulls: 'Will pull the client record, deal notes and the client’s issues' },
+    live('Notion', svgLogo('notion', 'currentColor'), 'Company knowledge: messaging, case studies, statistics, pricing. AI use of it comes with Stage 7.'),
+    live('HubSpot', svgLogo('hubspot', '#FF7A59'), 'Client record, deal notes and the client’s issues. AI use of it comes with AI page writing.'),
   ];
   return [h('div', { class: 'conns' }, ...C.map((c) => h('section', { class: `conn ${c.state}` },
     h('header', {}, c.logo, h('h3', { text: c.name }), h('span', { class: `cstate ${c.state}` }, h('i'), c.label)),
     h('dl', {}, h('dt', { text: 'Connected' }), h('dd', { text: c.conn }), h('dt', { text: 'Status' }), h('dd', { class: `chealth ${c.state}`, text: c.health })),
+    c.action ? h('div', { class: 'cact' }, c.action) : null,
     h('p', { class: 'cpulls', text: c.pulls })))),
-    h('p', { class: 'status', style: 'padding-top:16px', text: `Checked ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}. Nothing is pulled from a connector until it is built and an administrator approves the content.` })];
+    h('p', { class: 'status', style: 'padding-top:16px', text: 'Everyone connects their own Notion and HubSpot accounts through Claude, so VisiKit only sees what you can see. Connecting only checks who you are; nothing is pulled into documents yet.' })];
 }
 function statusPill(x) { return x.content?.exported ? h('span', { class: 'pill done', text: 'Exported' }) : h('span', { class: 'pill', text: 'In progress' }); }
 

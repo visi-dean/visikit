@@ -78,7 +78,15 @@ function mockRuntime({ uid, people }) {
   };
   const db = { doc, collection: (p) => q(p) };
   const sample = { json: async (prompt) => ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
-  window.claude = { use: async (n) => ({ user, db, desktop: null, sample }[n] ?? null) };
+  // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
+  const granted = new Set();
+  const mcp = { callTool: async (server, tool) => {
+    if (server === 'Notion' && tool === 'notion-get-self') { granted.add(server); return { payload: { workspace: { name: 'Test workspace' }, user: { name: people[uid].name } } }; }
+    if (server === 'HubSpot') throw { code: 'server_not_connected', server, message: 'not connected' };
+    throw { code: 'not_in_manifest', message: 'no' };
+  } };
+  const permissions = { state: async (n) => (granted.has(String(n).replace('mcp:', '')) ? 'granted' : 'prompt'), request: async () => ({}), manage: async () => {} };
+  window.claude = { use: async (n) => ({ user, db, desktop: null, sample, mcp, permissions }[n] ?? null) };
 }
 
 (async () => {
@@ -137,7 +145,11 @@ function mockRuntime({ uid, people }) {
   }
   await menu(alice, 'connectors'); await alice.waitForSelector('#pg-body .conn');
   const conns = await alice.$$eval('#pg-body .conn h3', (e) => e.map((x) => x.textContent));
-  ok(['Claude', 'Branded Asset Creator', 'Notion', 'HubSpot'].every((n) => conns.includes(n)) && (await alice.textContent('#pg-body')).includes('Planned') && (await alice.$$('#pg-body .conn .clogo')).length === 4 && (await alice.textContent('#pg-body .conn:has-text("Branded Asset Creator") .cstate')) === 'Online' && (await alice.textContent('#pg-body .conn:has-text("Notion") .cstate')) === 'Not connected' && (await alice.textContent('#pg-body .conn:has-text("Claude") .chealth')) === 'Working', 'Connectors are cards with a logo, what is connected, online or offline, and whether it works');
+  ok(['Claude', 'Branded Asset Creator', 'Notion', 'HubSpot'].every((n) => conns.includes(n)) && (await alice.$$('#pg-body .conn .clogo svg')).length === 4 && (await alice.textContent('#pg-body .conn:has-text("Branded Asset Creator") .cstate')) === 'Online' && (await alice.textContent('#pg-body .conn:has-text("Notion") .cstate')) === 'Not connected' && (await alice.textContent('#pg-body .conn:has-text("Claude") .chealth')) === 'Working', 'Connectors are cards with a logo, what is connected, online or offline, and whether it works');
+  await alice.click('#pg-body .conn:has-text("Notion") button:has-text("Connect Notion")'); await alice.waitForSelector('#pg-body .conn:has-text("Notion") .cstate.online');
+  ok((await alice.textContent('#pg-body .conn:has-text("Notion") dd')).includes('Alice Ng'), 'Connect Notion checks the person’s own Notion connection and shows who they are connected as');
+  await alice.click('#pg-body .conn:has-text("HubSpot") button:has-text("Connect HubSpot")'); await alice.waitForSelector('#pg-body .conn:has-text("HubSpot") a:has-text("Open Claude settings")');
+  ok((await alice.getAttribute('#pg-body .conn:has-text("HubSpot") a', 'href')) === 'https://claude.ai/settings/connectors' && (await alice.textContent('#pg-body .conn:has-text("HubSpot") .cstate')) === 'Not connected', 'a connector not added in Claude says so and links to Claude’s connector settings');
   await alice.click('#side [data-nav="mine"][data-tab="all"]'); await alice.waitForSelector('#pagev h1:has-text("My Files")');
   ok((await alice.getAttribute('#pg-tabs .tab[aria-pressed="true"]', 'aria-pressed')) === 'true' && (await alice.textContent('#pg-tabs .tab[aria-pressed="true"]')).startsWith('All') && (await alice.getAttribute('#side [data-tab="all"]', 'aria-current')) === 'page', 'All files (under Collateral) opens every file you have made');
   await menu(alice, 'home');
