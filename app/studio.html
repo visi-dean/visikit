@@ -296,10 +296,13 @@ button.bswatch{display:block;width:100%;border:0;border-bottom:1px solid var(--l
 .rtable th{font-weight:500;color:var(--soft);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .rtable td{padding:8px 10px;border-bottom:1px solid var(--line)}.rtable .n{text-align:right;font-variant-numeric:tabular-nums}
 .rlist{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+.home-aud{margin:-16px 0 -12px}
+.aud button{padding:5px 14px}
+.sec-aud{display:flex;align-items:center;justify-content:space-between;gap:12px}
 /* full pages */
-.pagev{padding:14px max(4vw,16px) 110px;display:grid;justify-items:center}
+.pagev{--pad:clamp(16px,3vw,36px);padding:var(--pad) var(--pad) 110px;display:grid;justify-items:start}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
-.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:8px}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .phead h1{font-size:clamp(26px,3.4vw,34px)}
 .phead p{margin:6px 0 0;color:var(--soft)}
 .ptools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -433,6 +436,7 @@ button.bswatch{display:block;width:100%;border:0;border-bottom:1px solid var(--l
         <button class="card" data-type="one_pager"><div class="art"><div class="pg op2"></div><div class="pg op"><div class="blk"></div><i style="width:70%"></i><div class="row"><span></span><span></span><span></span></div><i style="width:50%"></i></div></div>One-pager</button>
         <button class="card" data-pop="mine"><div class="art"><div class="pg rc a"></div><div class="pg rc b"></div><div class="pg rc c"><b>Your work</b><i></i><i style="width:70%"></i></div><span class="count" id="mine-count" hidden></span></div>My collateral</button>
       </div>
+      <div id="home-aud" class="home-aud"></div>
       <form class="ask home-ask" id="ask" autocomplete="off">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="prompt" placeholder="Describe what you need, or search your collateral" aria-label="Ask AI or search">
@@ -567,7 +571,7 @@ function greeting() {
   const hr = new Date().getHours(), daypart = hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
   return [head.replace('{name}', first).replace('{daypart}', daypart), sub];
 }
-function ungate() { const [head, sub] = greeting(); $('headline').replaceChildren(head, h('span', { text: sub })); $('cards').hidden = false; $('ask').hidden = false; }
+function ungate() { renderAud(); const [head, sub] = greeting(); $('headline').replaceChildren(head, h('span', { text: sub })); $('cards').hidden = false; $('ask').hidden = false; }
 
 async function ensureKeys() {
   const ref = db.doc(`data/users/${me.id}/keys`);
@@ -602,14 +606,14 @@ async function decode(owner, snap, grant, docId = snap.id) {
 }
 async function onMine(q) { const items = await Promise.all(q.docs.map((d) => decode(me.id, d))); st.mine = new Map(items.map((i) => [i.id, i])); render(); }
 
-async function createDoc({ type = 'pitch_deck', title = '', client = '', project = '', body = '', pages = null, template = null } = {}) {
+async function createDoc({ type = 'pitch_deck', title = '', client = '', project = '', body = '', pages = null, template = null, audience = st.audience } = {}) {
   const id = crypto.randomUUID(), now = Date.now();
   const { key, raw } = await newDocKey();
   await db.doc(`escrow/${me.id}/k/${id}`).set({ key: raw, createdAt: now });
   await db.doc(`escrow/${me.id}`).set({ updatedAt: now });
   st.keys.set(`${me.id}/${id}`, key);
   const t0 = title.trim() || `Untitled ${TYPES[type].toLowerCase()}`;
-  const content = mirror({ type, meta: { title: t0, client, project, ts: now, ...(template ? { template } : {}) }, pages: pages || starterPages(type, { title: t0, client, body }) });
+  const content = mirror({ type, meta: { title: t0, client, project, audience, ts: now, ...(template ? { template } : {}) }, pages: pages || starterPages(type, { title: t0, client, body }) });
   await db.doc(`docs/${me.id}/d/${id}`).set({ ...(await seal(key, content)), createdAt: now, createdBy: me.id, updatedAt: now, updatedBy: me.id, deletedAt: null, purgeAfter: null });
   closePop(); openDoc(me.id, id);
   return id;
@@ -828,6 +832,7 @@ const POPS = {
   ask: { title: 'Ask or search', sub: 'Press Enter to ask AI' },
 };
 // Menu destinations are full pages; only Share and Ask/search are pop-outs.
+st.audience = 'external';
 const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand', 'kb', 'reports'];
 function markDock() { $('ai-form').hidden = !me || !canWrite || st.page === 'home'; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) { b.setAttribute('aria-current', 'page'); const g = b.closest('.ngrp'); if (g) setGrp(g.dataset.grp, true); } else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
 function go(page, opts = {}) {
@@ -888,7 +893,7 @@ addEventListener('resize', () => { if (st.pop) placePop(); });
 function closePop() {
   st.pop = null; $('pop').hidden = true;
 }
-const metaOf = (x) => [x.owner !== me.id ? nameOf(x.owner) : null, x.content?.client, x.rec?.deletedAt ? `Removed for good ${new Date(x.rec.purgeAfter).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : `Edited ${when(x.rec?.updatedAt)}`].filter(Boolean).join(' · ');
+const metaOf = (x) => [x.content?.meta?.audience === 'internal' ? 'Internal' : null, x.owner !== me.id ? nameOf(x.owner) : null, x.content?.client, x.rec?.deletedAt ? `Removed for good ${new Date(x.rec.purgeAfter).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : `Edited ${when(x.rec?.updatedAt)}`].filter(Boolean).join(' · ');
 function docCard(x, extra) {
   const c = x.content || {}, open = () => openDoc(x.owner, x.id);
   return h('div', { class: 'dcard', role: 'button', tabindex: 0, onclick: open, onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(); } },
@@ -1223,23 +1228,33 @@ function templatePicker(t) {
   if (!chosen) return h('div', { class: 'tpls' }, ...tpls.map((x) => h('button', { class: 'tplc', 'data-tpl': x.key, onclick: () => { st.tpl = x.key; refreshPage(); } },
     h('span', { class: 'prev' }, libPage(x.pages[0]) ? libThumb(libPage(x.pages[0]), 150, 100) : null), h('strong', { text: x.name }), h('span', { class: 'm', text: `${x.pages.length} page${x.pages.length > 1 ? 's' : ''}` }))));
   const ti = h('input', { class: 'field', id: 't-title', placeholder: chosen.name }), cl = h('input', { class: 'field', id: 't-client', placeholder: 'e.g. Acme Construction' }), pr = h('input', { class: 'field', id: 't-project', placeholder: 'e.g. Harbour Tower' });
-  const make = async (e, skip) => { e.target.disabled = true; try { await createFromTemplate(chosen, skip ? {} : { title: ti.value, client: cl.value, project: pr.value }); } catch { e.target.disabled = false; } };
+  const ext = st.audience === 'external';
+  const make = async (e, skip) => { e.target.disabled = true; try { await createFromTemplate(chosen, skip ? { audience: st.audience } : { title: ti.value, client: ext ? cl.value : '', project: ext ? pr.value : '', audience: st.audience }); } catch { e.target.disabled = false; } };
   return h('div', { class: 'form tpl-form' },
     h('div', { class: 'tplsel' }, h('span', { class: 'prev' }, libPage(chosen.pages[0]) ? libThumb(libPage(chosen.pages[0]), 120, 80) : null), h('div', {}, h('strong', { text: chosen.name }), h('span', { class: 'm', text: chosen.description || '' })), h('button', { class: 'pill', onclick: () => { st.tpl = null; refreshPage(); } }, 'Change')),
-    h('p', { class: 'status', text: 'Add the basics and we’ll fill them into the template. Anything left blank stays as a [placeholder] to complete in the editor.' }),
-    h('label', {}, 'Client', cl), h('label', {}, 'Project', pr), h('label', {}, 'Title', ti),
+    h('p', { class: 'status', text: ext ? 'Add the basics and we’ll fill them into the template. Anything left blank stays as a [placeholder] to complete in the editor.' : 'Internal: no client details needed. Give it a title, or skip straight to the editor.' }),
+    ext ? h('label', {}, 'Client', cl) : null, ext ? h('label', {}, 'Project', pr) : null, h('label', {}, 'Title', ti),
     h('div', { class: 'btns' }, h('button', { class: 'btn dark', id: 't-go', onclick: (e) => make(e, false) }, 'Create from template'), h('button', { class: 'btn', id: 't-skip', onclick: (e) => make(e, true) }, 'Skip and open')));
 }
+// Internal or external collateral. External (default) asks for client details; internal skips them.
+function audToggle(id) {
+  return h('div', { class: 'seg aud', id, role: 'radiogroup', 'aria-label': 'Who it’s for' },
+    ...[['external', 'External'], ['internal', 'Internal']].map(([k, l]) => h('button', { role: 'radio', 'aria-checked': String(st.audience === k), 'aria-pressed': String(st.audience === k), 'data-aud': k,
+      title: k === 'external' ? 'For clients and prospects: asks for client details' : 'For the Visibuild team: skips client details',
+      onclick: () => { st.audience = k; renderAud(); if (st.page === 'create') refreshPage(); } }, l)));
+}
+function renderAud() { const el = $('home-aud'); if (el) el.replaceChildren(audToggle('aud-home')); }
 function createView() {
   const t = st.ctype;
   const title = h('input', { class: 'field', id: 'c-title', placeholder: `e.g. ${{ pitch_deck: 'Harbour Tower pitch', proposal: 'Quality management proposal', one_pager: 'Visibuild for subcontractors' }[t]}` });
+  const ext = st.audience === 'external';
   const client = h('input', { class: 'field', id: 'c-client', placeholder: 'Optional' });
-  const go = h('button', { class: 'btn dark', id: 'c-go', onclick: async (e) => { e.target.disabled = true; await createDoc({ type: t, title: title.value, client: client.value }); } }, `Create ${TYPES[t].toLowerCase()}`);
+  const go = h('button', { class: 'btn dark', id: 'c-go', onclick: async (e) => { e.target.disabled = true; await createDoc({ type: t, title: title.value, client: ext ? client.value : '', audience: st.audience }); } }, `Create ${TYPES[t].toLowerCase()}`);
   return [h('div', { class: 'cgrid' }, h('div', { class: 'panel' },
-    h('div', { class: 'sec', text: 'Collateral type' }),
+    h('div', { class: 'sec sec-aud' }, h('span', { text: 'Collateral type' }), audToggle('aud-create')),
     h('div', { class: 'types' }, ...Object.entries(TYPES).map(([k, v]) => h('button', { class: 'type', 'aria-pressed': String(k === t), onclick: () => { st.ctype = k; st.tpl = null; refreshPage(); } }, h('span', { class: `thumb ${k}` }, h('i')), v))),
     h('div', { class: 'sec', text: 'Start from scratch' }),
-    h('div', { class: 'form' }, h('label', {}, 'Title', title), h('label', {}, 'Client', client), h('div', { class: 'btns' }, go))), h('div', { class: 'panel' },
+    h('div', { class: 'form' }, h('label', {}, 'Title', title), ext ? h('label', {}, 'Client', client) : null, h('div', { class: 'btns' }, go))), h('div', { class: 'panel' },
     h('div', { class: 'sec', text: 'Start from a template' }),
     templatePicker(t),
     h('div', { class: 'sec', text: 'Or describe it' }),
@@ -1777,12 +1792,12 @@ function copyLibPage(rec, ord, vals = {}) {
     els: rec.page.els.map((e) => ({ ...structuredClone(e), id: nid(), ts: 0, props: e.type === 'text' ? { ...structuredClone(e.props), text: fillPlaceholders(e.props.text, vals) } : structuredClone(e.props) })) };
 }
 function libThumb(rec, maxW, maxH) { return scaledPage({ bg: rec.page.bg, els: rec.page.els }, rec.type, maxW, maxH); }
-async function createFromTemplate(tpl, { title, client, project }) {
+async function createFromTemplate(tpl, { title, client, project, audience }) {
   await loadLib();
   const vals = { client: client?.trim(), project: project?.trim() };
   const pages = tpl.pages.map((k, i) => libPage(k)).filter(Boolean).map((r, i) => copyLibPage(r, i + 1, vals));
   if (!pages.length) throw new Error('template pages missing');
-  return createDoc({ type: tpl.type, title: title?.trim() || (client ? `${tpl.name.replace(/^One-pager: /, '')} for ${client}` : tpl.name), client: client || '', project: project || '', pages, template: { key: tpl.key, version: tpl.version } });
+  return createDoc({ type: tpl.type, title: title?.trim() || (client ? `${tpl.name.replace(/^One-pager: /, '')} for ${client}` : tpl.name), client: client || '', project: project || '', pages, template: { key: tpl.key, version: tpl.version }, audience });
 }
 function insertLibPage(key, afterId) {
   const rec = libPage(key); if (!rec) return;

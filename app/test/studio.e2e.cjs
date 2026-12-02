@@ -123,6 +123,12 @@ function mockRuntime({ uid, people }) {
     ok(seen.size >= 2, 'the greeting changes between loads');
   }
   ok((await alice.$$('.card')).length === 4, 'four cards on the opening page');
+  ok((await alice.getAttribute('#aud-home [data-aud="external"]', 'aria-checked')) === 'true', 'Home has an external / internal toggle, on External by default');
+  await alice.click('#aud-home [data-aud="internal"]'); await alice.click('.card[data-type="one_pager"]'); await alice.waitForSelector('#c-title');
+  ok((await alice.getAttribute('#aud-create [data-aud="internal"]', 'aria-checked')) === 'true' && !(await alice.$('#c-client')), 'Internal carries into Create and skips the client field');
+  await alice.click('#aud-create [data-aud="external"]'); await alice.waitForSelector('#c-client');
+  ok(true, 'switching back to External brings the client field back');
+  await menu(alice, 'home');
 
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && await alice.isVisible('#new-btn') && !(await alice.$('#q-top')), 'top bar (no search box) and sidebar replace the bottom menu');
