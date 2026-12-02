@@ -33,12 +33,13 @@ body.doc-mode{--gut:clamp(16px,1.6vw,28px)}
 .back{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:none;font-weight:500;color:var(--soft);padding:6px 8px;border-radius:10px}
 .back:hover{color:var(--ink);background:var(--card)}
 .stage{display:grid;place-items:center;padding:56px 16px 64px;min-height:100%}
-.hero{text-align:center;display:grid;gap:22px;justify-items:center}
+.hero{text-align:center;display:grid;gap:36px;justify-items:center}
+#resume:empty{display:none}
 h1{margin:0;font-size:clamp(24px,3vw,30px);line-height:1.08;letter-spacing:-.02em;font-weight:600}
 h1 span{display:block;color:var(--mute)}
 #headline{font-family:"Karelia","Funnel Sans",system-ui,sans-serif;font-weight:400;font-size:clamp(28px,3.6vw,38px);line-height:1.1;letter-spacing:-.01em}
 #headline span{font-family:"Funnel Sans",system-ui,sans-serif;font-weight:500;font-size:.62em;letter-spacing:-.01em;margin-top:6px}
-.cards{display:grid;grid-template-columns:repeat(4,150px);gap:10px}
+.cards{display:grid;grid-template-columns:repeat(4,150px);gap:16px}
 .card{border:1px solid var(--line);background:var(--card);border-radius:20px;height:188px;padding:0 0 18px;display:grid;grid-template-rows:1fr auto;justify-items:center;font-weight:500;font-size:15px;transition:transform .25s,box-shadow .25s}
 .card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35);outline:none}
 .card:focus-visible{box-shadow:0 0 0 2px var(--focus)}
@@ -67,10 +68,10 @@ h1 span{display:block;color:var(--mute)}
 /* dock */
 .dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 32px));transform:translateX(-50%);background:var(--dock);border-radius:36px;box-shadow:0 0 0 4px var(--ring),0 40px 80px -30px rgba(0,0,0,.35),0 8px 24px -12px rgba(0,0,0,.15);padding:14px;z-index:20;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .dock.away{transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none}
-.home-ask{width:630px;max-width:100%;height:58px;box-shadow:0 12px 30px -22px rgba(31,41,51,.5)}
-.hrecent{width:630px;max-width:100%;text-align:left;margin-top:8px}
+.home-ask{width:648px;max-width:100%;height:58px;box-shadow:0 12px 30px -22px rgba(31,41,51,.5)}
+.hrecent{width:648px;max-width:100%;text-align:left;margin-top:4px}
 .hrecent h2{margin:0 0 10px 4px;font:500 13px "Funnel Sans",Inter,sans-serif;color:var(--soft)}
-.hr-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hr-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .hr-card{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:8px 8px 10px;display:grid;gap:3px;text-align:left;min-width:0;color:var(--ink);transition:transform .2s,box-shadow .2s}
 .hr-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px -18px rgba(31,41,51,.5)}
 .hr-prev{height:84px;border-radius:10px;background:var(--canvas);display:grid;place-items:center;overflow:hidden;margin-bottom:5px}
@@ -388,7 +389,7 @@ button.bswatch{display:block;width:100%;border:0;border-bottom:1px solid var(--l
 .note{border-left:3px solid var(--warn);padding:8px 12px;background:var(--card);border-radius:0 12px 12px 0;font-size:14px}
 .topact{justify-self:end;display:flex;gap:8px;align-items:center}
 .topact .btn{min-height:36px;padding:7px 16px}
-@media(max-width:700px){.cards{grid-template-columns:repeat(2,150px)}.home-ask{width:310px}.items{grid-template-columns:repeat(2,1fr) auto repeat(2,1fr)}.plus{width:72px;margin:0}.it span{font-size:11px}.it .lg{display:none}.it .sm{display:inline}.chip span{display:none}.chip{padding:3px}.types{grid-template-columns:1fr}}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,150px)}.home-ask{width:316px}.items{grid-template-columns:repeat(2,1fr) auto repeat(2,1fr)}.plus{width:72px;margin:0}.it span{font-size:11px}.it .lg{display:none}.it .sm{display:inline}.chip span{display:none}.chip{padding:3px}.types{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
