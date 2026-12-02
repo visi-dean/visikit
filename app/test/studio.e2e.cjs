@@ -336,6 +336,17 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector(`#pg-body .dcard:has-text("${title}")`, { timeout: 5000 });
   ok(true, 'delete moves to the archive and restore brings it back');
 
+  {
+    ok(!(await alice.isVisible('#side [data-nav="reports"]')), 'members don’t see Reports');
+    await menu(dean, 'reports'); await dean.waitForSelector('#pg-body .rtile');
+    const created = +(await dean.textContent('#pg-body .rtile strong')), tiles = await dean.$$eval('#pg-body .rcard h3', (e) => e.map((x) => x.textContent));
+    ok(created >= 3 && ['By collateral type', 'Most-used templates', 'Most-used library pages', 'AI task categories', 'By employee', 'Not tracked yet'].every((n) => tiles.includes(n)) && (await dean.textContent('#pg-body .rtable')).includes('Alice Ng'), 'admin Reports show documents, types, templates, library pages, AI use and people');
+    await dean.selectOption('#rf-type', 'one_pager'); await wait(100);
+    const onlyOp = +(await dean.textContent('#pg-body .rtile strong'));
+    await dean.selectOption('#rf-user', { label: 'Alice Ng' }); await wait(100);
+    ok(onlyOp < created && (await dean.$$('#pg-body .rtable tbody tr')).length <= 1, 'Reports filter by collateral type and person');
+    await dean.selectOption('#rf-type', ''); await dean.selectOption('#rf-user', '');
+  }
   ok(violations.length === 0, 'no refused writes during normal use');
   for (const [n, w, hgt] of [['phone', 390, 800], ['side panel', 720, 900]]) {
     await alice.keyboard.press('Escape'); await alice.setViewportSize({ width: w, height: hgt }); await wait(200);
@@ -351,6 +362,7 @@ function mockRuntime({ uid, people }) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
     if (!(await alice.isVisible('#side [data-nav="kb"][data-tab="messaging"]'))) await alice.click('.ngrp[data-grp="messaging"] .ngh'); await alice.click('#side [data-nav="kb"][data-tab="messaging"]'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/kb.png` });
+    await menu(dean, 'reports'); await dean.waitForSelector('#pg-body .rtile'); await wait(300); await dean.screenshot({ path: `${process.env.SHOTS}/reports.png` });
     await menu(alice, 'brand'); await alice.click('#pg-body .tab:has-text("Colour")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-colour.png` });
     await alice.click('#pg-body .tab:has-text("Typography")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-type.png` });
     await menu(alice, 'connectors'); await wait(300); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/connectors.png` }); await menu(alice, 'home');
