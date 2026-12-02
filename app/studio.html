@@ -85,7 +85,7 @@ body.templating .stage{align-items:start;padding-top:48px}
 .chip2[aria-pressed=true]{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
 .qfee{margin:0;padding:10px 14px;border-radius:12px;background:var(--card);font-size:13.5px}.qfee.warn{color:var(--ink);border-left:3px solid var(--orange)}
 .qsec .btns{display:flex;gap:10px;flex-wrap:wrap}
-.q.wide{grid-column:1/-1}.req{color:var(--bad);font-style:normal}
+.q.wide{grid-column:1/-1}.q-title .field{font-weight:500}.req{color:var(--bad);font-style:normal}
 .hs{display:grid;gap:8px}.hs-row{display:flex;gap:8px;align-items:center}.hs-row .field{flex:1;min-width:0}
 .hs-busy{animation:cdot 1.2s ease-in-out infinite}
 .hs-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -2114,6 +2114,13 @@ async function logoFind(f) {
   try { const res = await fetch(co.logoUrl); if (!res.ok) throw new Error(res.status); const blob = await res.blob(); if (!/^image\//.test(blob.type)) throw new Error('not an image'); a.logoBusy = null; return logoSave(f, new File([blob], `${co.name}-logo.${blob.type.split('/')[1] || 'png'}`, { type: blob.type })); }
   catch { a.logoBusy = null; a.logoMsg = 'The logo couldn’t be fetched from here (their site blocks it, or this view can’t reach it). Drag their logo in instead.'; renderFlow(); }
 }
+// Document name, written for them as they fill the form: "[client name] x Visibuild_[template]_[month], [year]".
+function autoTitle(tpl, a) {
+  const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'long' })}, ${d.getFullYear()}`, name = tpl.name.replace(/^One-pager: /, '');
+  const client = st.audience === 'external' ? (a.client || '').trim() : '';
+  return `${client ? `${client} x ` : ''}Visibuild_${name}_${when}`;
+}
+const titleFor = (tpl, a) => (a.titleTouched && (a.title || '').trim()) || autoTitle(tpl, a);
 function questionsFor(tpl) {
   const ext = st.audience === 'external', k = tpl.key, Q = [];
   if ((tpl.type === 'pitch_deck' || tpl.type === 'proposal') && ext) {
@@ -2135,11 +2142,12 @@ function questionsFor(tpl) {
     if (k === 'tpl-op-module') Q.push({ k: 'module', type: 'choice', label: 'Module', opts: MODULES.map((x) => [x, x]), def: 'Inspections' });
     if (['tpl-op-why', 'tpl-op-onboarding', 'tpl-op-pricing', 'tpl-op-tickets'].includes(k)) Q.push({ k: 'clientType', type: 'choice', label: 'Who it’s for', opts: [['gc', 'General contractor or client'], ['partner', 'Trade partner']], def: 'gc' });
   }
-  Q.push({ k: 'title', type: 'text', label: 'Document name', ph: tpl.name, help: 'Only for your files list. Leave blank to use the template name and client.' });
+  Q.unshift({ k: 'title', type: 'title', label: 'Document name', wide: true, help: 'Filled in for you as you go. Change it if you need to.' });
   return Q;
 }
 function fieldNode(q, a, rerender) {
   const f = st.flow;
+  if (q.type === 'title') { const tpl = st.lib?.get(f.tpl); return h('input', { class: 'field', id: 'q-title', value: tpl ? titleFor(tpl, a) : '', oninput: (e) => { a.title = e.target.value; a.titleTouched = !!e.target.value.trim(); } }); }
   if (q.type === 'select') return h('select', { class: 'field', id: `q-${q.k}`, onchange: (e) => { a[q.k] = e.target.value; rerender(); } }, h('option', { value: '', text: 'Choose…' }), ...q.opts.map(([v, l]) => h('option', { value: v, selected: a[q.k] === v }, l)));
   if (q.type === 'cs') {
     if (!st.team) { loadTeam().then(rerender).catch(() => { st.team = []; rerender(); }); return h('select', { class: 'field', id: 'q-cs-0', disabled: true }, h('option', { text: 'Loading team…' })); }
@@ -2185,7 +2193,7 @@ function fieldNode(q, a, rerender) {
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Remove project', onclick: () => { a.projects.splice(i, 1); rerender(); } }, '×'));
     return h('div', { class: 'projs', id: 'q-projects' }, ...a.projects.map(row), h('button', { type: 'button', class: 'pill add', id: 'proj-add', onclick: () => { a.projects.push({ name: '', start: '', end: '' }); rerender(); } }, '+ Add project'));
   }
-  if (q.type === 'text') { const i = h('input', { class: 'field', id: `q-${q.k}`, placeholder: q.ph || '', value: a[q.k] ?? q.def ?? '', oninput: (e) => { a[q.k] = e.target.value; }, onchange: () => { if (q.k === 'turnover') rerender(); } }); return i; }
+  if (q.type === 'text') { const i = h('input', { class: 'field', id: `q-${q.k}`, placeholder: q.ph || '', value: a[q.k] ?? q.def ?? '', oninput: (e) => { a[q.k] = e.target.value; if (q.k === 'client' && !a.titleTouched) { const tpl = st.lib?.get(f.tpl), ti = $('q-title'); if (tpl && ti) ti.value = autoTitle(tpl, a); } }, onchange: () => { if (q.k === 'turnover') rerender(); } }); return i; }
   if (q.type === 'choice') return h('div', { class: 'seg', id: `q-${q.k}`, role: 'radiogroup' }, ...q.opts.map(([v, l]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String((a[q.k] ?? q.def) === v), 'aria-pressed': String((a[q.k] ?? q.def) === v), 'data-v': v, onclick: () => { a[q.k] = v; rerender(); } }, l)));
   if (q.type === 'chips') { const cur = a[q.k] || []; return h('div', { class: 'qchips', id: `q-${q.k}` }, ...q.opts.map((v) => h('button', { type: 'button', class: 'chip2', 'aria-pressed': String(cur.includes(v)), onclick: () => { a[q.k] = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]; rerender(); } }, cur.includes(v) ? `${cur.indexOf(v) + 1}. ${v}` : v))); }
 }
@@ -2252,7 +2260,7 @@ async function buildFromFlow(tpl, a) {
   }
   if (extras.stories) { const w = pages.findIndex((pg) => /^pitch-customers/.test(pg.source?.key || '')); if (w >= 0) for (const e of pages[w].els) if (e.type === 'text' && e.props.text === '14') e.props.text = '15'; }
   const meta = { ...(a.hubspot ? { hubspot: a.hubspot.trim() } : {}), ...(a.hsCo ? { hubspotId: String(a.hsCo.id) } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.ctype ? { clientKind: a.ctype } : {}), ...(projects.length ? { projects: projects.map((x) => ({ name: x.name.trim(), start: x.start || '', end: x.end || '' })) } : {}), ...((a.csList || []).filter(Boolean).length ? { csTeam: a.csList.filter(Boolean) } : {}), ...(a.clientType ? { clientType: a.clientType } : {}), ...(mods.length ? { modules: mods } : {}), ...(a.industry ? { industry: a.industry } : {}), ...(a.module ? { module: a.module } : {}) };
-  const title = (a.title || '').trim() || (client ? `${tpl.name.replace(/^One-pager: /, '')} for ${client}` : tpl.name);
+  const title = titleFor(tpl, a);
   return createDoc({ type: tpl.type, title, client, project, pages, template: { key: tpl.key, version: tpl.version }, audience: st.audience, extra: meta });
 }
 function openTemplates(type) {
@@ -2283,7 +2291,7 @@ function renderFlow(scrollTo) {
     const go = async (e, skip) => { if (!skip && missing().length) { f.a.tried = true; return renderFlow(); } e.currentTarget.disabled = true; try { await buildFromFlow(tpl, skip ? { rep: '' } : f.a); closeChoice(true); } catch (err) { console.error(err); e.currentTarget.disabled = false; } };
     qsec = h('section', { class: 'tflow-sec qsec', id: 'tq' },
       h('div', { class: 'tflow-h' }, h('h2', { text: `A few details for ${tpl.name.replace(/^One-pager: /, '')}` }), h('span', { class: 'status', text: st.audience === 'internal' ? 'Internal: no client details needed' : Q.some((q) => q.req) ? '* required. Customer logo wall follows your region.' : 'Anything you skip stays a [placeholder] to fill in the editor' })),
-      h('div', { class: 'qgrid' }, ...Q.map((q) => h(['text', 'select', 'cs'].includes(q.type) ? 'label' : 'div', { class: `q q-${q.type}${q.wide ? ' wide' : ''}` }, h('span', { class: 'ql' }, q.label, q.req ? h('i', { class: 'req', text: ' *', 'aria-label': 'required' }) : null), fieldNode(q, f.a, rerender), q.help ? h('small', { text: q.help }) : null))),
+      h('div', { class: 'qgrid' }, ...Q.map((q) => h(['text', 'select', 'title'].includes(q.type) ? 'label' : 'div', { class: `q q-${q.type}${q.wide ? ' wide' : ''}` }, h('span', { class: 'ql' }, q.label, q.req ? h('i', { class: 'req', text: ' *', 'aria-label': 'required' }) : null), fieldNode(q, f.a, rerender), q.help ? h('small', { text: q.help }) : null))),
       fee ? h('p', { class: 'qfee', id: 'tq-fee', text: `Your commercial position will show ${fee.turnover} turnover at ${fee.rate}: ${fee.fee} a year (AUD, ex GST). Check against Core product pricing before sending.` }) : null,
       f.a.clientType === 'partner' && tpl.type === 'proposal' ? h('p', { class: 'qfee warn', text: 'The trade partner commercial pages aren’t in the library yet, so the general contractor pages are used. Adjust them in the editor.' }) : null,
       f.a.tried && missing().length ? h('p', { class: 'qfee warn', id: 'tq-missing', text: `Still needed: ${missing().join(', ')}.` }) : null,

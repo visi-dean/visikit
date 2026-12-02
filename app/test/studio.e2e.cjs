@@ -376,7 +376,11 @@ function mockRuntime({ uid, people }) {
   await alice.click('#tq-go'); await alice.waitForSelector('#tq-missing');
   ok(/Client name, Type, Stage, HubSpot link, Client logo/.test(await alice.textContent('#tq-missing')), 'client, type, stage, HubSpot link and logo are required');
   ok((await alice.$$eval('#q-ctype option', (e) => e.map((x) => x.textContent))).includes('Head contractor'), 'Type uses the region’s language (Australia: head contractor)');
-  await alice.fill('#q-client', 'Mirvac'); await alice.selectOption('#q-ctype', 'head'); await alice.click('#q-stage [data-v="pilot"]');
+  ok((await alice.$eval('#tq .qgrid', (g) => g.firstElementChild.textContent)).startsWith('Document name'), 'Document name sits at the top of the form');
+  await alice.fill('#q-client', 'Mirvac');
+  const docName = `Mirvac x Visibuild_Client proposal_${new Date().toLocaleDateString('en-AU', { month: 'long' })}, ${new Date().getFullYear()}`;
+  ok((await alice.inputValue('#q-title')) === docName, 'the document name fills itself in as the client is typed: ' + docName);
+  await alice.selectOption('#q-ctype', 'head'); await alice.click('#q-stage [data-v="pilot"]');
   await alice.click('#hs-find'); await alice.waitForSelector('#tq .ins');
   ok((await alice.inputValue('#q-hubspot')).endsWith('/record/0-2/501') && (await alice.textContent('#tq .ins')).includes('Paper defect lists') && (await alice.textContent('#tq .ins')).includes('Slow handover'), 'Find in HubSpot links the company and drafts issues and challenges from its activities');
   await alice.setInputFiles('#tq input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
@@ -391,7 +395,7 @@ function mockRuntime({ uid, people }) {
   await alice.click('#q-cs .csrow >> nth=1 >> button'); await alice.fill('#q-turnover', '100'); await alice.press('#q-turnover', 'Tab'); await alice.waitForSelector('#tq-fee');
   ok((await alice.textContent('#tq-fee')).includes('$50,000'), 'turnover works out the annual fee from Core product pricing');
   await alice.click('#tq-go'); await alice.waitForSelector('#pg-live');
-  ok((await alice.inputValue('#f-title')) === 'Client proposal for Mirvac' && (await liveText(alice)).includes('Harbourside'), 'the answers fill the template and open the editor');
+  ok((await alice.inputValue('#f-title')) === docName && (await liveText(alice)).includes('Harbourside'), 'the answers fill the template and open the editor');
   ok(!!(await alice.$('#pg-live .el[data-type="image"] img[alt="Mirvac logo"]')), 'the client logo replaces the logo box on the cover');
   await alice.click('#back');
 
