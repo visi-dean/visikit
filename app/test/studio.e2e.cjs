@@ -340,6 +340,7 @@ function mockRuntime({ uid, people }) {
     ok(!(await alice.isVisible('#side [data-nav="reports"]')), 'members don’t see Reports');
     await menu(dean, 'reports'); await dean.waitForSelector('#pg-body .rtile');
     const created = +(await dean.textContent('#pg-body .rtile strong')), tiles = await dean.$$eval('#pg-body .rcard h3', (e) => e.map((x) => x.textContent));
+    ok(!(await dean.textContent('#pg-body')).includes('Can’t be read'), 'admin can still read every document after an owner unshares and re-keys it');
     ok(created >= 3 && ['By collateral type', 'Most-used templates', 'Most-used library pages', 'AI task categories', 'By employee', 'Not tracked yet'].every((n) => tiles.includes(n)) && (await dean.textContent('#pg-body .rtable')).includes('Alice Ng'), 'admin Reports show documents, types, templates, library pages, AI use and people');
     await dean.selectOption('#rf-type', 'one_pager'); await wait(100);
     const onlyOp = +(await dean.textContent('#pg-body .rtile strong'));

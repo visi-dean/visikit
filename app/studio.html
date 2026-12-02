@@ -548,7 +548,12 @@ async function keyFor(owner, docId, grant) {
 async function decode(owner, snap, grant, docId = snap.id) {
   const rec = snap.data();
   try { return { id: docId, owner, rec, content: await unseal(await keyFor(owner, docId, grant), rec) }; }
-  catch { return { id: docId, owner, rec, content: null }; }
+  catch {
+    // A cached key goes stale when the owner re-keys the document (after unsharing): fetch it fresh once.
+    const k = `${owner}/${docId}`;
+    if (st.keys.has(k)) { st.keys.delete(k); try { return { id: docId, owner, rec, content: await unseal(await keyFor(owner, docId, grant), rec) }; } catch {} }
+    return { id: docId, owner, rec, content: null };
+  }
 }
 async function onMine(q) { const items = await Promise.all(q.docs.map((d) => decode(me.id, d))); st.mine = new Map(items.map((i) => [i.id, i])); render(); }
 
