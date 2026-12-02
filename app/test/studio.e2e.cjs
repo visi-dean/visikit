@@ -97,7 +97,7 @@ function mockRuntime({ uid, people }) {
   const { u_alice: alice, u_bob: bob, u_dean: dean } = pages;
   const ok = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('  ok -', msg); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const menu = async (p, label) => { if (label === 'create') return p.click('#new-btn'); if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } await p.click(`#side [data-nav="${label}"]:not([data-tab])`); };
+  const menu = async (p, label) => { if (label === 'create') return p.click('#new-btn'); if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } const sel = (await p.$(`#side [data-nav="${label}"]:not([data-tab])`)) ? `#side [data-nav="${label}"]:not([data-tab])` : `#side [data-nav="${label}"] >> nth=0`; if (!(await p.isVisible(sel))) await p.locator(sel).evaluate((el) => el.closest('.ngrp')?.querySelector('.ngh').click()); await p.click(sel); };
   const pickText = async (p, match) => { await p.click(`#pg-live .el[data-type="text"]:has-text("${match}")`); await p.waitForSelector('#p-text'); };
   const editText = async (p, match, text) => { await pickText(p, match); await p.fill('#p-text', text); };
   const liveText = (p) => p.evaluate(() => document.querySelector('#pg-live')?.textContent || '');
@@ -126,7 +126,8 @@ function mockRuntime({ uid, people }) {
   ok(btabs.length === 5 && !btabs.some((x) => /voice/i.test(x)) && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery and layout (no voice and tone)');
   {
     const kbItems = await alice.$$eval('#side [data-nav="kb"]', (e) => e.map((x) => x.textContent));
-    await alice.click('#side [data-nav="kb"][data-tab="personas"]'); await alice.waitForSelector('#pg-body .kb-src');
+    ok(!(await alice.isVisible('#side [data-tab="personas"]')) && (await alice.$$('#side .ngrp')).length === 4, 'brand assets are grouped into closed dropdowns');
+    await alice.click('.ngrp[data-grp="messaging"] .ngh'); await alice.click('#side [data-nav="kb"][data-tab="personas"]'); await alice.waitForSelector('#pg-body .kb-src');
     const href = await alice.getAttribute('#pg-body .kb-src', 'href'), first = await alice.$eval('#pg-body', (b) => b.firstElementChild.className);
     ok(['Messaging framework', 'Tone of voice', 'Personas'].every((n) => kbItems.includes(n)) && href.startsWith('https://app.notion.com/') && first === 'kb-src' && (await alice.textContent('#pagev h1')) === 'Personas' && (await alice.$$('#pg-body .kb-sec')).length >= 2 && (await alice.getAttribute('#side [data-tab="personas"]', 'aria-current')) === 'page', 'brand knowledge pages are listed under Brand assets, each with its source link at the top and a summary below');
     await alice.click('#side [data-nav="kb"][data-tab="tone"]'); await alice.waitForSelector('#pg-body .kb-note');
@@ -349,7 +350,7 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
-    await alice.click('#side [data-nav="kb"][data-tab="messaging"]'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/kb.png` });
+    if (!(await alice.isVisible('#side [data-nav="kb"][data-tab="messaging"]'))) await alice.click('.ngrp[data-grp="messaging"] .ngh'); await alice.click('#side [data-nav="kb"][data-tab="messaging"]'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/kb.png` });
     await menu(alice, 'brand'); await alice.click('#pg-body .tab:has-text("Colour")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-colour.png` });
     await alice.click('#pg-body .tab:has-text("Typography")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-type.png` });
     await menu(alice, 'connectors'); await wait(300); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/connectors.png` }); await menu(alice, 'home');
