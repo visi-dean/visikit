@@ -110,7 +110,25 @@ function mockRuntime({ uid, people }) {
   ok((await alice.$$('.card')).length === 4, 'four cards on the opening page');
 
   // Frame: top bar + sidebar instead of the floating bottom menu.
-  ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && await alice.isVisible('#q-top') && await alice.isVisible('#new-btn'), 'top bar and sidebar replace the bottom menu');
+  ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && await alice.isVisible('#new-btn') && !(await alice.$('#q-top')), 'top bar (no search box) and sidebar replace the bottom menu');
+  ok(!(await alice.isVisible('#ai-form')), 'home uses its own AI prompt, so the bottom AI bar is hidden there');
+  await menu(alice, 'library'); await alice.waitForSelector('#ai-form:not([hidden])');
+  const bar = await alice.locator('#ai-form').boundingBox();
+  ok(bar.y + bar.height > 860 - 40, 'AI bar sits at the bottom of the app on other pages');
+  await alice.fill('#ai-in', 'harbour'); await alice.waitForSelector('#pop:not([hidden]) #pop-body');
+  ok((await alice.locator('#pop').boundingBox()).y < bar.y, 'its results open upwards from the bar');
+  await alice.fill('#ai-in', ''); await alice.keyboard.press('Escape'); await menu(alice, 'home');
+  await menu(alice, 'brand'); await alice.waitForSelector('#pg-body .bcard');
+  const btabs = await alice.$$eval('#pg-body .tabs .tab', (e) => e.map((x) => x.textContent));
+  await alice.click('#pg-body .tab:has-text("Colour")'); await alice.waitForSelector('#pg-body .bcard:has-text("#29FF7A")');
+  await alice.click('#pg-body .tab:has-text("Typography")'); await alice.waitForSelector('#pg-body .trow');
+  ok(btabs.length === 6 && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery, voice and layout');
+  await menu(alice, 'connectors'); await alice.waitForSelector('#pg-body .conn');
+  const conns = await alice.$$eval('#pg-body .conn h3', (e) => e.map((x) => x.textContent));
+  ok(['Claude', 'Branded Asset Creator', 'Notion', 'HubSpot'].every((n) => conns.includes(n)) && (await alice.textContent('#pg-body')).includes('Planned'), 'Connectors page lists each source, what it provides and its real status');
+  await alice.click('#side [data-nav="mine"][data-tab="all"]'); await alice.waitForSelector('#pagev h1:has-text("My Files")');
+  ok((await alice.getAttribute('#pg-tabs .tab[aria-pressed="true"]', 'aria-pressed')) === 'true' && (await alice.textContent('#pg-tabs .tab[aria-pressed="true"]')).startsWith('All') && (await alice.getAttribute('#side [data-tab="all"]', 'aria-current')) === 'page', 'All files (under Collateral) opens every file you have made');
+  await menu(alice, 'home');
   ok((await alice.getAttribute('#side [data-nav="home"]', 'aria-current')) === 'page', 'sidebar shows where you are');
   const shellBg = await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor);
   ok(shellBg === 'rgb(244, 245, 245)', 'frame uses the lightest grey');
@@ -174,7 +192,8 @@ function mockRuntime({ uid, people }) {
   ok(!raw.includes('Harbour Tower') && !raw.includes('1.2m'), 'stored data is encrypted');
 
   await alice.click('#back');
-  await alice.waitForSelector('#pagev h1:has-text("My collateral")');
+  await alice.waitForSelector('#pagev h1:has-text("My Files")');
+  ok(!(await alice.$('#pagev .phead button')) && !(await alice.$('#pagev .phead p')), 'My Files page has just its title (no subtitle, no New button)');
   await alice.waitForSelector('#pg-body .dcard');
   ok((await alice.$$('#pg-body .dcard')).length === 1, 'back from a new document lands on the My collateral page');
   await menu(alice, 'home');
@@ -315,6 +334,9 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
+    await menu(alice, 'brand'); await alice.click('#pg-body .tab:has-text("Colour")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-colour.png` });
+    await alice.click('#pg-body .tab:has-text("Typography")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-type.png` });
+    await menu(alice, 'connectors'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/connectors.png` }); await menu(alice, 'home');
     await alice.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await alice.click('#theme-btn'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/home-dark.png` }); await alice.click('#theme-btn');
     await openMine(alice, 'Harbour Tower proposal'); await wait(500);
     await alice.click('#pg-live .el[data-type="text"]'); await wait(300);

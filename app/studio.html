@@ -149,11 +149,14 @@ body{padding:0;background:var(--shell)}
 .topbar .mark{grid-column:auto;width:34px;height:34px;padding:0;border:0;background:none;display:grid;place-items:center}
 .brand{font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap;margin-right:6px}
 .topbar .back{display:flex}
-.search{flex:1;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 14px;border-radius:12px;background:var(--canvas);border:1px solid var(--line);color:var(--soft)}
-.search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus),transparent 80%)}
-.search input{flex:1;border:0;background:transparent;outline:none;font-size:15px;color:var(--ink)}
-.search input::placeholder{color:var(--icon)}
-.search kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--soft)}
+.tb-sp{flex:1}
+.aibar{position:fixed;z-index:20;bottom:max(16px,env(safe-area-inset-bottom,0px));left:calc(240px + (100vw - 240px) / 2);transform:translateX(-50%);width:min(720px,calc(100vw - 240px - 48px));display:flex;align-items:center;gap:10px;height:54px;padding:0 8px 0 16px;border-radius:16px;background:var(--canvas);border:1px solid var(--line);box-shadow:0 18px 40px -20px rgba(31,41,51,.45);color:var(--midgreen)}
+:root[data-vcs-theme=dark] .aibar{color:var(--green)}
+.aibar:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus),transparent 80%),0 18px 40px -20px rgba(31,41,51,.45)}
+.aibar input{flex:1;border:0;background:transparent;outline:none;font-size:16px;color:var(--ink)}
+.aibar input::placeholder{color:var(--icon)}
+.aibar kbd{font:500 12px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--soft)}
+.aibar .go{border:0;background:var(--ink);color:var(--canvas);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
 .topbar .topact{justify-self:auto;display:flex;gap:8px;align-items:center}
 .iconbtn{width:38px;height:38px;border-radius:10px;border:0;background:none;color:var(--ink);display:grid;place-items:center;flex:none}
 .iconbtn:hover{background:var(--navhover)}
@@ -181,13 +184,58 @@ body{padding:0;background:var(--shell)}
 body.doc-mode .shell{grid-template-columns:minmax(0,1fr)}
 body.doc-mode .side{display:none}
 body.doc-mode .shell>.canvas{grid-column:1;border-radius:0;border-width:1px 0 0}
-body.doc-mode .brand,body.doc-mode .search kbd{display:none}
+body.doc-mode .brand{display:none}
+body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.shell>.canvas{grid-column:1;border-radius:0;border-width:1px 0 0}.menu-btn{display:grid}
  .side{position:fixed;left:0;top:var(--topbar);bottom:0;width:min(280px,86vw);background:var(--shell);z-index:30;transform:translateX(-100%);transition:transform .25s;box-shadow:12px 0 30px -18px rgba(0,0,0,.4)}
- body.side-open .side{transform:none}.brand,.search kbd{display:none}.newbtn span{display:none}.newbtn{padding:0 10px}.chip span{display:none}.chip{padding:3px}}
-@media(max-width:560px){.search{display:none}}
+ body.side-open .side{transform:none}.brand,.aibar kbd{display:none}.aibar{left:50%;width:calc(100vw - 32px)}.newbtn span{display:none}.newbtn{padding:0 10px}.chip span{display:none}.chip{padding:3px}}
+
+.conns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
+.conn{border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:6px;align-content:start;background:var(--canvas)}
+.conn header{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.conn h3{margin:0 0 4px;font-size:17px}
+.conn ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.conn p{margin:0;font-size:14px}
+.conn .ph{margin-top:8px}
+.cmark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;background:var(--card);border:1px solid var(--line);color:var(--soft)}
+.cmark.live{background:var(--charcoal);color:var(--green);border-color:var(--charcoal)}
+.bh{margin:8px 0 12px;font-size:16px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
+.bgrid.sw{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.bgrid.two{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.bcard{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--canvas);display:grid}
+.bcard{align-content:start}
+.bcard figcaption{padding:12px 14px;display:grid;gap:2px;font-size:13px;color:var(--soft);align-content:start}
+.bcard figcaption strong{color:var(--ink);font-size:14px}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.bswatch{height:120px;border-bottom:1px solid var(--line)}
+.bswatch.logo{height:150px;display:grid;place-items:center;padding:24px}
+.bswatch.logo img{max-height:70px;max-width:80%;object-fit:contain}
+.bswatch.charcoal{background:#1F2933}.bswatch.white{background:#fff}
+.bfont{font-size:96px;line-height:1;padding:28px 24px;border-bottom:1px solid var(--line)}
+.bcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-top:22px}
+.bsec{border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.bsec h3{margin:0 0 8px;font-size:15px}
+.brules{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.5}
+.tscale{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.tspec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0}
+.tmeta{display:grid;gap:2px;font-size:13px;color:var(--soft)}.tmeta strong{color:var(--ink)}
+.bgrid.photos{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.bphoto{margin:0;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:var(--card)}
+.bphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.bicons{display:flex;gap:18px;margin:4px 0 12px}
+.bicons figure{margin:0;display:grid;justify-items:start;gap:6px;font-size:13px;color:var(--soft)}
+.bicons img{height:28px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.bquotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.bquotes blockquote{margin:0;padding:22px;border-radius:18px;background:var(--charcoal);color:#fff;font:400 26px/1.15 "Karelia","Funnel Sans",sans-serif;letter-spacing:-.01em}
+.bspace{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;border:1px solid var(--line);border-radius:18px;padding:20px}
+.bspace div{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--soft)}
+.bspace i{display:block;background:var(--green);border-radius:3px}
+@media(max-width:700px){.trow{grid-template-columns:1fr}}
 /* full pages */
-.pagev{padding:14px max(4vw,16px) 64px;display:grid;justify-items:center}
+.pagev{padding:14px max(4vw,16px) 110px;display:grid;justify-items:center}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:8px}
 .phead h1{font-size:clamp(26px,3.4vw,34px)}
@@ -223,7 +271,7 @@ body.doc-mode .brand,body.doc-mode .search kbd{display:none}
 .ed{display:grid;grid-template-columns:calc(170px + 2 * var(--gut,20px)) minmax(0,1fr) calc(244px + 2 * var(--gut,20px));height:calc(100svh - var(--topbar) - 1px)}
 .ed-left{border-right:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
 .ed-lh{display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut,20px) 12px}
-.ed-pages{overflow:auto;padding:2px var(--gut,20px) 40px;display:grid;gap:12px;align-content:start}
+.ed-pages{overflow:auto;padding:2px var(--gut,20px) 96px;display:grid;gap:12px;align-content:start}
 .thumb-pg{position:relative;border:2px solid transparent;border-radius:12px;padding:16px 6px 6px;display:grid;justify-items:center;background:var(--card);cursor:pointer}
 .thumb-pg[aria-current=true]{border-color:var(--focus)}
 .thumb-pg .num{position:absolute;left:9px;top:2px;font-size:11px;color:var(--soft)}
@@ -244,7 +292,7 @@ body.doc-mode .brand,body.doc-mode .search kbd{display:none}
 .ed-tools .sp{flex:1}
 .zoom{font-size:12px;color:var(--soft);min-width:44px;text-align:center}
 .ed-stage{overflow:auto;background:var(--frame);min-height:0}
-.ed-center{min-width:100%;min-height:100%;display:grid;place-items:center;padding:24px;width:max-content}
+.ed-center{min-width:100%;min-height:100%;display:grid;place-items:center;padding:24px 24px 90px;width:max-content}
 .pg-box.live .el{cursor:move}.pg-box.live .el.locked{cursor:not-allowed}
 .el.editing{cursor:text;outline:none;user-select:text;-webkit-user-select:text}
 .sel{position:absolute;border:2px solid var(--focus);pointer-events:none}
@@ -252,7 +300,7 @@ body.doc-mode .brand,body.doc-mode .search kbd{display:none}
 .hd{position:absolute;background:#fff;border:1.5px solid var(--focus);border-radius:2px;pointer-events:auto;transform:translate(-50%,-50%)}
 .hd.nw{left:0;top:0;cursor:nwse-resize}.hd.n{left:50%;top:0;cursor:ns-resize}.hd.ne{left:100%;top:0;cursor:nesw-resize}.hd.e{left:100%;top:50%;cursor:ew-resize}.hd.se{left:100%;top:100%;cursor:nwse-resize}.hd.s{left:50%;top:100%;cursor:ns-resize}.hd.sw{left:0;top:100%;cursor:nesw-resize}.hd.w{left:0;top:50%;cursor:ew-resize}
 .guide{position:absolute;background:var(--orange);pointer-events:none}
-.ed-right{border-left:1px solid var(--line);overflow:auto;padding:6px var(--gut,20px) 40px}
+.ed-right{border-left:1px solid var(--line);overflow:auto;padding:6px var(--gut,20px) 96px}
 .psec{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .ph{font-size:12px;font-weight:600;color:var(--soft)}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -289,11 +337,7 @@ body.doc-mode .brand,body.doc-mode .search kbd{display:none}
   <button class="mark" id="mark" aria-label="Collateral Studio home"><svg viewBox="0 0 299.78 299.782" width="30" height="30" role="img" aria-label="Visibuild"><g fill="#29ff7a"><path d="M249.818 67.5822 C249.818 57.8513 241.929 49.9652 232.201 49.9652 L217.489 49.9652 C207.75 49.9652 199.853 42.071 199.853 32.3293 L199.853 17.617 C199.853 7.88881 191.967 0 182.236 0 L117.545 0 C107.814 0 99.925 7.88881 99.925 17.617 L99.925 32.3293 C99.925 42.071 92.0308 49.9652 82.2918 49.9652 L67.5822 49.9652 C57.8513 49.9652 49.9625 57.8513 49.9625 67.5822 L49.9625 82.2946 C49.9625 92.0335 42.0683 99.9278 32.3293 99.9278 L17.617 99.9278 C7.88611 99.9278 0 107.817 0 117.545 L0 172.87 C0 182.599 7.88611 190.487 17.617 190.487 L32.3455 190.487 C42.0764 190.487 49.9625 182.599 49.9625 172.87 L49.9625 117.564 C49.9625 107.825 57.8594 99.9278 67.5984 99.9278 L82.308 99.9278 C92.0389 99.9278 99.925 92.0416 99.925 82.3107 L99.925 67.5984 C99.925 57.8594 107.822 49.9652 117.561 49.9652 L182.22 49.9652 C191.959 49.9652 199.853 57.8594 199.853 67.5984 L199.853 82.3107 C199.853 92.0416 207.742 99.9278 217.47 99.9278 L232.201 99.9278 C241.929 99.9278 249.818 92.0416 249.818 82.3107 L249.818 67.5822 Z"/><path d="M149.889 109.296 L126.911 109.296 C117.183 109.296 109.294 117.182 109.294 126.913 L109.294 149.892 L109.294 172.87 C109.294 182.599 117.183 190.487 126.911 190.487 L149.889 190.487 L172.868 190.487 C182.599 190.487 190.485 182.599 190.485 172.87 L190.485 149.892 L190.485 126.913 C190.485 117.182 182.599 109.296 172.868 109.296 L149.889 109.296 Z"/><path d="M299.78 126.913 C299.78 117.198 291.878 109.296 282.163 109.296 L267.435 109.296 C257.72 109.296 249.818 117.198 249.818 126.913 L249.818 182.221 C249.818 191.943 241.907 199.854 232.185 199.854 L217.47 199.854 C207.755 199.854 199.853 207.759 199.853 217.474 L199.853 232.183 C199.853 241.909 191.942 249.819 182.219 249.819 L117.561 249.819 C107.838 249.819 99.9248 241.909 99.9248 232.183 L99.9248 217.474 C99.9248 207.759 92.0225 199.854 82.3078 199.854 L67.582 199.854 C57.8646 199.854 49.965 207.759 49.965 217.474 L49.965 232.202 C49.965 241.917 57.8646 249.819 67.582 249.819 L82.2916 249.819 C92.0144 249.819 99.9248 257.73 99.9248 267.455 L99.9248 282.165 C99.9248 291.879 107.83 299.782 117.544 299.782 L182.236 299.782 C191.953 299.782 199.853 291.879 199.853 282.165 L199.853 267.455 C199.853 257.73 207.766 249.819 217.488 249.819 L232.201 249.819 C241.915 249.819 249.818 241.917 249.818 232.202 L249.818 217.49 C249.818 207.767 257.728 199.854 267.454 199.854 L282.163 199.854 C291.878 199.854 299.78 191.952 299.78 182.237 L299.78 126.913 Z"/></g></svg></button>
   <span class="brand">Collateral Studio</span>
   <button class="back" id="back" hidden aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Home</button>
-  <form class="search" id="q-form" autocomplete="off" role="search">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q-top" placeholder="Search collateral and actions, or ask AI" aria-label="Search or ask AI">
-    <kbd>/</kbd>
-  </form>
+  <span class="tb-sp"></span>
   <div class="topact" id="topact"></div>
   <button class="iconbtn" id="theme-btn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <button class="newbtn" id="new-btn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
@@ -302,13 +346,17 @@ body.doc-mode .brand,body.doc-mode .search kbd{display:none}
 <nav class="side" id="side" aria-label="Main menu">
   <div class="ws"><span class="wsicon"><svg viewBox="0 0 299.78 299.782" width="20" height="20" role="img" aria-label="Visibuild"><g fill="#29ff7a"><path d="M249.818 67.5822 C249.818 57.8513 241.929 49.9652 232.201 49.9652 L217.489 49.9652 C207.75 49.9652 199.853 42.071 199.853 32.3293 L199.853 17.617 C199.853 7.88881 191.967 0 182.236 0 L117.545 0 C107.814 0 99.925 7.88881 99.925 17.617 L99.925 32.3293 C99.925 42.071 92.0308 49.9652 82.2918 49.9652 L67.5822 49.9652 C57.8513 49.9652 49.9625 57.8513 49.9625 67.5822 L49.9625 82.2946 C49.9625 92.0335 42.0683 99.9278 32.3293 99.9278 L17.617 99.9278 C7.88611 99.9278 0 107.817 0 117.545 L0 172.87 C0 182.599 7.88611 190.487 17.617 190.487 L32.3455 190.487 C42.0764 190.487 49.9625 182.599 49.9625 172.87 L49.9625 117.564 C49.9625 107.825 57.8594 99.9278 67.5984 99.9278 L82.308 99.9278 C92.0389 99.9278 99.925 92.0416 99.925 82.3107 L99.925 67.5984 C99.925 57.8594 107.822 49.9652 117.561 49.9652 L182.22 49.9652 C191.959 49.9652 199.853 57.8594 199.853 67.5984 L199.853 82.3107 C199.853 92.0416 207.742 99.9278 217.47 99.9278 L232.201 99.9278 C241.929 99.9278 249.818 92.0416 249.818 82.3107 L249.818 67.5822 Z"/><path d="M149.889 109.296 L126.911 109.296 C117.183 109.296 109.294 117.182 109.294 126.913 L109.294 149.892 L109.294 172.87 C109.294 182.599 117.183 190.487 126.911 190.487 L149.889 190.487 L172.868 190.487 C182.599 190.487 190.485 182.599 190.485 172.87 L190.485 149.892 L190.485 126.913 C190.485 117.182 182.599 109.296 172.868 109.296 L149.889 109.296 Z"/><path d="M299.78 126.913 C299.78 117.198 291.878 109.296 282.163 109.296 L267.435 109.296 C257.72 109.296 249.818 117.198 249.818 126.913 L249.818 182.221 C249.818 191.943 241.907 199.854 232.185 199.854 L217.47 199.854 C207.755 199.854 199.853 207.759 199.853 217.474 L199.853 232.183 C199.853 241.909 191.942 249.819 182.219 249.819 L117.561 249.819 C107.838 249.819 99.9248 241.909 99.9248 232.183 L99.9248 217.474 C99.9248 207.759 92.0225 199.854 82.3078 199.854 L67.582 199.854 C57.8646 199.854 49.965 207.759 49.965 217.474 L49.965 232.202 C49.965 241.917 57.8646 249.819 67.582 249.819 L82.2916 249.819 C92.0144 249.819 99.9248 257.73 99.9248 267.455 L99.9248 282.165 C99.9248 291.879 107.83 299.782 117.544 299.782 L182.236 299.782 C191.953 299.782 199.853 291.879 199.853 282.165 L199.853 267.455 C199.853 257.73 207.766 249.819 217.488 249.819 L232.201 249.819 C241.915 249.819 249.818 241.917 249.818 232.202 L249.818 217.49 C249.818 207.767 257.728 199.854 267.454 199.854 L282.163 199.854 C291.878 199.854 299.78 191.952 299.78 182.237 L299.78 126.913 Z"/></g></svg></span><span><strong>Visibuild</strong><small id="ws-role">Collateral Studio</small></span></div>
   <button class="nv" data-nav="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.5.4.8 1 .8 1.7v8.6a2.4 2.4 0 0 1-2.4 2.4H5.3a2.4 2.4 0 0 1-2.4-2.4v-8.6c0-.7.3-1.3.8-1.7Z"/></svg><span>Home</span></button>
-  <button class="nv" data-nav="mine"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="2.5" width="13" height="16" rx="3" opacity=".45"/><rect x="4" y="5.5" width="13" height="16" rx="3"/></svg><span>My collateral</span><b class="badge" id="nav-mine" hidden></b></button>
+  <button class="nv" data-nav="mine"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="2.5" width="13" height="16" rx="3" opacity=".45"/><rect x="4" y="5.5" width="13" height="16" rx="3"/></svg><span>My files</span><b class="badge" id="nav-mine" hidden></b></button>
   <button class="nv" data-nav="shared"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2.5 19.2c0-3.3 2.9-5.7 6.5-5.7s6.5 2.4 6.5 5.7c0 .9-.7 1.3-1.5 1.3H4c-.8 0-1.5-.4-1.5-1.3Z"/><circle cx="17" cy="8.5" r="2.8" opacity=".45"/></svg><span>Shared with me</span><b class="badge" id="nav-shared" hidden></b></button>
   <button class="nv" data-nav="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4" opacity=".45"/><rect x="3" y="13" width="8" height="8" rx="2.4" opacity=".45"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg><span>Library</span></button>
+  <button class="nv" data-nav="connectors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><span>Connectors</span></button>
   <div class="nh">Collateral</div>
+  <button class="nv" data-nav="mine" data-tab="all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>All files</span></button>
   <button class="nv" data-nav="mine" data-tab="pitch_deck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><span>Pitch decks</span></button>
   <button class="nv" data-nav="mine" data-tab="proposal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg><span>Proposals</span></button>
   <button class="nv" data-nav="mine" data-tab="one_pager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 9h12"/></svg><span>One-pagers</span></button>
+  <div class="nh">Brand assets</div>
+  <button class="nv" data-nav="brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>Brand guidelines</span></button>
   <div id="nav-recent-wrap" hidden><div class="nh">Recent</div><div id="nav-recent"></div></div>
   <div id="nav-admin" hidden><div class="nh">Administration</div><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>All company collateral</span></button></div>
 </nav>
@@ -336,6 +384,12 @@ body.doc-mode .brand,body.doc-mode .search kbd{display:none}
 </main>
 
 </div>
+<form class="aibar" id="ai-form" autocomplete="off" hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.4 3.9 1.9 5.9 5.6 6.6-3.7.7-5.2 2.7-5.6 6.6-.4-3.9-1.9-5.9-5.6-6.6 3.7-.7 5.2-2.7 5.6-6.6Z"/><path d="M18.5 14c.2 2 1 3 3 3.4-2 .4-2.8 1.4-3 3.4-.2-2-1-3-3-3.4 2-.4 2.8-1.4 3-3.4Z" opacity=".6"/></svg>
+  <input id="ai-in" placeholder="Ask AI to create collateral, or find anything" aria-label="Ask AI">
+  <kbd>/</kbd>
+  <button class="go" id="ai-go" type="submit" aria-label="Send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</form>
 <div class="scrim" id="scrim" hidden></div>
 <div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="pop-title" hidden></div>
 
@@ -585,7 +639,7 @@ async function logAi(prompt, outcome, extra = {}) {
 }
 
 // ======================= FRAME: top bar and sidebar =======================
-const askIn = () => st.askInput || $('q-top');
+const askIn = () => st.askInput || $('ai-in');
 // Claude's frame sets its own light/dark theme on this page. The app's choice is applied as an
 // inline colour scheme (which outranks the frame's stylesheet) and re-applied if the frame changes it.
 const hostTheme = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -612,22 +666,22 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && st.pop) { closePop(); return; }
   if (e.key === 'Escape' && document.body.classList.contains('side-open')) { setSide(false); return; }
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
-  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); $('q-top').focus(); }
+  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); (st.page === 'home' ? $('prompt') : $('ai-in')).focus(); }
 });
 for (const c of document.querySelectorAll('.card')) c.addEventListener('click', () => c.dataset.type ? (st.ctype = c.dataset.type, st.tpl = null, go('create')) : go(c.dataset.pop));
 $('mark').onclick = () => go('home');
 $('chip').onclick = () => go('account');
 $('back').onclick = () => go(st.prevPage || 'home');
 addEventListener('hashchange', () => { const r = location.hash.slice(1); if (ROUTES.includes(r) && r !== st.page) go(r); });
-document.addEventListener('pointerdown', (e) => { if (st.pop && !$('pop').contains(e.target) && !e.target.closest('.card,.chip,.topact,.home-ask,.search')) closePop(); });
+document.addEventListener('pointerdown', (e) => { if (st.pop && !$('pop').contains(e.target) && !e.target.closest('.card,.chip,.topact,.home-ask,.aibar')) closePop(); });
 
 // ======================= PROMPT: search + AI =======================
-for (const [inp, form] of [[$('prompt'), $('ask')], [$('q-top'), $('q-form')]]) {
+for (const [inp, form] of [[$('prompt'), $('ask')], [$('ai-in'), $('ai-form')]]) {
   inp.addEventListener('input', () => { st.askInput = inp; const v = inp.value.trim(); $('go').hidden = !$('prompt').value.trim(); st.ai = null; if (v) openPop('ask'); else if (st.pop === 'ask') closePop(); else refreshPop(); });
   inp.addEventListener('focus', () => { st.askInput = inp; if (inp.value.trim()) openPop('ask'); });
   form.addEventListener('submit', (e) => { e.preventDefault(); st.askInput = inp; const v = inp.value.trim(); if (v) runAi(v); });
 }
-const clearAsk = () => { for (const i of [$('prompt'), $('q-top')]) i.value = ''; $('go').hidden = true; };
+const clearAsk = () => { for (const i of [$('prompt'), $('ai-in')]) i.value = ''; $('go').hidden = true; };
 
 async function runAi(text) {
   openPop('ask');
@@ -652,7 +706,9 @@ Request: ${text}`;
 // ======================= POPOUTS =======================
 const POPS = {
   create: { title: 'New collateral', sub: 'Choose a type, then how to start' },
-  mine: { title: 'My collateral', sub: 'Everything you’ve created' },
+  mine: { title: 'My Files', sub: '' },
+  brand: { title: 'Brand guidelines', sub: 'The Visibuild brand, from the Branded Asset Creator design system' },
+  connectors: { title: 'Connectors', sub: 'Where Collateral Studio gets its content, and what each source provides' },
   shared: { title: 'Shared with you', sub: 'Collateral colleagues have shared, and your access' },
   library: { title: 'Library', sub: 'Approved templates and company assets' },
   account: { title: 'Account', sub: 'Signed in with your Claude account' },
@@ -661,8 +717,8 @@ const POPS = {
   ask: { title: 'Ask or search', sub: 'Press Enter to ask AI' },
 };
 // Menu destinations are full pages; only Share and Ask/search are pop-outs.
-const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company'];
-function markDock() { for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
+const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand'];
+function markDock() { $('ai-form').hidden = !me || !canWrite || st.page === 'home'; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
 function go(page, opts = {}) {
   if (!me) return;
   if (st.pop) closePop();
@@ -674,8 +730,7 @@ function go(page, opts = {}) {
   st.page = page;
   $('home').hidden = true; $('docv').hidden = true; $('pagev').hidden = false; $('back').hidden = true;
   const def = POPS[page], lists = ['mine', 'shared', 'company'].includes(page);
-  const head = h('div', { class: 'phead' }, h('div', {}, h('h1', { text: def.title }), h('p', { text: def.sub })),
-    page === 'mine' ? h('button', { class: 'btn dark', onclick: () => go('create') }, 'New collateral') : null);
+  const head = h('div', { class: 'phead' }, h('div', {}, h('h1', { text: def.title }), def.sub ? h('p', { text: def.sub }) : null));
   const tools = lists ? h('div', { class: 'ptools' },
     h('input', { class: 'field', id: 'pg-q', placeholder: 'Search by title or client', value: st.q, oninput: (e) => { st.q = e.target.value; refreshPage(); } }),
     page !== 'shared' ? h('div', { class: 'tabs', id: 'pg-tabs' }) : h('span'),
@@ -709,8 +764,10 @@ function openPop(name) {
 function placePop() {
   const pop = $('pop');
   if (st.pop === 'ask') {
-    const r = (askIn() === $('prompt') ? $('ask') : $('q-form')).getBoundingClientRect();
-    Object.assign(pop.style, { top: `${r.bottom + 8}px`, bottom: 'auto', left: `${Math.min(Math.max(r.left + r.width / 2, 16 + Math.min(620, innerWidth - 32) / 2), innerWidth - 16 - Math.min(620, innerWidth - 32) / 2)}px`, maxHeight: `${Math.max(240, innerHeight - r.bottom - 32)}px` });
+    const fromBar = askIn() === $('ai-in'), r = (fromBar ? $('ai-form') : $('ask')).getBoundingClientRect();
+    const left = `${Math.min(Math.max(r.left + r.width / 2, 16 + Math.min(620, innerWidth - 32) / 2), innerWidth - 16 - Math.min(620, innerWidth - 32) / 2)}px`;
+    if (fromBar) Object.assign(pop.style, { top: 'auto', bottom: `${innerHeight - r.top + 10}px`, left, maxHeight: `${Math.max(240, r.top - 90)}px` });   // opens upwards from the bar
+    else Object.assign(pop.style, { top: `${r.bottom + 8}px`, bottom: 'auto', left, maxHeight: `${Math.max(240, innerHeight - r.bottom - 32)}px` });
     return;
   }
   Object.assign(pop.style, { top: 'calc(var(--topbar) + 8px)', bottom: 'auto', left: `${innerWidth - 16 - Math.min(620, innerWidth - 32) / 2}px`, maxHeight: `${innerHeight - 100}px` });
@@ -787,6 +844,96 @@ function refreshPage() {
       h('p', { class: 'status', style: 'padding-top:18px', text: 'Insert library pages into a document from the Library tab in the editor. Templates and pages are managed by your administrator; using them never changes the originals.' }));
   }
   else if (P === 'account') body.replaceChildren(...accountView());
+  else if (P === 'connectors') body.replaceChildren(...connectorsView());
+  else if (P === 'brand') body.replaceChildren(...brandView());
+}
+// Brand guidelines, taken from the Branded Asset Creator design system (README, tokens, logo, photography and icon guidance)
+// and the Brand Guidelines (June 2025) colour sheets. Images are the design system's own files, copied into this app.
+const B = {
+  logos: [
+    { src: '/_blob/f584f4ba3e0bb83bff5a62477f49c404', name: 'Lockup, light', ground: 'charcoal', use: 'Default on dark grounds: green icon, white wordmark.' },
+    { src: '/_blob/367236e90f22da15bac88f561d0c3444', name: 'Wordmark, Blue Charcoal', ground: 'white', use: 'On light grounds, when the icon already appears nearby.' },
+    { src: '/_blob/04a05c65faa2393c66b9754668661b3c', name: 'Wordmark, Electric Green', ground: 'charcoal', use: 'On dark grounds only.' },
+    { src: '/_blob/0f099b55121b41ba50ad109b45135688', name: 'Icon, Electric Green', ground: 'charcoal', use: 'Where space is tight on dark grounds: avatars, favicons, slide corners.' },
+  ],
+  primary: [['Electric Green', '#29FF7A', '41 · 255 · 122', '66 · 0 · 70 · 0', 'PMS 7479 C'], ['Blue Charcoal', '#1F2933', '31 · 41 · 51', '60 · 40 · 30 · 80', 'PMS 7547 C'], ['Charcoal 90%', '#353E47'], ['Charcoal 80%', '#4B545C'], ['Charcoal 20%', '#D2D4D6'], ['Charcoal 10%', '#E9EAEB'], ['White', '#FFFFFF', '255 · 255 · 255', '0 · 0 · 0 · 0']],
+  secondary: [['Mid Green', '#006E57', '0 · 110 · 87', '89 · 34 · 72 · 21'], ['Blue', '#4272FF', '66 · 114 · 255', '80 · 50 · 0 · 0'], ['Orange', '#FF7A00', '255 · 122 · 0', '0 · 65 · 100 · 0'], ['Purple', '#BF70FF', '191 · 112 · 255', '30 · 60 · 0 · 0']],
+  photos: ['/_blob/57d1e7393823f6fda4767a05fb724b48', '/_blob/05aadca4dc149d3854675aeeef9ca30f', '/_blob/9e77a32768dd2e0ee3dd5f81148916ee', '/_blob/d4c2868108351005b8336a6a355bb95d', '/_blob/16d2f61c67309c8d52e96bbf794028dd', '/_blob/44bb4728de7f9e1a152d4491b27c4560'],
+};
+const TABS_B = [['logo', 'Logo'], ['colour', 'Colour'], ['type', 'Typography'], ['imagery', 'Imagery and icons'], ['voice', 'Voice and tone'], ['layout', 'Layout']];
+function brandView() {
+  if (!TABS_B.some(([k]) => k === st.tab)) st.tab = 'logo';
+  const tabs = h('div', { class: 'tabs', style: 'padding:0 0 18px' }, ...TABS_B.map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; refreshPage(); } }, l)));
+  const rules = (title, list) => h('div', { class: 'bsec' }, h('h3', { text: title }), h('ul', { class: 'brules' }, ...list.map((t) => h('li', { text: t }))));
+  const img = (src, alt, cls) => h('img', { src: safeSrc(src) || '', alt, class: cls || '', loading: 'lazy' });
+  const out = [];
+  if (st.tab === 'logo') {
+    out.push(h('div', { class: 'bgrid' }, ...B.logos.map((l) => h('figure', { class: 'bcard' }, h('div', { class: `bswatch logo ${l.ground}` }, img(l.src, `Visibuild ${l.name}`)), h('figcaption', {}, h('strong', { text: l.name }), h('span', { text: l.use }))))),
+      h('div', { class: 'bcols' },
+        rules('Which file to use', ['Use the lockup by default. Use the wordmark when the icon already appears nearby, and the icon alone only where space is tight.', 'On light grounds, use the Blue Charcoal lockup, wordmark or icon.', 'On Blue Charcoal or any dark slide, use the light lockup (green icon, white wordmark), the all-green lockup, the white wordmark or the green icon.', 'Use the light grey versions for subdued marks on dark grounds, such as footers. Black versions are for one-colour print only.']),
+        rules('Never', ['Never place an Electric Green logo on white or a light surface. It reads at 1.3:1 and fails.', 'Never recolour, stretch, outline, rotate or add effects to a logo. Choose another supplied file instead.', 'Never redraw a mark. Every file is converted exactly from the supplied artwork.'])));
+  } else if (st.tab === 'colour') {
+    const sw = ([n, hex, rgb, cmyk, pms]) => h('figure', { class: 'bcard' }, h('div', { class: 'bswatch', style: `background:${hex}` }), h('figcaption', {}, h('strong', { text: n }), h('span', { class: 'mono', text: hex }), rgb ? h('span', { text: `RGB ${rgb}` }) : null, cmyk ? h('span', { text: `CMYK ${cmyk}` }) : null, pms ? h('span', { text: pms }) : null));
+    out.push(h('h3', { class: 'bh', text: 'Primary: Electric Green on Blue Charcoal' }), h('div', { class: 'bgrid sw' }, ...B.primary.map(sw)),
+      h('h3', { class: 'bh', text: 'Secondary accents' }), h('div', { class: 'bgrid sw' }, ...B.secondary.map(sw)),
+      h('div', { class: 'bcols' },
+        rules('How to use colour', ['Lead with Electric Green for energy and action, and Blue Charcoal for depth.', 'Use Mid Green, Blue, Orange and Purple as accents for charts, graphic blocks and illustration.', 'Keep any one page to Electric Green, Blue Charcoal and at most two secondary colours.', 'Set body copy in charcoal on white or light grey. Captions and metadata use the muted grey.']),
+        rules('Contrast rules', ['Never set Electric Green text on a light surface. On light, use Mid Green for links and text actions.', 'Never set Blue, Orange or Purple as text on light surfaces.', 'Status colours always travel with a word or an icon, never colour alone.', 'Every text and background pair holds at least 4.5:1, in light and dark.'])));
+  } else if (st.tab === 'type') {
+    const row = (name, font, size, lh, weight, use, ls) => h('div', { class: 'trow' }, h('div', { class: 'tspec', style: `font-family:${FAMILY[font]};font-size:${Math.min(size, 56)}px;line-height:${Math.max(lh, 1.3)};font-weight:${weight};letter-spacing:${ls || 0}em`, text: name === 'Label' ? 'LABEL TEXT' : 'Quality at scale' }), h('div', { class: 'tmeta' }, h('strong', { text: name }), h('span', { text: `${font === 'display' ? 'Karelia' : 'Funnel Sans'} ${weight === 500 ? 'Medium' : 'Regular'} · ${size}/${Math.round(size * lh)}px` }), h('span', { text: use })));
+    out.push(h('div', { class: 'bgrid two' },
+      h('figure', { class: 'bcard' }, h('div', { class: 'bfont', style: `font-family:${FAMILY.display}` }, 'Aa'), h('figcaption', {}, h('strong', { text: 'Karelia' }), h('span', { text: 'Display face. Regular only: never bold it.' }))),
+      h('figure', { class: 'bcard' }, h('div', { class: 'bfont', style: `font-family:${FAMILY.sans};font-weight:500` }, 'Aa'), h('figcaption', {}, h('strong', { text: 'Funnel Sans' }), h('span', { text: 'Text face. Regular (400) and Medium (500).' })))),
+      h('h3', { class: 'bh', text: 'Type scale' }),
+      h('div', { class: 'tscale' }, row('Display', 'display', 56, 1.07, 400, 'Cover titles and hero statements. Once per page.', -0.01), row('Heading 1', 'display', 40, 1.1, 400, 'Page and slide titles.', -0.005), row('Heading 2', 'display', 28, 1.21, 400, 'Section headings.'), row('Heading 3', 'sans', 20, 1.3, 500, 'Card and sub-section headings.'), row('Body large', 'sans', 18, 1.56, 400, 'Lead paragraphs and slide body copy.'), row('Body', 'sans', 16, 1.5, 400, 'Default running text.'), row('Label', 'sans', 14, 1.43, 500, 'Buttons, form labels and eyebrows (set in caps).', 0.06), row('Caption', 'sans', 12, 1.33, 400, 'Captions, footnotes and metadata.')),
+      h('div', { class: 'bcols' },
+        rules('Rules', ['Set Display, Heading 1 and Heading 2 in Karelia. Set Heading 3, labels and all text in Funnel Sans.', 'The eyebrow is always Funnel Sans Medium in caps, with a green square as tall as the capitals.', 'Keep body copy between 45 and 75 characters a line.', 'Use sentence case for every heading, label, button and caption.'])));
+  } else if (st.tab === 'imagery') {
+    out.push(h('div', { class: 'bgrid photos' }, ...B.photos.map((src) => h('figure', { class: 'bphoto' }, img(src, 'Visibuild site photography')))),
+      h('div', { class: 'bcols' },
+        rules('Photography', ['Show real, interesting people on real sites, with considered light and colour.', 'Avoid models and stock-photo staging.', 'Use photography from the Marketing photography library (site shoot of 3 September 2025). Product images come only from the Product groups.', 'Never crop photos from screenshots.']),
+        h('div', { class: 'bsec' }, h('h3', { text: 'Brand icons' }),
+          h('div', { class: 'bicons' }, h('figure', {}, img('/_blob/ffb4d9ae928c9f8b7f4d44bad7cc2b26', 'Visibuild arrow'), h('figcaption', { text: 'Arrow: bullets, steps and pointers' })), h('figure', {}, img('/_blob/e80d211fbad6eacb479a856b0b732ff6', 'Visibuild check'), h('figcaption', { text: 'Check: checklists and tick tiles' }))),
+          h('ul', { class: 'brules' }, ...['Use only these brand icons, in the pixel-step style of the Visibuild icon. Never draw, trace or substitute icons, and never use arrow characters from a font.', 'Icons are single-ink Blue Charcoal. For another colour, use the icon as a mask with a brand colour behind it.', 'Keep the proportions: size icons by width.'].map((t) => h('li', { text: t }))))));
+  } else if (st.tab === 'voice') {
+    out.push(h('div', { class: 'bquotes' }, ...['From spreadsheets to site-wide visibility.', 'Commissioning confidence.', 'Quality at scale.', 'Built for complex projects.'].map((q) => h('blockquote', { text: q }))),
+      h('div', { class: 'bcols' },
+        rules('Brand principles', ['Four pillars: empathy (people first), momentum (create a movement), clarity (communicate effectively), innovation (always advancing).', 'Personality: intelligent, future-focused, approachable, witty, charged with passion, energetic, no nonsense.', 'Choose the simpler layout. Remove elements before adding them.']),
+        rules('How we write', ['Write like a smart, passionate colleague, not a press release. Lead with the problem, then the product.', 'Be specific: “32 active data centre projects” beats “many projects”.', 'Australian English, dates DD/MM/YYYY, sentence case, no em dashes, no hashtags, no emoji.', 'Say “Visibuild” or “the platform”, never “our solution”, “the tool” or “our software”.', 'Use real construction language: ITPs, punch lists, commissioning, defect management, handover, site visibility.', 'Avoid filler: leverage, synergy, seamlessly, robust, scalable, unlock, game-changer, cutting-edge, holistic, best-in-class.']),
+        rules('Tone by audience', ['Builders and contractors: practical, respectful of their time.', 'Project and site managers: clear and process-aware.', 'Enterprise: confident and outcome-focused, still human.', 'Developers: precise, no fluff.'])));
+  } else if (st.tab === 'layout') {
+    out.push(h('div', { class: 'bspace' }, ...[4, 8, 12, 16, 24, 32, 48, 64, 96].map((n, i) => h('div', {}, h('i', { style: `width:${n}px;height:${n}px` }), h('span', { text: `space-${i + 1} · ${n}px` })))),
+      h('div', { class: 'bcols' },
+        rules('Spacing', ['The base unit is 4px. Pick only from the spacing steps; never use values between them.', 'Use space-4 inside cards, space-5 between cards, space-6 for page margins and space-7 between sections on one-pagers and slides.']),
+        rules('Shape and surfaces', ['Round buttons and cards with the medium radius, small controls with the small radius, large panels and image containers with the large radius, and pills fully round.', 'Separate surfaces with a raised surface and a hairline border. No drop shadows.', 'Every interactive element shows a 2px focus ring with a 2px offset.']),
+        rules('Documents', ['Pitch decks are 16:9 at 1920 × 1080. Proposals and one-pagers are A4 portrait at 794 × 1123.', 'Build every page from the approved library pages. Do not reorder, skip or restyle the standard sequences.'])));
+  }
+  return [tabs, ...out, h('p', { class: 'status', style: 'padding-top:20px', text: 'Source: Branded Asset Creator design system and Visibuild Brand Guidelines (June 2025). Administrators will manage this from Admin Studio.' })];
+}
+// Sources the brief and the design system call for. Status is what is true in this app today.
+function connectorsView() {
+  if (!st.lib) loadLib().then(() => { if (st.page === 'connectors') refreshPage(); }).catch(() => {});
+  const nP = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'page').length : null, nT = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'template').length : null;
+  const C = [
+    { name: 'Claude', mark: 'AI', tone: 'live', status: sampler ? 'Live' : 'Not available in this view', who: 'Each person’s own Claude account. No API keys.',
+      pulls: ['No company data is stored by Claude for this app', 'Reads the brief you type and returns a suggested collateral type, title and client'],
+      uses: 'Create with AI today. Writing and editing pages with AI (Stage 6). Every request is logged for administrators.' },
+    { name: 'Branded Asset Creator', mark: 'DS', tone: 'live', status: 'Imported 2 Dec 2026', who: 'Administrator (re-imported when the design system changes)',
+      pulls: [`${nP ?? 39} page design${(nP ?? 39) === 1 ? '' : 's'} and ${nT ?? 10} template${(nT ?? 10) === 1 ? '' : 's'}: pitch deck, proposal and one-pagers`, '61 images: photography, founder headshots, customer logo walls, product shots, Visibuild logos', 'Brand fonts Karelia and Funnel Sans', 'Colour palette and type scale'],
+      uses: 'The Library, templates, starter pages, the editor’s type styles and colours.' },
+    { name: 'Notion', mark: 'N', tone: 'planned', status: 'Planned: Stage 7, company knowledge', who: 'Administrator connects with their own Notion login and approves each page',
+      pulls: ['Tone of voice, messaging frameworks and brand guidelines', 'Company and product information, product capabilities', 'Case studies (published and client-approved only), customer testimonials and quotes', 'Statistics, results and supporting evidence', 'Sales messaging and the core product pricing page'],
+      uses: 'Approved snapshots, with their source links, that AI uses for copy. AI never invents quotes, statistics or claims.' },
+    { name: 'HubSpot', mark: 'H', tone: 'planned', status: 'Planned: with AI page writing (Stage 6)', who: 'Each person’s own HubSpot access',
+      pulls: ['Client company record and country', 'Deal and discovery meeting notes, calls and emails', 'The client team’s issues and direct quotes'],
+      uses: 'Pitch deck “Key three issues” and “Key findings” slides, and choosing the Australian or UK customer logo wall.' },
+  ];
+  return [h('div', { class: 'conns' }, ...C.map((c) => h('section', { class: 'conn' },
+    h('header', {}, h('span', { class: `cmark ${c.tone}`, text: c.mark }), h('div', {}, h('h3', { text: c.name }), h('span', { class: `pill ${c.tone === 'live' ? 'done' : ''}`, text: c.status }))),
+    h('div', { class: 'ph', text: c.tone === 'live' ? 'What it provides' : 'What it will provide' }), h('ul', {}, ...c.pulls.map((x) => h('li', { text: x }))),
+    h('div', { class: 'ph', text: 'Used for' }), h('p', { text: c.uses }),
+    h('div', { class: 'ph', text: 'Managed by' }), h('p', { text: c.who })))),
+    h('p', { class: 'status', style: 'padding-top:16px', text: 'Planned connectors are not connected yet. Nothing is pulled from them until they are built and an administrator approves the content.' })];
 }
 function statusPill(x) { return x.content?.exported ? h('span', { class: 'pill done', text: 'Exported' }) : h('span', { class: 'pill', text: 'In progress' }); }
 
