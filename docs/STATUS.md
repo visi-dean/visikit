@@ -1,44 +1,45 @@
 # Collateral Studio — Development Record
 
-**Current stage:** Stage 1 (feasibility and architecture) complete. Milestone 1 is blocked on decisions 1–3 in [ARCHITECTURE.md §10](ARCHITECTURE.md#10-decisions-i-need-from-you).
+**Current stage:** Stage 1 complete. The access preview is published and waits on a test with two real accounts ([ARCHITECTURE.md §9](ARCHITECTURE.md#9-what-you-need-to-do)). Stage 2 needs the Claude Design references.
 
 ## Completed and verified
 
 | Item | Evidence |
 |---|---|
-| Artifact runtime capability assessment (network, identity, db, room, sample, mcp, assets, desktop, downloads, comments) | ARCHITECTURE.md §2, from runtime contract 0.2.100 type definitions |
-| Postgres schema: identity, roles, library, versions, documents, pages, elements, sharing, folders, archive, versions, comments, notifications, uploads, AI activity, knowledge, changelog, exports, reporting | `backend/supabase/migrations/0001–0004` |
-| Server-side permission model with row-level security as a second layer | 36 tests in `backend/test/permissions.test.js` |
-| Concurrent-edit conflict detection (property level, no silent overwrite) | Scenario 9 tests |
-| MCP connector skeleton: token verification, OAuth discovery metadata, 23 tools, calls the database as the verified user | 4 end-to-end tests in `backend/test/mcp.test.js` |
+| Artifact runtime capability assessment | ARCHITECTURE.md §1–2 |
+| Claude-sign-in-only access design: encrypted documents, per-person keys, admin key store, platform write rules | ARCHITECTURE.md §2–3, §7 |
+| Access preview app (profile chip, my collateral, shared with me, share view/comment/edit, live edits, admin company view, archive/restore/purge, install as app) | `app/access-preview.html`, published at https://claude.ai/artifact/G1BdC8f6XxZ3Y1N5NAdYBc |
+| 22 browser checks with three simulated people under the same rules | `node app/test/preview.e2e.cjs` |
+| Live platform rule check: team members can't read others' keys or write their documents; admins can read keys | ArtifactData checks after publishing, 2 Dec 2026 |
+| Reference permission model in Postgres (v1 fallback), 40 tests | `backend/` |
 
-Run them: `cd backend && npm install && npm test` (starts a local Postgres 16).
+## Not yet done
 
-## Not yet done (by stage)
-
-- **Milestone 1:** deploy to Supabase (Edge Function adapter for the connector, Google sign-in, OAuth 2.1 server), add the connector to the Claude organisation, minimal artifact shell, and latency measurements. *Not started: needs the decisions in ARCHITECTURE.md §10.*
-- **Stage 2:** visual foundation. Needs the Claude Design references.
-- **Stages 4–9:** editor, design system admin, AI, Notion curation UI, live collaboration UI, export engine, reporting UI, changelog UI.
-- Database pieces still to add: changelog publish function, private storage bucket policies, pg_cron schedule for the archive purge, retention for `document_changes`, notification read API, folder/document search beyond title/client.
+- Two-real-account test of the preview (needs org sharing at Contributor).
+- Stage 2 visual foundation (needs Claude Design references).
+- Stages 4–9: page editor with per-element merge, compact storage format, templates and brand admin, AI, Notion curation, comments and notifications, export, reporting, changelog.
+- Check whether non-editor uploads (`assets` upload for Contributors) are enabled for Visibuild.
+- Storage-usage meter and early warning for admins.
 
 ## Known limitations
 
-See ARCHITECTURE.md §4. In short: every backend call is a connector round trip (latency to be measured); each employee connects once unless managed auth is available; co-editing is object-level, not character-level; AI uses each employee's own Claude usage; AI logging is reported by the app.
+See ARCHITECTURE.md §6: 25,000-record cap (about 5,000–6,000 documents); upload feature availability; visible metadata (existence, dates, who shares with whom); removal can't undo what was already viewed; admins are app Editors; AI uses each employee's own Claude usage.
 
 ## Technical decisions
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | Artifact front end + custom MCP connector + Supabase Postgres | The page has no network; the built-in db cannot enforce per-document sharing |
-| D2 | Authorisation from the connector OAuth token, never from page-reported identity | Only the token can be verified server-side |
-| D3 | All rules live in Postgres functions, with RLS as a second layer; the connector forwards the user's token and holds no DB password | A bug in the page or connector cannot widen access |
-| D4 | Unauthorised and non-existent documents return the same error | Ids cannot be probed |
-| D5 | Copy-on-use from immutable resource versions | Template updates and retirement can never change existing documents |
-| D6 | Pinned brand version and page size per document | Admin changes don't reflow existing documents |
-| D7 | Property-level optimistic concurrency + room signals + change feed | No silent overwrites; the room never carries content |
-| D8 | AI through `sample`, returning the same op format as human edits | No API keys; AI edits get the same lock and conflict checks |
-| D9 | Knowledge = admin-approved Notion snapshots with source links | Notion connections are personal; the AI must cite approved sources only |
-| D10 | One SVG scene-graph renderer for editor, PDF and PPTX | Export matches the editor |
-| D11 | Page sizes in CSS px at 96 dpi: decks 1920×1080, proposals and one-pagers A4 (794×1123), one-pager max 1 page | Admin-editable rows in `collateral_types` |
-| D12 | Owners, admins and "Can edit" sharees can duplicate; the copy belongs to whoever duplicated it, unshared and outside the original owner's folders | Product owner decision, 2 Dec 2026 |
-| D13 | Uploads are private to the uploader and admins; client logos stay with their document | Brief §7 and §13 |
+| D1 (rev. 2 Dec) | Everything in Claude: Artifact + built-in database. No external backend. | Product owner: the Claude account must be the only sign-in |
+| D2 | Identity = Claude account via the `user` capability; the platform enforces per-person write areas | Verified by the platform, needs no other login |
+| D3 | Per-document AES-256 keys; RSA-OAEP key per person; admin-readable key store | The built-in rules can't express per-document sharing |
+| D4 | Collaborators save into their own area; the app reads only copies from people with "Can edit" | The platform guarantees who wrote each copy |
+| D5 | Removing access re-keys the document | The removed person's old key opens nothing new |
+| D6 | Admin = app Editor/owner | Matches the platform's own role model; supports several admins |
+| D7 | Copy-on-use from immutable library versions | Template changes never alter existing documents |
+| D8 | AI through `sample`, returning the same edit format as people | No API keys; same access and lock checks |
+| D9 | Knowledge = admin-approved Notion snapshots with sources | Notion connections are personal |
+| D10 | One renderer for editor, PDF and PPTX | Export matches the editor |
+| D11 | Page sizes: decks 1920×1080, proposals and one-pagers A4, one-pager max 1 page | Admin-editable later |
+| D12 | Owners, admins and "Can edit" sharees can duplicate; the copy is theirs | Product owner decision, 2 Dec 2026 |
+| D13 | Uploads private to the uploader and admins; client logos stay with their document | Brief §7, §13 |
+| D14 | v1 Supabase design kept as fallback | Migration path if storage limits bite |
