@@ -98,6 +98,7 @@ body.templating .stage{align-items:start;padding-top:48px}
 .projs{display:grid;gap:8px}.proj{display:grid;grid-template-columns:minmax(0,2fr) auto auto auto;gap:8px;align-items:center}
 .proj .dl{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--soft)}.proj .dl .field{width:150px}
 .projs .add{justify-self:start}
+.csrow{display:flex;gap:8px;align-items:center;max-width:460px}.csrow .field{flex:1}
 @media(max-width:700px){.proj{grid-template-columns:1fr 1fr}.proj>.field{grid-column:1/-1}}
 .choice .card.picked{box-shadow:0 0 0 2px var(--ink),0 18px 34px -20px rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:reduce){.cards,.choice .card,.hero>*{transition:none!important}}
@@ -2122,7 +2123,7 @@ function questionsFor(tpl) {
       { k: 'hubspot', type: 'hubspot', label: 'HubSpot link', req: true, wide: true },
       { k: 'logo', type: 'logo', label: 'Client logo', req: true, wide: true },
       { k: 'projects', type: 'projects', label: 'Projects', wide: true, help: tpl.type === 'pitch_deck' ? 'Up to three show on the onboarding programme slide.' : 'The first project goes on the cover.' },
-      { k: 'cs', type: 'cs', label: 'CS / account lead', help: `Customer Success team for ${REGIONS[st.region].label}, from the Team Contact List in Notion. Fills the support slide.` });
+      { k: 'cs', type: 'cs', label: 'CS / account lead', wide: true, help: `Customer Success team for ${REGIONS[st.region].label}, from the Team Contact List in Notion. The support slide fits you plus up to two of them; each one adds a card.` });
     if (tpl.type === 'proposal') Q.push(
       { k: 'modules', type: 'chips', label: 'Modules they’re taking', opts: MODULES, help: 'One module page each, in the order you pick them. Pages renumber automatically.', wide: true },
       { k: 'turnover', type: 'text', label: 'Annual construction turnover, $M AUD (optional)', ph: 'e.g. 450', help: 'Works out the rate and annual fee on "Your commercial position" from the pricing saved in VisiKit by an administrator. Check before sending.', when: (a) => pricingKind(a.ctype) === 'gc' },
@@ -2141,9 +2142,16 @@ function fieldNode(q, a, rerender) {
   const f = st.flow;
   if (q.type === 'select') return h('select', { class: 'field', id: `q-${q.k}`, onchange: (e) => { a[q.k] = e.target.value; rerender(); } }, h('option', { value: '', text: 'Choose…' }), ...q.opts.map(([v, l]) => h('option', { value: v, selected: a[q.k] === v }, l)));
   if (q.type === 'cs') {
-    if (!st.team) { loadTeam().then(rerender).catch(() => { st.team = []; rerender(); }); return h('select', { class: 'field', id: 'q-cs', disabled: true }, h('option', { text: 'Loading team…' })); }
-    const people = teamFor();
-    return h('select', { class: 'field', id: 'q-cs', onchange: (e) => { a.cs = e.target.value; } }, h('option', { value: '', text: people.length ? 'Choose a team member…' : 'No team members listed' }), ...people.map((x) => h('option', { value: x.id, selected: a.cs === x.id }, `${x.name} · ${x.office}`)));
+    if (!st.team) { loadTeam().then(rerender).catch(() => { st.team = []; rerender(); }); return h('select', { class: 'field', id: 'q-cs-0', disabled: true }, h('option', { text: 'Loading team…' })); }
+    const people = teamFor(), MAX = 2;
+    a.csList ||= [''];
+    const row = (id, i) => h('div', { class: 'csrow' },
+      h('select', { class: 'field', id: `q-cs-${i}`, 'aria-label': `Team member ${i + 1}`, onchange: (e) => { a.csList[i] = e.target.value; rerender(); } },
+        h('option', { value: '', text: people.length ? 'Choose a team member…' : 'No team members listed' }),
+        ...people.filter((x) => x.id === id || !a.csList.includes(x.id)).map((x) => h('option', { value: x.id, selected: id === x.id }, `${x.name} · ${x.office}`))),
+      a.csList.length > 1 ? h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Remove team member', onclick: () => { a.csList.splice(i, 1); rerender(); } }, '×') : null);
+    return h('div', { class: 'projs', id: 'q-cs' }, ...a.csList.map(row),
+      a.csList.length < MAX ? h('button', { type: 'button', class: 'pill add', id: 'cs-add', onclick: () => { a.csList.push(''); rerender(); } }, '+ Add team member') : h('small', { text: 'The support slide is full: you plus two Customer Success cards.' }));
   }
   if (q.type === 'hubspot') {
     const ins = a.ins, sec = (title, rows) => rows.length ? h('div', { class: 'ins-sec' }, h('b', { text: title }), h('ol', {}, ...rows.map((t) => h('li', { text: t })))) : null;
@@ -2219,14 +2227,19 @@ async function buildFromFlow(tpl, a) {
   }
   // Positional fills: each placeholder of a kind takes the next value, in reading order. Missing values leave the placeholder.
   const seq = (pg, rules) => { const q = rules.map((r) => ({ ...r, v: [...r.values] })); for (const e of pg.els) { if (e.type !== 'text' || typeof e.props.text !== 'string') continue; const r = q.find((r) => e.props.text.startsWith(r.prefix)); if (r && r.v.length) { const val = r.v.shift(); if (val) e.props.text = String(val); } } };
-  const ins = a.ins, cs = (st.team || []).find((x) => x.id === a.cs);
+  const ins = a.ins, csPeople = (a.csList || []).map((id) => (st.team || []).find((x) => x.id === id)).filter(Boolean).slice(0, 2);
   for (const pg of pages) {
     const k = pg.source?.key || '';
     if (ins && k === 'pitch-issues') seq(pg, [{ prefix: '[Issue ', values: ins.issues.map((x) => x.headline) }, { prefix: '[One or two sentences on the issue', values: ins.issues.map((x) => x.detail) }]);
     if (ins && k === 'pitch-findings') seq(pg, [{ prefix: '[Finding ', values: ins.findings.map((x) => x.headline) }, { prefix: '[Point ', values: ins.findings.flatMap((x) => [0, 1, 2, 3].map((i) => x.points[i] || null)) }, { prefix: '[One line on where the findings came from', values: ins.findings.length ? [ins.source] : [] }]);
     if (ins && k === 'prop-challenges') seq(pg, [{ prefix: '[Challenge, in their words]', values: ins.challenges.map((x) => x.challenge) }, { prefix: '[One or two sentences on how it shows up', values: ins.challenges.map((x) => x.detail) }, { prefix: '[Requirement]', values: ins.requirements.map((x) => x.requirement) }, { prefix: '[What good looks like', values: ins.requirements.map((x) => x.good) }]);
     if (k === 'pitch-onboarding' && projects.length) seq(pg, [{ prefix: '[Project ', values: projects.slice(0, 3).map((x) => x.name.trim()) }, { prefix: '[Status, e.g.', values: projects.slice(0, 3).map((x) => (x.start || x.end ? [x.start && `Starts ${fmtDate(x.start)}`, x.end && `finishes ${fmtDate(x.end)}`].filter(Boolean).join(' · ') : null)) }]);
-    if (k === 'pitch-support' && cs) for (const e of pg.els) if (e.type === 'text' && e.x >= 650) { const t = e.props.text; if (t === '[CS team member]') e.props.text = cs.name; else if (t === '[Mobile]' && cs.phone) e.props.text = cs.phone; else if (t === '[name@visibuild.com]' && cs.email) e.props.text = cs.email; else if (t === '[Role title]' && cs.title) e.props.text = cs.title; }
+    if (k === 'pitch-support' && csPeople.length) {
+      const inCard = (e) => e.x >= 650 && e.x < 1260 && e.y >= 300 && e.y < 960;   // the Customer Success card
+      if (csPeople[1]) { const step = 619; pg.els.push(...pg.els.filter(inCard).map((e) => ({ ...structuredClone(e), id: nid(), x: e.x + step }))); }   // one more card to its right
+      const fillCard = (lo, hi, p) => { for (const e of pg.els) if (e.type === 'text' && e.x >= lo && e.x < hi) { const t = e.props.text; if (t === '[CS team member]') e.props.text = p.name; else if (t === '[Mobile]' && p.phone) e.props.text = p.phone; else if (t === '[name@visibuild.com]' && p.email) e.props.text = p.email; else if (t === '[Role title]' && p.title) e.props.text = p.title; } };
+      fillCard(650, 1260, csPeople[0]); if (csPeople[1]) fillCard(1260, 1920, csPeople[1]);
+    }
   }
   // Client logo goes in the cover's dashed logo box, replacing the box and its label.
   if (a.logo?.url && pages[0]) {
@@ -2238,7 +2251,7 @@ async function buildFromFlow(tpl, a) {
     }
   }
   if (extras.stories) { const w = pages.findIndex((pg) => /^pitch-customers/.test(pg.source?.key || '')); if (w >= 0) for (const e of pages[w].els) if (e.type === 'text' && e.props.text === '14') e.props.text = '15'; }
-  const meta = { ...(a.hubspot ? { hubspot: a.hubspot.trim() } : {}), ...(a.hsCo ? { hubspotId: String(a.hsCo.id) } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.ctype ? { clientKind: a.ctype } : {}), ...(projects.length ? { projects: projects.map((x) => ({ name: x.name.trim(), start: x.start || '', end: x.end || '' })) } : {}), ...(a.cs ? { csLead: a.cs } : {}), ...(a.clientType ? { clientType: a.clientType } : {}), ...(mods.length ? { modules: mods } : {}), ...(a.industry ? { industry: a.industry } : {}), ...(a.module ? { module: a.module } : {}) };
+  const meta = { ...(a.hubspot ? { hubspot: a.hubspot.trim() } : {}), ...(a.hsCo ? { hubspotId: String(a.hsCo.id) } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.ctype ? { clientKind: a.ctype } : {}), ...(projects.length ? { projects: projects.map((x) => ({ name: x.name.trim(), start: x.start || '', end: x.end || '' })) } : {}), ...((a.csList || []).filter(Boolean).length ? { csTeam: a.csList.filter(Boolean) } : {}), ...(a.clientType ? { clientType: a.clientType } : {}), ...(mods.length ? { modules: mods } : {}), ...(a.industry ? { industry: a.industry } : {}), ...(a.module ? { module: a.module } : {}) };
   const title = (a.title || '').trim() || (client ? `${tpl.name.replace(/^One-pager: /, '')} for ${client}` : tpl.name);
   return createDoc({ type: tpl.type, title, client, project, pages, template: { key: tpl.key, version: tpl.version }, audience: st.audience, extra: meta });
 }

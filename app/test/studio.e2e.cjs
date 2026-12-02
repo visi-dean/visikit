@@ -384,9 +384,11 @@ function mockRuntime({ uid, people }) {
   ok(true, 'a logo can be dropped or chosen, with a preview');
   await alice.click('#proj-add'); await alice.fill('#q-projects .proj input[aria-label="Project 1 name"]', 'Harbourside');
   await alice.fill('#q-projects .proj input[type=date] >> nth=0', '2027-03-01'); await alice.fill('#q-projects .proj input[type=date] >> nth=1', '2028-06-30');
-  await alice.waitForSelector('#q-cs option:has-text("Casey Lee")', { state: 'attached' });
-  ok(!(await alice.$('#q-cs option:has-text("Morgan Price")')), 'CS / account lead lists the region’s Customer Success team');
-  await alice.selectOption('#q-cs', 'cs-au'); await alice.fill('#q-turnover', '100'); await alice.press('#q-turnover', 'Tab'); await alice.waitForSelector('#tq-fee');
+  await alice.waitForSelector('#q-cs-0 option:has-text("Casey Lee")', { state: 'attached' });
+  ok(!(await alice.$('#q-cs-0 option:has-text("Morgan Price")')), 'CS / account lead lists the region’s Customer Success team');
+  await alice.selectOption('#q-cs-0', 'cs-au'); await alice.click('#cs-add'); await alice.waitForSelector('#q-cs-1');
+  ok((await alice.$$('#q-cs .csrow')).length === 2 && !(await alice.$('#q-cs-1 option[value="cs-au"]')), 'a + adds another team member, without repeating anyone already chosen');
+  await alice.click('#q-cs .csrow >> nth=1 >> button'); await alice.fill('#q-turnover', '100'); await alice.press('#q-turnover', 'Tab'); await alice.waitForSelector('#tq-fee');
   ok((await alice.textContent('#tq-fee')).includes('$50,000'), 'turnover works out the annual fee from Core product pricing');
   await alice.click('#tq-go'); await alice.waitForSelector('#pg-live');
   ok((await alice.inputValue('#f-title')) === 'Client proposal for Mirvac' && (await liveText(alice)).includes('Harbourside'), 'the answers fill the template and open the editor');
