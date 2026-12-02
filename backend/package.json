@@ -1,0 +1,19 @@
+{
+  "name": "@visibuild/collateral-studio-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Visibuild Collateral Studio: Postgres schema, permission model and MCP backend",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "db:start": "test/local-pg.sh start",
+    "db:stop": "test/local-pg.sh stop",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "jose": "^5.9.6",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  }
+}
