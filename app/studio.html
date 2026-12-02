@@ -2011,6 +2011,7 @@ const CHOICE_ART = {
 };
 function closeChoice(instant) {
   const row = $('cards'); if (!row || !st.choice) return;
+  if (st.flow) saveDraft(st.flow);
   st.choice = null; st.flow = null; document.body.classList.remove('choosing', 'templating'); $('tflow')?.remove();
   row.classList.toggle('instant', !!instant); row.style.transform = '';
   for (const c of row.querySelectorAll(':scope > .card')) c.classList.remove('picked', 'away');
@@ -2031,7 +2032,7 @@ function toggleChoice(card) {
   const opt = (k, title, sub, onclick) => { const b = h('button', { class: 'card opt', 'data-choice': k, onclick }, h('div', { class: 'art' }), h('span', { class: 'ol' }, h('b', { text: title }), h('small', { text: sub }))); b.firstChild.innerHTML = CHOICE_ART[k]; return b; };
   const ch = h('div', { class: 'choice', id: 'choice', style: `left:${left}px` },
     opt('scratch', 'Scratch', `Blank ${label}`, async (e) => { e.currentTarget.disabled = true; closeChoice(true); await createDoc({ type, audience: st.audience }); }),
-    opt('template', 'Template', n == null ? 'Loading…' : n ? `${n} ${st.audience} template${n === 1 ? '' : 's'}` : `No ${st.audience} templates yet`, () => openTemplates(type)));
+    opt('template', 'Template', getDraft(type) ? `Draft saved${getDraft(type).a?.client ? `: ${getDraft(type).a.client}` : ''}` : n == null ? 'Loading…' : n ? `${n} ${st.audience} template${n === 1 ? '' : 's'}` : `No ${st.audience} templates yet`, () => openTemplates(type)));
   $('choice')?.remove(); row.append(ch);
   if (!st.lib) loadLib().then(() => { const sm = st.choice === type && $('choice')?.querySelector('[data-choice=template] small'); if (sm) { const k = tplsFor(type).length; sm.textContent = k ? `${k} ${st.audience} template${k === 1 ? '' : 's'}` : `No ${st.audience} templates yet`; } }).catch(() => {});
   const sub = $('headline')?.querySelector('span'); if (sub) { sub.dataset.was ||= sub.textContent; sub.textContent = `${st.audience === 'internal' ? 'Internal' : 'External'} ${label}: start from scratch or a template`; }
@@ -2264,11 +2265,26 @@ async function buildFromFlow(tpl, a) {
   const title = titleFor(tpl, a);
   return createDoc({ type: tpl.type, title, client, project, pages, template: { key: tpl.key, version: tpl.version }, audience: st.audience, extra: meta });
 }
+// Drafts: leaving the questions part-way (clicking out, Esc, another page, closing the app) keeps the answers.
+// Kept per collateral type on this device only, and cleared once the document is created or "Start over" is pressed.
+const DRAFT_SKIP = ['hsBusy', 'logoBusy', 'hsMsg', 'logoMsg', 'hsPick', 'tried'];
+const draftKey = (type) => `vk-draft-${me?.id || 'anon'}-${type}`;
+function saveDraft(f) {
+  if (!f?.tpl) return;
+  const a = Object.fromEntries(Object.entries(f.a || {}).filter(([k]) => !DRAFT_SKIP.includes(k)));
+  if (!Object.values(a).some((v) => (Array.isArray(v) ? v.some(Boolean) : v && typeof v === 'object' ? true : String(v ?? '').trim()))) return clearDraft(f.type);
+  try { localStorage.setItem(draftKey(f.type), JSON.stringify({ tpl: f.tpl, a, audience: st.audience, at: Date.now() })); } catch {}
+}
+function getDraft(type) { try { const d = JSON.parse(localStorage.getItem(draftKey(type)) || 'null'); return d && st.lib?.get(d.tpl) ? d : null; } catch { return null; } }
+function clearDraft(type) { try { localStorage.removeItem(draftKey(type)); } catch {} }
+window.addEventListener('pagehide', () => { if (st.flow) saveDraft(st.flow); });
 function openTemplates(type) {
-  st.flow = { type, tpl: null, a: {} };
+  const d = getDraft(type);
+  if (d && d.audience !== st.audience) { st.audience = d.audience; renderAud(); }
+  st.flow = d ? { type, tpl: d.tpl, a: d.a, resumed: d.at } : { type, tpl: null, a: {} };
   document.body.classList.add('templating');
   for (const b of document.querySelectorAll('#choice .card')) b.classList.toggle('picked', b.dataset.choice === 'template');
-  renderFlow(true);
+  renderFlow(d ? 'q' : true);
 }
 function renderFlow(scrollTo) {
   const f = st.flow; if (!f) return;
@@ -2277,7 +2293,7 @@ function renderFlow(scrollTo) {
   const list = h('section', { class: 'tflow-sec', id: 'tlist' },
     h('div', { class: 'tflow-h' }, h('h2', { text: `Choose a${st.audience === 'internal' ? 'n internal' : 'n external'} ${label} template` }), h('span', { class: 'status', text: tpls ? `${tpls.length} available` : 'Loading…' })),
     tpls && !tpls.length ? h('div', { class: 'tempty' }, h('strong', { text: `No ${st.audience} ${label} templates yet` }), h('span', { text: st.audience === 'internal' ? 'Templates appear here once an administrator marks them as internal. Switch to External for the client-facing ones.' : 'Approved templates appear here once they’re published.' }), h('button', { class: 'btn dark', id: 'tf-scratch', onclick: () => { const t = f.type; closeChoice(true); createDoc({ type: t, audience: st.audience }); } }, `Start a blank ${label}`)) : null,
-    tpls && tpls.length ? h('div', { class: 'tgrid' }, ...tpls.map((t) => h('button', { class: 'tpick', 'data-tpl': t.key, 'aria-pressed': String(f.tpl === t.key), onclick: () => { f.tpl = t.key; f.a = {}; renderFlow('q'); } },
+    tpls && tpls.length ? h('div', { class: 'tgrid' }, ...tpls.map((t) => h('button', { class: 'tpick', 'data-tpl': t.key, 'aria-pressed': String(f.tpl === t.key), onclick: () => { if (f.tpl !== t.key) { const keep = ['client', 'ctype', 'stage', 'hubspot', 'hsCo', 'ins', 'logo', 'projects', 'csList']; f.a = Object.fromEntries(Object.entries(f.a).filter(([k]) => keep.includes(k))); } f.tpl = t.key; renderFlow('q'); } },
       h('span', { class: 'prev' }, libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 220, 130) : null),
       h('strong', { text: t.name.replace(/^One-pager: /, '') }), h('span', { class: 'm', text: `${t.pages.length} page${t.pages.length === 1 ? '' : 's'} · ${t.description || ''}` })))) : null);
   const tpl = f.tpl && st.lib?.get(f.tpl);
@@ -2289,8 +2305,9 @@ function renderFlow(scrollTo) {
     const fee = tpl.type === 'proposal' && pricingKind(f.a.ctype) === 'gc' ? feeFor(f.a.turnover) : null;
     const filled = (q) => (q.type === 'logo' ? !!f.a.logo : q.type === 'projects' ? true : !!String(f.a[q.k] ?? q.def ?? '').trim());
     const missing = () => questionsFor(tpl).filter((q) => q.req && !filled(q)).map((q) => q.label);
-    const go = async (e, skip) => { if (!skip && missing().length) { f.a.tried = true; return renderFlow(); } e.currentTarget.disabled = true; try { await buildFromFlow(tpl, skip ? { rep: '' } : f.a); closeChoice(true); } catch (err) { console.error(err); e.currentTarget.disabled = false; } };
+    const go = async (e, skip) => { if (!skip && missing().length) { f.a.tried = true; return renderFlow(); } e.currentTarget.disabled = true; try { await buildFromFlow(tpl, skip ? { rep: '' } : f.a); clearDraft(f.type); st.flow = null; closeChoice(true); } catch (err) { console.error(err); e.currentTarget.disabled = false; } };
     qsec = h('section', { class: 'tflow-sec qsec', id: 'tq' },
+      f.resumed ? h('p', { class: 'qfee', id: 'tq-resumed' }, `Picked up where you left off (saved ${when(f.resumed)}). `, h('button', { type: 'button', class: 'pill', id: 'tq-reset', onclick: () => { clearDraft(f.type); f.a = {}; f.resumed = null; renderFlow(); } }, 'Start over')) : null,
       h('div', { class: 'tflow-h' }, h('h2', { text: `A few details for ${tpl.name.replace(/^One-pager: /, '')}` }), h('span', { class: 'status', text: st.audience === 'internal' ? 'Internal: no client details needed' : Q.some((q) => q.req) ? '* required. Customer logo wall follows your region.' : 'Anything you skip stays a [placeholder] to fill in the editor' })),
       h('div', { class: 'qgrid' }, ...Q.map((q) => h(['text', 'select', 'title'].includes(q.type) ? 'label' : 'div', { class: `q q-${q.type}${q.wide ? ' wide' : ''}` }, h('span', { class: 'ql' }, q.label, q.req ? h('i', { class: 'req', text: ' *', 'aria-label': 'required' }) : null), fieldNode(q, f.a, rerender), q.help ? h('small', { text: q.help }) : null))),
       fee ? h('p', { class: 'qfee', id: 'tq-fee', text: `Your commercial position will show ${fee.turnover} turnover at ${fee.rate}: ${fee.fee} a year (AUD, ex GST). Check against Core product pricing before sending.` }) : null,

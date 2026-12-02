@@ -381,7 +381,13 @@ function mockRuntime({ uid, people }) {
   const docName = `Mirvac x Visibuild_Client proposal_${new Date().toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${new Date().getFullYear()}`;
   ok((await alice.getAttribute('#q-title', 'readonly')) !== null, 'the document name can’t be edited');
   ok((await alice.inputValue('#q-title')) === docName, 'the document name fills itself in as the client is typed: ' + docName);
-  await alice.selectOption('#q-ctype', 'head'); await alice.click('#q-stage [data-v="pilot"]');
+  await alice.selectOption('#q-ctype', 'head');
+  await alice.mouse.click(300, 300); await wait(500);   // click out by accident
+  ok(!(await alice.$('#tflow')) && (await alice.textContent('#choice [data-choice="template"] small').catch(() => '')) === '' , 'clicking out closes the form');
+  await alice.click('.card[data-type="proposal"]'); await alice.waitForSelector('#choice.open');
+  ok((await alice.textContent('#choice [data-choice="template"] small')).includes('Draft saved: Mirvac'), 'the Template card shows a saved draft');
+  await alice.click('#choice [data-choice="template"]'); await alice.waitForSelector('#tq-resumed');
+  ok((await alice.inputValue('#q-client')) === 'Mirvac' && (await alice.inputValue('#q-ctype')) === 'head', 'coming back picks up where you left off'); await alice.click('#q-stage [data-v="pilot"]');
   await alice.click('#hs-find'); await alice.waitForSelector('#tq .ins');
   ok((await alice.inputValue('#q-hubspot')).endsWith('/record/0-2/501') && (await alice.textContent('#tq .ins')).includes('Paper defect lists') && (await alice.textContent('#tq .ins')).includes('Slow handover'), 'Find in HubSpot links the company and drafts issues and challenges from its activities');
   await alice.setInputFiles('#tq input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
