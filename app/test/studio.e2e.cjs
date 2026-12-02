@@ -106,6 +106,7 @@ function mockRuntime({ uid, people }) {
 
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
   ok((await alice.textContent('#chip-name')) === 'Alice Ng', 'profile chip shows the Claude account');
+  ok((await alice.textContent('.topbar .brand')) === 'VisiKit™' && (await alice.title()) === 'VisiKit™' && !(await alice.$('#side .ws')), 'app is called VisiKit™, and the sidebar has no workspace header');
   ok((await alice.textContent('h1')).startsWith('Create Visibuild collateral'), 'opening page shows the headline');
   ok((await alice.$$('.card')).length === 4, 'four cards on the opening page');
 
@@ -125,7 +126,7 @@ function mockRuntime({ uid, people }) {
   ok(btabs.length === 5 && !btabs.some((x) => /voice/i.test(x)) && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery and layout (no voice and tone)');
   await menu(alice, 'connectors'); await alice.waitForSelector('#pg-body .conn');
   const conns = await alice.$$eval('#pg-body .conn h3', (e) => e.map((x) => x.textContent));
-  ok(['Claude', 'Branded Asset Creator', 'Notion', 'HubSpot'].every((n) => conns.includes(n)) && (await alice.textContent('#pg-body')).includes('Planned'), 'Connectors page lists each source, what it provides and its real status');
+  ok(['Claude', 'Branded Asset Creator', 'Notion', 'HubSpot'].every((n) => conns.includes(n)) && (await alice.textContent('#pg-body')).includes('Planned') && (await alice.$$('#pg-body .conn .clogo')).length === 4 && (await alice.textContent('#pg-body .conn:has-text("Branded Asset Creator") .cstate')) === 'Online' && (await alice.textContent('#pg-body .conn:has-text("Notion") .cstate')) === 'Not connected' && (await alice.textContent('#pg-body .conn:has-text("Claude") .chealth')) === 'Working', 'Connectors are cards with a logo, what is connected, online or offline, and whether it works');
   await alice.click('#side [data-nav="mine"][data-tab="all"]'); await alice.waitForSelector('#pagev h1:has-text("My Files")');
   ok((await alice.getAttribute('#pg-tabs .tab[aria-pressed="true"]', 'aria-pressed')) === 'true' && (await alice.textContent('#pg-tabs .tab[aria-pressed="true"]')).startsWith('All') && (await alice.getAttribute('#side [data-tab="all"]', 'aria-current')) === 'page', 'All files (under Collateral) opens every file you have made');
   await menu(alice, 'home');
@@ -331,12 +332,18 @@ function mockRuntime({ uid, people }) {
     await alice.keyboard.press('Escape'); await alice.setViewportSize({ width: w, height: hgt }); await wait(200);
     ok((await alice.evaluate(() => document.documentElement.scrollWidth)) <= w, `no sideways scroll at ${n} width`);
   }
+  await alice.setViewportSize({ width: 1280, height: 860 }); await wait(200);
+  await menu(alice, 'home'); await alice.waitForSelector('#home-recent .hr-card');
+  {
+    const rc = await alice.$$eval('#home-recent .hr-card', (e) => e.length), pr = await alice.$eval('#ask', (e) => e.getBoundingClientRect().bottom), rt = await alice.$eval('#home-recent', (e) => e.getBoundingClientRect().top);
+    ok(rc >= 1 && rc <= 4 && rt > pr && !(await alice.$('#side .nh:has-text("Recent")')), 'recent files sit on Home under the AI prompt, not in the sidebar');
+  }
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
     await menu(alice, 'brand'); await alice.click('#pg-body .tab:has-text("Colour")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-colour.png` });
     await alice.click('#pg-body .tab:has-text("Typography")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-type.png` });
-    await menu(alice, 'connectors'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/connectors.png` }); await menu(alice, 'home');
+    await menu(alice, 'connectors'); await wait(300); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/connectors.png` }); await menu(alice, 'home');
     await alice.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await alice.click('#theme-btn'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/home-dark.png` }); await alice.click('#theme-btn');
     await openMine(alice, 'Harbour Tower proposal'); await wait(500);
     await alice.click('#pg-live .el[data-type="text"]'); await wait(300);

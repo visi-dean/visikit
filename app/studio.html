@@ -1,4 +1,4 @@
-<title>Collateral Studio</title>
+<title>VisiKit™</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -66,6 +66,15 @@ h1 span{display:block;color:var(--mute)}
 .dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 32px));transform:translateX(-50%);background:var(--dock);border-radius:36px;box-shadow:0 0 0 4px var(--ring),0 40px 80px -30px rgba(0,0,0,.35),0 8px 24px -12px rgba(0,0,0,.15);padding:14px;z-index:20;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .dock.away{transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none}
 .home-ask{width:630px;max-width:100%;height:58px;box-shadow:0 12px 30px -22px rgba(31,41,51,.5)}
+.hrecent{width:630px;max-width:100%;text-align:left;margin-top:8px}
+.hrecent h2{margin:0 0 10px 4px;font:500 13px "Funnel Sans",Inter,sans-serif;color:var(--soft)}
+.hr-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hr-card{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:8px 8px 10px;display:grid;gap:3px;text-align:left;min-width:0;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.hr-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px -18px rgba(31,41,51,.5)}
+.hr-prev{height:84px;border-radius:10px;background:var(--canvas);display:grid;place-items:center;overflow:hidden;margin-bottom:5px}
+.hr-t{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-m{font-size:11.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.hrecent{width:310px}.hr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ask{display:flex;align-items:center;gap:10px;height:52px;border-radius:99px;background:var(--pill);border:1px solid color-mix(in srgb,var(--line),var(--icon) 15%);padding:0 8px 0 18px}
 .ask svg{flex:none;color:var(--soft)}
 .ask input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
@@ -166,10 +175,7 @@ body{padding:0;background:var(--shell)}
 .newbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border:0;border-radius:10px;background:var(--green);color:var(--charcoal);font-weight:600;flex:none}
 .newbtn:hover{filter:brightness(.96)}
 .topbar .chip{justify-self:auto;flex:none}
-.side{overflow:auto;padding:6px 12px 24px;display:flex;flex-direction:column;gap:2px}
-.ws{display:flex;align-items:center;gap:10px;padding:10px 10px 14px}
-.wsicon{width:36px;height:36px;border-radius:10px;background:var(--canvas);border:1px solid var(--line);display:grid;place-items:center;flex:none}
-.ws strong{display:block;font-size:15px;line-height:1.2}.ws small{display:block;color:var(--soft);font-size:13px}
+.side{overflow:auto;padding:14px 12px 24px;display:flex;flex-direction:column;gap:2px}
 .nv{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:500;color:var(--ink);text-align:left}
 .nv svg{flex:none;color:var(--soft)}
 .nv span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -190,15 +196,21 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
  .side{position:fixed;left:0;top:var(--topbar);bottom:0;width:min(280px,86vw);background:var(--shell);z-index:30;transform:translateX(-100%);transition:transform .25s;box-shadow:12px 0 30px -18px rgba(0,0,0,.4)}
  body.side-open .side{transform:none}.brand,.aibar kbd{display:none}.aibar{left:50%;width:calc(100vw - 32px)}.newbtn span{display:none}.newbtn{padding:0 10px}.chip span{display:none}.chip{padding:3px}}
 
-.conns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
-.conn{border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:6px;align-content:start;background:var(--canvas)}
-.conn header{display:flex;gap:12px;align-items:center;margin-bottom:6px}
-.conn h3{margin:0 0 4px;font-size:17px}
-.conn ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
-.conn p{margin:0;font-size:14px}
-.conn .ph{margin-top:8px}
-.cmark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;background:var(--card);border:1px solid var(--line);color:var(--soft)}
-.cmark.live{background:var(--charcoal);color:var(--green);border-color:var(--charcoal)}
+.conns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
+.conn{border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start;background:var(--canvas)}
+.conn header{display:flex;gap:10px;align-items:center}
+.conn h3{margin:0;font-size:15px;flex:1;min-width:0}
+.clogo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:700 17px "Funnel Sans",Inter,sans-serif;flex:none}
+.clogo svg{width:20px;height:20px}
+.cstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--card);color:var(--soft);white-space:nowrap}
+.cstate i{width:8px;height:8px;border-radius:50%;background:var(--icon)}
+.cstate.online{color:var(--ok)}.cstate.online i{background:light-dark(#16a34a,var(--green))}
+.cstate.offline{color:var(--bad)}.cstate.offline i{background:var(--bad)}
+.cstate.checking i{background:var(--orange)}
+.conn dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.conn dt{color:var(--soft)}.conn dd{margin:0;min-width:0}
+.chealth.online{color:var(--ok);font-weight:500}.chealth.offline{color:var(--bad);font-weight:500}
+.cpulls{margin:0;font-size:12.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
 .bh{margin:8px 0 12px;font-size:16px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
 .bgrid.sw{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -232,6 +244,7 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 .bspace div{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--soft)}
 .bspace i{display:block;background:var(--green);border-radius:3px}
 @media(max-width:700px){.trow{grid-template-columns:1fr}}
+.brand .tm{font-size:.5em;font-weight:500;vertical-align:super;margin-left:1px;line-height:0}
 /* full pages */
 .pagev{padding:14px max(4vw,16px) 110px;display:grid;justify-items:center}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
@@ -332,8 +345,8 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 <div class="shell" id="shell">
 <header class="topbar">
   <button class="iconbtn menu-btn" id="menu-btn" aria-label="Show menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <button class="mark" id="mark" aria-label="Collateral Studio home"><svg viewBox="0 0 299.78 299.782" width="30" height="30" role="img" aria-label="Visibuild"><g fill="#29ff7a"><path d="M249.818 67.5822 C249.818 57.8513 241.929 49.9652 232.201 49.9652 L217.489 49.9652 C207.75 49.9652 199.853 42.071 199.853 32.3293 L199.853 17.617 C199.853 7.88881 191.967 0 182.236 0 L117.545 0 C107.814 0 99.925 7.88881 99.925 17.617 L99.925 32.3293 C99.925 42.071 92.0308 49.9652 82.2918 49.9652 L67.5822 49.9652 C57.8513 49.9652 49.9625 57.8513 49.9625 67.5822 L49.9625 82.2946 C49.9625 92.0335 42.0683 99.9278 32.3293 99.9278 L17.617 99.9278 C7.88611 99.9278 0 107.817 0 117.545 L0 172.87 C0 182.599 7.88611 190.487 17.617 190.487 L32.3455 190.487 C42.0764 190.487 49.9625 182.599 49.9625 172.87 L49.9625 117.564 C49.9625 107.825 57.8594 99.9278 67.5984 99.9278 L82.308 99.9278 C92.0389 99.9278 99.925 92.0416 99.925 82.3107 L99.925 67.5984 C99.925 57.8594 107.822 49.9652 117.561 49.9652 L182.22 49.9652 C191.959 49.9652 199.853 57.8594 199.853 67.5984 L199.853 82.3107 C199.853 92.0416 207.742 99.9278 217.47 99.9278 L232.201 99.9278 C241.929 99.9278 249.818 92.0416 249.818 82.3107 L249.818 67.5822 Z"/><path d="M149.889 109.296 L126.911 109.296 C117.183 109.296 109.294 117.182 109.294 126.913 L109.294 149.892 L109.294 172.87 C109.294 182.599 117.183 190.487 126.911 190.487 L149.889 190.487 L172.868 190.487 C182.599 190.487 190.485 182.599 190.485 172.87 L190.485 149.892 L190.485 126.913 C190.485 117.182 182.599 109.296 172.868 109.296 L149.889 109.296 Z"/><path d="M299.78 126.913 C299.78 117.198 291.878 109.296 282.163 109.296 L267.435 109.296 C257.72 109.296 249.818 117.198 249.818 126.913 L249.818 182.221 C249.818 191.943 241.907 199.854 232.185 199.854 L217.47 199.854 C207.755 199.854 199.853 207.759 199.853 217.474 L199.853 232.183 C199.853 241.909 191.942 249.819 182.219 249.819 L117.561 249.819 C107.838 249.819 99.9248 241.909 99.9248 232.183 L99.9248 217.474 C99.9248 207.759 92.0225 199.854 82.3078 199.854 L67.582 199.854 C57.8646 199.854 49.965 207.759 49.965 217.474 L49.965 232.202 C49.965 241.917 57.8646 249.819 67.582 249.819 L82.2916 249.819 C92.0144 249.819 99.9248 257.73 99.9248 267.455 L99.9248 282.165 C99.9248 291.879 107.83 299.782 117.544 299.782 L182.236 299.782 C191.953 299.782 199.853 291.879 199.853 282.165 L199.853 267.455 C199.853 257.73 207.766 249.819 217.488 249.819 L232.201 249.819 C241.915 249.819 249.818 241.917 249.818 232.202 L249.818 217.49 C249.818 207.767 257.728 199.854 267.454 199.854 L282.163 199.854 C291.878 199.854 299.78 191.952 299.78 182.237 L299.78 126.913 Z"/></g></svg></button>
-  <span class="brand">Collateral Studio</span>
+  <button class="mark" id="mark" aria-label="VisiKit home"><svg viewBox="0 0 299.78 299.782" width="30" height="30" role="img" aria-label="Visibuild"><g fill="#29ff7a"><path d="M249.818 67.5822 C249.818 57.8513 241.929 49.9652 232.201 49.9652 L217.489 49.9652 C207.75 49.9652 199.853 42.071 199.853 32.3293 L199.853 17.617 C199.853 7.88881 191.967 0 182.236 0 L117.545 0 C107.814 0 99.925 7.88881 99.925 17.617 L99.925 32.3293 C99.925 42.071 92.0308 49.9652 82.2918 49.9652 L67.5822 49.9652 C57.8513 49.9652 49.9625 57.8513 49.9625 67.5822 L49.9625 82.2946 C49.9625 92.0335 42.0683 99.9278 32.3293 99.9278 L17.617 99.9278 C7.88611 99.9278 0 107.817 0 117.545 L0 172.87 C0 182.599 7.88611 190.487 17.617 190.487 L32.3455 190.487 C42.0764 190.487 49.9625 182.599 49.9625 172.87 L49.9625 117.564 C49.9625 107.825 57.8594 99.9278 67.5984 99.9278 L82.308 99.9278 C92.0389 99.9278 99.925 92.0416 99.925 82.3107 L99.925 67.5984 C99.925 57.8594 107.822 49.9652 117.561 49.9652 L182.22 49.9652 C191.959 49.9652 199.853 57.8594 199.853 67.5984 L199.853 82.3107 C199.853 92.0416 207.742 99.9278 217.47 99.9278 L232.201 99.9278 C241.929 99.9278 249.818 92.0416 249.818 82.3107 L249.818 67.5822 Z"/><path d="M149.889 109.296 L126.911 109.296 C117.183 109.296 109.294 117.182 109.294 126.913 L109.294 149.892 L109.294 172.87 C109.294 182.599 117.183 190.487 126.911 190.487 L149.889 190.487 L172.868 190.487 C182.599 190.487 190.485 182.599 190.485 172.87 L190.485 149.892 L190.485 126.913 C190.485 117.182 182.599 109.296 172.868 109.296 L149.889 109.296 Z"/><path d="M299.78 126.913 C299.78 117.198 291.878 109.296 282.163 109.296 L267.435 109.296 C257.72 109.296 249.818 117.198 249.818 126.913 L249.818 182.221 C249.818 191.943 241.907 199.854 232.185 199.854 L217.47 199.854 C207.755 199.854 199.853 207.759 199.853 217.474 L199.853 232.183 C199.853 241.909 191.942 249.819 182.219 249.819 L117.561 249.819 C107.838 249.819 99.9248 241.909 99.9248 232.183 L99.9248 217.474 C99.9248 207.759 92.0225 199.854 82.3078 199.854 L67.582 199.854 C57.8646 199.854 49.965 207.759 49.965 217.474 L49.965 232.202 C49.965 241.917 57.8646 249.819 67.582 249.819 L82.2916 249.819 C92.0144 249.819 99.9248 257.73 99.9248 267.455 L99.9248 282.165 C99.9248 291.879 107.83 299.782 117.544 299.782 L182.236 299.782 C191.953 299.782 199.853 291.879 199.853 282.165 L199.853 267.455 C199.853 257.73 207.766 249.819 217.488 249.819 L232.201 249.819 C241.915 249.819 249.818 241.917 249.818 232.202 L249.818 217.49 C249.818 207.767 257.728 199.854 267.454 199.854 L282.163 199.854 C291.878 199.854 299.78 191.952 299.78 182.237 L299.78 126.913 Z"/></g></svg></button>
+  <span class="brand">VisiKit<sup class="tm">™</sup></span>
   <button class="back" id="back" hidden aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Home</button>
   <span class="tb-sp"></span>
   <div class="topact" id="topact"></div>
@@ -342,7 +355,6 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
   <button class="chip" id="chip" hidden><img id="chip-av" alt=""><span id="chip-name"></span></button>
 </header>
 <nav class="side" id="side" aria-label="Main menu">
-  <div class="ws"><span class="wsicon"><svg viewBox="0 0 299.78 299.782" width="20" height="20" role="img" aria-label="Visibuild"><g fill="#29ff7a"><path d="M249.818 67.5822 C249.818 57.8513 241.929 49.9652 232.201 49.9652 L217.489 49.9652 C207.75 49.9652 199.853 42.071 199.853 32.3293 L199.853 17.617 C199.853 7.88881 191.967 0 182.236 0 L117.545 0 C107.814 0 99.925 7.88881 99.925 17.617 L99.925 32.3293 C99.925 42.071 92.0308 49.9652 82.2918 49.9652 L67.5822 49.9652 C57.8513 49.9652 49.9625 57.8513 49.9625 67.5822 L49.9625 82.2946 C49.9625 92.0335 42.0683 99.9278 32.3293 99.9278 L17.617 99.9278 C7.88611 99.9278 0 107.817 0 117.545 L0 172.87 C0 182.599 7.88611 190.487 17.617 190.487 L32.3455 190.487 C42.0764 190.487 49.9625 182.599 49.9625 172.87 L49.9625 117.564 C49.9625 107.825 57.8594 99.9278 67.5984 99.9278 L82.308 99.9278 C92.0389 99.9278 99.925 92.0416 99.925 82.3107 L99.925 67.5984 C99.925 57.8594 107.822 49.9652 117.561 49.9652 L182.22 49.9652 C191.959 49.9652 199.853 57.8594 199.853 67.5984 L199.853 82.3107 C199.853 92.0416 207.742 99.9278 217.47 99.9278 L232.201 99.9278 C241.929 99.9278 249.818 92.0416 249.818 82.3107 L249.818 67.5822 Z"/><path d="M149.889 109.296 L126.911 109.296 C117.183 109.296 109.294 117.182 109.294 126.913 L109.294 149.892 L109.294 172.87 C109.294 182.599 117.183 190.487 126.911 190.487 L149.889 190.487 L172.868 190.487 C182.599 190.487 190.485 182.599 190.485 172.87 L190.485 149.892 L190.485 126.913 C190.485 117.182 182.599 109.296 172.868 109.296 L149.889 109.296 Z"/><path d="M299.78 126.913 C299.78 117.198 291.878 109.296 282.163 109.296 L267.435 109.296 C257.72 109.296 249.818 117.198 249.818 126.913 L249.818 182.221 C249.818 191.943 241.907 199.854 232.185 199.854 L217.47 199.854 C207.755 199.854 199.853 207.759 199.853 217.474 L199.853 232.183 C199.853 241.909 191.942 249.819 182.219 249.819 L117.561 249.819 C107.838 249.819 99.9248 241.909 99.9248 232.183 L99.9248 217.474 C99.9248 207.759 92.0225 199.854 82.3078 199.854 L67.582 199.854 C57.8646 199.854 49.965 207.759 49.965 217.474 L49.965 232.202 C49.965 241.917 57.8646 249.819 67.582 249.819 L82.2916 249.819 C92.0144 249.819 99.9248 257.73 99.9248 267.455 L99.9248 282.165 C99.9248 291.879 107.83 299.782 117.544 299.782 L182.236 299.782 C191.953 299.782 199.853 291.879 199.853 282.165 L199.853 267.455 C199.853 257.73 207.766 249.819 217.488 249.819 L232.201 249.819 C241.915 249.819 249.818 241.917 249.818 232.202 L249.818 217.49 C249.818 207.767 257.728 199.854 267.454 199.854 L282.163 199.854 C291.878 199.854 299.78 191.952 299.78 182.237 L299.78 126.913 Z"/></g></svg></span><span><strong>Visibuild</strong><small id="ws-role">Collateral Studio</small></span></div>
   <button class="nv" data-nav="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.5.4.8 1 .8 1.7v8.6a2.4 2.4 0 0 1-2.4 2.4H5.3a2.4 2.4 0 0 1-2.4-2.4v-8.6c0-.7.3-1.3.8-1.7Z"/></svg><span>Home</span></button>
   <button class="nv" data-nav="mine"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="2.5" width="13" height="16" rx="3" opacity=".45"/><rect x="4" y="5.5" width="13" height="16" rx="3"/></svg><span>My files</span><b class="badge" id="nav-mine" hidden></b></button>
   <button class="nv" data-nav="shared"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2.5 19.2c0-3.3 2.9-5.7 6.5-5.7s6.5 2.4 6.5 5.7c0 .9-.7 1.3-1.5 1.3H4c-.8 0-1.5-.4-1.5-1.3Z"/><circle cx="17" cy="8.5" r="2.8" opacity=".45"/></svg><span>Shared with me</span><b class="badge" id="nav-shared" hidden></b></button>
@@ -355,7 +367,6 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
   <button class="nv" data-nav="mine" data-tab="one_pager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 9h12"/></svg><span>One-pagers</span></button>
   <div class="nh">Brand assets</div>
   <button class="nv" data-nav="brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>Brand guidelines</span></button>
-  <div id="nav-recent-wrap" hidden><div class="nh">Recent</div><div id="nav-recent"></div></div>
   <div id="nav-admin" hidden><div class="nh">Administration</div><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>All company collateral</span></button></div>
 </nav>
 <main class="canvas" id="canvas">
@@ -374,6 +385,7 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
     <button class="go" id="go" type="submit" aria-label="Send" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   </form>
       <div id="resume"></div>
+      <section class="hrecent" id="home-recent" aria-label="Recent files" hidden><h2>Recent</h2><div class="hr-list" id="home-recent-list"></div></section>
     </div>
   </section>
 
@@ -440,19 +452,19 @@ async function names(ids) { const ps = await user.profiles([...new Set(ids)]); f
 const nameOf = (id) => id === me?.id ? 'You' : (st.names[id]?.name || 'A colleague');
 
 async function boot() {
-  gate('Connecting to your Claude account', 'Collateral Studio uses your Claude sign-in. There is nothing else to log in to.');
-  const timer = setTimeout(() => gate('Still waiting for Claude', 'Open Collateral Studio in the Claude desktop app or at claude.ai while signed in.'), 10000);
+  gate('Connecting to your Claude account', 'VisiKit uses your Claude sign-in. There is nothing else to log in to.');
+  const timer = setTimeout(() => gate('Still waiting for Claude', 'Open VisiKit in the Claude desktop app or at claude.ai while signed in.'), 10000);
   try { [user, db] = window.claude?.use ? await Promise.all([claude.use('user'), claude.use('db')]) : []; }
   finally { clearTimeout(timer); }
-  if (!user || !db) return gate('Sign in to Claude to use Collateral Studio', 'Open it in the Claude desktop app or at claude.ai while signed in to your Visibuild account.');
+  if (!user || !db) return gate('Sign in to Claude to use VisiKit', 'Open it in the Claude desktop app or at claude.ai while signed in to your Visibuild account.');
   me = await user.me();
-  if (!me.id) return gate('Sign in to Claude to use Collateral Studio', 'Your Claude account could not be identified here.');
+  if (!me.id) return gate('Sign in to Claude to use VisiKit', 'Your Claude account could not be identified here.');
   admin = me.canEdit;
   canWrite = (await user.can('data.write')) !== false;
   $('chip-av').src = me.avatarUrl; $('chip-name').textContent = me.name || 'You'; $('chip').hidden = false;
-  $('ws-role').textContent = admin ? 'Collateral Studio · Admin' : 'Collateral Studio'; $('nav-admin').hidden = !admin;
+  $('nav-admin').hidden = !admin;
   $('new-btn').hidden = !canWrite;
-  if (!canWrite) return gate('You can look around but not create collateral yet', 'Ask the administrator to share Collateral Studio with the company at Contributor level.');
+  if (!canWrite) return gate('You can look around but not create collateral yet', 'Ask the administrator to share VisiKit with the company at Contributor level.');
   await ensureKeys();
   ungate();
   sub('mine', db.collection(`docs/${me.id}/d`), onMine);
@@ -583,7 +595,7 @@ async function setShare(uid, perm) {
   const o = st.open, g = structuredClone(o.grant);
   if (perm) {
     const pub = await db.doc(`pub/${uid}`).get();
-    if (!pub.exists) return shareMsg(`${nameOf(uid)} needs to open Collateral Studio once before you can share with them.`, 'warn');
+    if (!pub.exists) return shareMsg(`${nameOf(uid)} needs to open VisiKit once before you can share with them.`, 'warn');
     const raw = (await db.doc(`escrow/${o.owner}/k/${o.id}`).get()).data().key;
     g.keys[uid] = await wrapFor(pub.data().jwk, raw); g.perms[uid] = perm;
   } else { delete g.keys[uid]; delete g.perms[uid]; await rekey(o, g); }
@@ -683,7 +695,7 @@ const clearAsk = () => { for (const i of [$('prompt'), $('ai-in')]) i.value = ''
 
 async function runAi(text) {
   openPop('ask');
-  if (!sampler) { st.ai = { error: 'AI isn’t available here. Open Collateral Studio in the Claude app.' }; return refreshPop(); }
+  if (!sampler) { st.ai = { error: 'AI isn’t available here. Open VisiKit in the Claude app.' }; return refreshPop(); }
   st.ai = { busy: true, text }; refreshPop();
   const instruction = `You help Visibuild employees start ONE piece of marketing collateral. Read the request and reply with only JSON:
 {"intent":"create"|"other","collateral_type":"pitch_deck"|"proposal"|"one_pager","title":"short title, max 60 chars","client":"client or prospect name if stated, else empty","project":"project name if stated, else empty","reason":"one short sentence on why this type fits","questions":["at most 2 questions, only if essential information is missing"]}
@@ -695,7 +707,7 @@ Request: ${text}`;
     st.ai = { text, result: r };
     logAi(text, 'answered', { type: r.collateral_type });
   } catch (e) {
-    st.ai = { text, error: { not_granted: 'You chose not to allow AI for Collateral Studio. You can still create collateral with the + button.', rate_limited: 'You’ve reached your Claude usage limit for now. Try again later.' }[e.code] || 'The AI couldn’t work that out. Try describing it differently, or use the + button.' };
+    st.ai = { text, error: { not_granted: 'You chose not to allow AI for VisiKit. You can still create collateral with the + button.', rate_limited: 'You’ve reached your Claude usage limit for now. Try again later.' }[e.code] || 'The AI couldn’t work that out. Try describing it differently, or use the + button.' };
     logAi(text, 'failed');
   }
   refreshPop();
@@ -706,7 +718,7 @@ const POPS = {
   create: { title: 'New collateral', sub: 'Choose a type, then how to start' },
   mine: { title: 'My Files', sub: '' },
   brand: { title: 'Brand guidelines', sub: 'The Visibuild brand, from the Branded Asset Creator design system' },
-  connectors: { title: 'Connectors', sub: 'Where Collateral Studio gets its content, and what each source provides' },
+  connectors: { title: 'Connectors', sub: 'What is connected, and whether it is working' },
   shared: { title: 'Shared with you', sub: 'Collateral colleagues have shared, and your access' },
   library: { title: 'Library', sub: 'Approved templates and company assets' },
   account: { title: 'Account', sub: 'Signed in with your Claude account' },
@@ -902,30 +914,23 @@ function brandView() {
   }
   return [tabs, ...out, h('p', { class: 'status', style: 'padding-top:20px', text: 'Source: Branded Asset Creator design system and Visibuild Brand Guidelines (June 2025). Administrators will manage this from Admin Studio.' })];
 }
-// Sources the brief and the design system call for. Status is what is true in this app today.
+// Sources the brief and the design system call for. Each card shows only what is true in this app right now.
 function connectorsView() {
-  if (!st.lib) loadLib().then(() => { if (st.page === 'connectors') refreshPage(); }).catch(() => {});
-  const nP = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'page').length : null, nT = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'template').length : null;
+  if (!st.lib && !st.libErr) loadLib().then(() => { if (st.page === 'connectors') refreshPage(); }).catch(() => { st.libErr = true; if (st.page === 'connectors') refreshPage(); });
+  const all = st.lib ? [...st.lib.values()] : [], nP = all.filter((r) => r.kind === 'page').length, nT = all.filter((r) => r.kind === 'template').length;
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const ds = st.libErr ? ['offline', 'Offline', 'Not working: the library could not be read'] : !st.lib ? ['checking', 'Checking…', 'Checking'] : nP ? ['online', 'Online', 'Working'] : ['offline', 'Online', 'Not working: the library is empty'];
   const C = [
-    { name: 'Claude', mark: 'AI', tone: 'live', status: sampler ? 'Live' : 'Not available in this view', who: 'Each person’s own Claude account. No API keys.',
-      pulls: ['No company data is stored by Claude for this app', 'Reads the brief you type and returns a suggested collateral type, title and client'],
-      uses: 'Create with AI today. Writing and editing pages with AI (Stage 6). Every request is logged for administrators.' },
-    { name: 'Branded Asset Creator', mark: 'DS', tone: 'live', status: 'Imported 2 Dec 2026', who: 'Dean (administrator). Re-imported when the design system changes.',
-      pulls: [`${nP ?? 39} page design${(nP ?? 39) === 1 ? '' : 's'} and ${nT ?? 10} template${(nT ?? 10) === 1 ? '' : 's'}: pitch deck, proposal and one-pagers`, '61 images: photography, founder headshots, customer logo walls, product shots, Visibuild logos', 'Brand fonts Karelia and Funnel Sans', 'Colour palette and type scale'],
-      uses: 'The Library, templates, starter pages, the editor’s type styles and colours.' },
-    { name: 'Notion', mark: 'N', tone: 'planned', status: 'Planned: Stage 7, company knowledge', who: 'Administrator connects with their own Notion login and approves each page',
-      pulls: ['Tone of voice, messaging frameworks and brand guidelines', 'Company and product information, product capabilities', 'Case studies (published and client-approved only), customer testimonials and quotes', 'Statistics, results and supporting evidence', 'Sales messaging and the core product pricing page'],
-      uses: 'Approved snapshots, with their source links, that AI uses for copy. AI never invents quotes, statistics or claims.' },
-    { name: 'HubSpot', mark: 'H', tone: 'planned', status: 'Planned: with AI page writing (Stage 6)', who: 'Each person’s own HubSpot access',
-      pulls: ['Client company record and country', 'Deal and discovery meeting notes, calls and emails', 'The client team’s issues and direct quotes'],
-      uses: 'Pitch deck “Key three issues” and “Key findings” slides, and choosing the Australian or UK customer logo wall.' },
+    { name: 'Claude', logo: h('span', { class: 'clogo', style: 'background:#D97757;color:#fff', text: 'C' }), state: sampler ? 'online' : 'offline', label: sampler ? 'Online' : 'Offline', health: sampler ? 'Working' : 'Not available in this view', conn: `Signed in as ${me?.name || 'you'}`, pulls: 'Your brief; suggests the type, title and client' },
+    { name: 'Branded Asset Creator', logo: (() => { const l = h('span', { class: 'clogo', style: 'background:var(--charcoal)' }); l.innerHTML = $('mark').innerHTML; return l; })(), state: ds[0], label: ds[1], health: ds[2], conn: st.lib ? `${pl(nP, 'page design')} and ${pl(nT, 'template')} in the Library` : 'Design system library', pulls: 'Page designs, templates, images, fonts and colours · Managed by Dean' },
+    { name: 'Notion', logo: h('span', { class: 'clogo', style: 'background:light-dark(#fff,#191919);color:light-dark(#000,#fff);border:1px solid var(--line)', text: 'N' }), state: 'none', label: 'Not connected', health: 'Planned (Stage 7)', conn: 'Nothing connected yet', pulls: 'Will pull approved company knowledge: messaging, case studies, statistics, pricing' },
+    { name: 'HubSpot', logo: h('span', { class: 'clogo', style: 'background:#FF7A59;color:#fff', text: 'H' }), state: 'none', label: 'Not connected', health: 'Planned (with AI page writing)', conn: 'Nothing connected yet', pulls: 'Will pull the client record, deal notes and the client’s issues' },
   ];
-  return [h('div', { class: 'conns' }, ...C.map((c) => h('section', { class: 'conn' },
-    h('header', {}, h('span', { class: `cmark ${c.tone}`, text: c.mark }), h('div', {}, h('h3', { text: c.name }), h('span', { class: `pill ${c.tone === 'live' ? 'done' : ''}`, text: c.status }))),
-    h('div', { class: 'ph', text: c.tone === 'live' ? 'What it provides' : 'What it will provide' }), h('ul', {}, ...c.pulls.map((x) => h('li', { text: x }))),
-    h('div', { class: 'ph', text: 'Used for' }), h('p', { text: c.uses }),
-    h('div', { class: 'ph', text: 'Managed by' }), h('p', { text: c.who })))),
-    h('p', { class: 'status', style: 'padding-top:16px', text: 'Planned connectors are not connected yet. Nothing is pulled from them until they are built and an administrator approves the content.' })];
+  return [h('div', { class: 'conns' }, ...C.map((c) => h('section', { class: `conn ${c.state}` },
+    h('header', {}, c.logo, h('h3', { text: c.name }), h('span', { class: `cstate ${c.state}` }, h('i'), c.label)),
+    h('dl', {}, h('dt', { text: 'Connected' }), h('dd', { text: c.conn }), h('dt', { text: 'Status' }), h('dd', { class: `chealth ${c.state}`, text: c.health })),
+    h('p', { class: 'cpulls', text: c.pulls })))),
+    h('p', { class: 'status', style: 'padding-top:16px', text: `Checked ${new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}. Nothing is pulled from a connector until it is built and an administrator approves the content.` })];
 }
 function statusPill(x) { return x.content?.exported ? h('span', { class: 'pill done', text: 'Exported' }) : h('span', { class: 'pill', text: 'In progress' }); }
 
@@ -965,7 +970,7 @@ function accountView() {
   if (admin) v.push(h('div', { class: 'sec', text: 'Administration' }), h('div', { class: 'ways' },
     h('button', { class: 'way', onclick: () => openPop('company') }, h('strong', { text: 'All company collateral' }), h('span', { text: 'Open, edit or restore any employee’s work, without it being shared.' })),
     h('div', { class: 'way' }, h('strong', { text: 'Admin Studio' }), h('span', { text: 'Templates, brand, assets, AI knowledge and reporting arrive in Stage 5.' }))));
-  if (install) v.push(h('div', { class: 'sec', text: 'Desktop' }), h('div', { class: 'ways' }, h('button', { class: 'way', onclick: () => install.request().then((r) => { if (r === 'installed') { install = null; refreshPop(); } }).catch(() => {}) }, h('strong', { text: 'Install as app' }), h('span', { text: 'Open Collateral Studio in its own window from your desktop.' }))));
+  if (install) v.push(h('div', { class: 'sec', text: 'Desktop' }), h('div', { class: 'ways' }, h('button', { class: 'way', onclick: () => install.request().then((r) => { if (r === 'installed') { install = null; refreshPop(); } }).catch(() => {}) }, h('strong', { text: 'Install as app' }), h('span', { text: 'Open VisiKit in its own window from your desktop.' }))));
   v.push(h('div', { class: 'sec', text: 'Your work' }), h('div', { class: 'ways' }, h('div', { class: 'way' }, h('strong', { text: `${[...st.mine.values()].filter((x) => !x.rec.deletedAt).length} created · ${[...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt).length} shared with you` }), h('span', { text: 'Your collateral is encrypted. Only you, the people you share with and administrators can open it.' }))));
   return v;
 }
@@ -1517,9 +1522,16 @@ function renderSide() {
   const mine = [...st.mine.values()].filter(live), shared = [...st.shared.values()].filter(live);
   const setB = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
   setB('nav-mine', mine.length); setB('nav-shared', shared.length);
-  const recent = [...mine, ...shared].filter((x) => x.content).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt).slice(0, 5);
-  $('nav-recent-wrap').hidden = !recent.length;
-  $('nav-recent').replaceChildren(...recent.map((x) => h('button', { class: 'nv sub', 'aria-current': st.open?.id === x.id ? 'page' : null, title: x.content.title, onclick: () => { setSide(false); openDoc(x.owner, x.id); } }, h('span', { text: x.content.title }))));
+  // Recent files live on Home, under the AI prompt
+  const recent = [...mine, ...shared].filter((x) => x.content).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt).slice(0, 4);
+  $('home-recent').hidden = !recent.length;
+  $('home-recent-list').replaceChildren(...recent.map((x) => {
+    const n = normalize(x.content, x.id);
+    return h('button', { class: 'hr-card', title: x.content.title, onclick: () => openDoc(x.owner, x.id) },
+      h('span', { class: 'hr-prev' }, scaledPage(livePages(n)[0], n.type, 132, 84)),
+      h('span', { class: 'hr-t', text: x.content.title }),
+      h('span', { class: 'hr-m', text: [TYPES[n.type], `Edited ${when(x.rec.updatedAt)}`].filter(Boolean).join(' · ') }));
+  }));
 }
 function render() {
   renderSide();
@@ -1567,6 +1579,6 @@ function renderDoc() {
   if (st.pop === 'share') refreshPop();
 }
 
-boot().catch((e) => { console.error(e); gate('Something went wrong starting Collateral Studio', 'Reload the page. If it keeps happening, tell the administrator.'); });
+boot().catch((e) => { console.error(e); gate('Something went wrong starting VisiKit', 'Reload the page. If it keeps happening, tell the administrator.'); });
 }
 </script>
