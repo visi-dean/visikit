@@ -126,11 +126,11 @@ function mockRuntime({ uid, people }) {
   {
     const opts = await alice.$$eval('#region option', (e) => e.map((x) => x.textContent)), sel = await alice.$eval('#region', (e) => e.value);
     const tz = await alice.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
-    ok(opts.length === 4 && opts.some((x) => x.includes('(detected)')) && ['AU', 'UK', 'US', 'ME'].includes(sel), `region dropdown in the top bar, detected from the clock (${tz} → ${sel})`);
+    ok(opts.length === 4 && opts.some((x) => x.includes('(auto)')) && ['AU', 'UK', 'US', 'ME'].includes(sel), `region dropdown in the top bar, detected from the clock (${tz} → ${sel})`);
     const offices = await alice.$$eval('#offices .office', (e) => e.map((x) => x.textContent));
-    ok(offices.length === 5 && ['Melbourne', 'Sydney', 'Brisbane', 'London', 'Dallas'].every((c, i) => offices[i].startsWith(c)) && offices.every((x) => /\d:\d\d\s?[ap]m$/.test(x)), 'office local times shown next to it: ' + offices.join(', '));
+    ok(offices.length === 5 && ['MEL', 'SYD', 'BNE', 'LON', 'DAL'].every((c, i) => offices[i].startsWith(c)) && offices.every((x) => /[A-Z]{3}[0-2]\d:[0-5]\d$/.test(x)), 'office local times shown next to it: ' + offices.join(', '));
     await alice.selectOption('#region', 'UK');
-    ok((await alice.$$eval('#offices .office.here', (e) => e.map((x) => x.textContent))).every((x) => x.startsWith('London')), 'choosing a region highlights its offices');
+    ok((await alice.$$eval('#offices .office.here', (e) => e.map((x) => x.textContent))).every((x) => x.startsWith('LON')), 'choosing a region highlights its offices');
     await alice.selectOption('#region', sel);
   }
   ok((await alice.getAttribute('#aud-home [data-aud="external"]', 'aria-checked')) === 'true', 'Home has an external / internal toggle, on External by default');
