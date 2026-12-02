@@ -95,7 +95,7 @@ function mockRuntime({ uid, people }) {
   const ok = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('  ok -', msg); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const menu = async (p, label) => { await p.mouse.move(640, 840); await p.click(`#dock [data-pop="${label}"]`); };
-  const popRows = (p) => p.$$eval('#pop-body .row .t', (els) => els.map((e) => e.textContent));
+  const pageItems = (p) => p.$$eval('#pg-body .dcard .t', (els) => els.map((e) => e.textContent));
 
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
   ok((await alice.textContent('#chip-name')) === 'Alice Ng', 'profile chip shows the Claude account');
@@ -112,8 +112,9 @@ function mockRuntime({ uid, people }) {
 
   // Create from a card.
   await alice.click('.card[data-type="proposal"]');
-  await alice.waitForSelector('#pop:not([hidden]) #c-title');
-  ok((await alice.getAttribute('.type[aria-pressed="true"]', 'aria-pressed')) === 'true' && (await alice.textContent('.type[aria-pressed="true"]')).includes('Proposal'), 'card opens the create pop-out with its type chosen');
+  await alice.waitForSelector('#pagev:not([hidden]) #c-title');
+  ok((await alice.textContent('.type[aria-pressed="true"]')).includes('Proposal'), 'card opens the Create page with its type chosen');
+  ok((await alice.$$('#dock [data-pop]')).length === 5 && !(await alice.$('#dock [data-pop="account"]')), 'bottom menu has no Account item');
   await alice.fill('#c-title', 'Harbour Tower proposal'); await alice.fill('#c-client', 'Acme Build');
   await alice.click('#c-go');
   await alice.waitForSelector('#f-body');
@@ -124,14 +125,16 @@ function mockRuntime({ uid, people }) {
   ok(!raw.includes('Harbour Tower') && !raw.includes('1.2m'), 'stored data is encrypted');
 
   await alice.click('#back');
+  await alice.waitForSelector('#pagev h1:has-text("My collateral")');
+  ok((await alice.$$('#pg-body .dcard')).length === 1, 'back from a new document lands on the My collateral page');
+  await menu(alice, 'home');
   await alice.waitForSelector('.continue:has-text("Harbour Tower proposal")');
   ok((await alice.textContent('#mine-count')) === '1', 'home shows a continue button and the document count');
 
   // Bob sees nothing.
   await bob.waitForSelector('.card');
-  await menu(bob, 'shared'); await wait(400);
-  ok((await popRows(bob)).length === 0, 'colleague sees nothing before sharing');
-  await bob.keyboard.press('Escape');
+  await menu(bob, 'shared'); await bob.waitForSelector('#pagev:not([hidden]) h1:has-text("Shared with you")'); await wait(400);
+  ok((await pageItems(bob)).length === 0, 'colleague sees nothing before sharing (Shared is a full page)');
 
   // Share as viewer via the share pop-out.
   await alice.click('.continue'); await alice.waitForSelector('#share-btn');
@@ -140,17 +143,18 @@ function mockRuntime({ uid, people }) {
   await alice.fill('#share-q', 'Bob'); await alice.click('#hits .row:has-text("Bob Reyes")');
   await alice.waitForSelector('#share-msg:has-text("Shared with Bob Reyes")');
   await menu(bob, 'shared');
-  await bob.waitForSelector('#pop-body .row:has-text("Harbour Tower proposal")', { timeout: 5000 });
-  ok((await bob.textContent('#pop-body .row')).includes('Can view') && (await bob.textContent('#pop-body .row')).includes('Alice Ng'), 'shared pop-out shows owner and permission');
-  await bob.click('#pop-body .row'); await bob.waitForSelector('#f-body');
+  await bob.waitForSelector('#pg-body .dcard:has-text("Harbour Tower proposal")', { timeout: 5000 });
+  ok((await bob.textContent('#pg-body .dcard')).includes('Can view') && (await bob.textContent('#pg-body .dcard')).includes('Alice Ng'), 'shared page shows a thumbnail card with owner and permission');
+  await bob.click('#pg-body .dcard'); await bob.waitForSelector('#f-body');
+  ok((await bob.textContent('#back')).includes('Shared with you'), 'back button returns to the page you came from');
   ok(await bob.isDisabled('#f-body') && (await bob.inputValue('#f-body')).includes('1.2m'), 'viewer reads but cannot edit');
 
   // Upgrade to edit; live edits.
   await alice.selectOption('#pop-body .person select', 'edit');
   await alice.waitForSelector('#share-msg:has-text("Can edit")');
-  await bob.click('#back'); await menu(bob, 'shared');
-  await bob.waitForSelector('#pop-body .row:has-text("Can edit")', { timeout: 5000 });
-  await bob.click('#pop-body .row'); await bob.waitForSelector('#f-body:not([disabled])');
+  await bob.click('#back');
+  await bob.waitForSelector('#pg-body .dcard:has-text("Can edit")', { timeout: 5000 });
+  await bob.click('#pg-body .dcard'); await bob.waitForSelector('#f-body:not([disabled])');
   await bob.fill('#f-body', 'Confidential pricing: $1.1m (Bob revised)');
   await bob.waitForSelector('#save:has-text("Saved")', { timeout: 5000 });
   await alice.waitForFunction(() => document.querySelector('#f-body')?.value.includes('Bob revised'), null, { timeout: 5000 });
@@ -162,12 +166,15 @@ function mockRuntime({ uid, people }) {
   // Admin: all company collateral from the account pop-out.
   await dean.waitForSelector('.card');
   ok((await dean.textContent('#chip-name')) === 'Dean (Admin)', 'admin signed in');
-  await menu(dean, 'account'); await dean.click('.way:has-text("All company collateral")');
-  await dean.waitForSelector('#pop-body .row:has-text("Harbour Tower proposal")', { timeout: 5000 });
-  ok(true, 'admin sees the document without it being shared');
-  await menu(alice, 'account'); await wait(200);
+  await dean.click('#chip'); await dean.waitForSelector('#pagev h1:has-text("Account")');
+  await dean.click('.way:has-text("All company collateral")');
+  await dean.waitForSelector('#pg-body .dcard:has-text("Harbour Tower proposal")', { timeout: 5000 });
+  ok(true, 'admin reaches All company collateral from the profile chip and sees the document unshared');
+  await dean.click('.seg button:has-text("List")'); await dean.waitForSelector('#pg-body .listv .row:has-text("Harbour Tower proposal")');
+  ok(true, 'list view toggle works');
+  await alice.click('#chip'); await alice.waitForSelector('#pagev h1:has-text("Account")');
   ok(!(await alice.$('.way:has-text("All company collateral")')), 'team members have no company view');
-  await alice.keyboard.press('Escape');
+  await menu(alice, 'home'); await alice.click('.continue'); await alice.waitForSelector('#share-btn');
 
   // Remove Bob.
   await alice.click('#share-btn'); await alice.waitForSelector('#pop-body .person button');
@@ -178,7 +185,7 @@ function mockRuntime({ uid, people }) {
 
   // AI create.
   await alice.keyboard.press('Escape'); await alice.click('#back');
-  await alice.mouse.move(640, 840);
+  await alice.waitForSelector('#home:not([hidden])'); await alice.mouse.move(640, 840);
   await alice.fill('#prompt', 'Intro presentation for Lendlease, a Tier 1 builder');
   await alice.waitForSelector('#pop-body .row:has-text("Ask AI")');
   await alice.press('#prompt', 'Enter');
@@ -200,10 +207,10 @@ function mockRuntime({ uid, people }) {
   const title = await alice.inputValue('#f-title');
   await alice.click('#del'); await alice.waitForSelector('#home:not([hidden])');
   await menu(alice, 'mine'); await alice.click('.tab:has-text("Archive")');
-  await alice.waitForSelector(`#pop-body .row:has-text("${title}")`);
-  await alice.click('#pop-body .row .pill:has-text("Restore")');
+  await alice.waitForSelector(`#pg-body .dcard:has-text("${title}")`);
+  await alice.click('#pg-body .dcard .pill:has-text("Restore")');
   await alice.click('.tab:has-text("All")');
-  await alice.waitForSelector(`#pop-body .row:has-text("${title}")`, { timeout: 5000 });
+  await alice.waitForSelector(`#pg-body .dcard:has-text("${title}")`, { timeout: 5000 });
   ok(true, 'delete moves to the archive and restore brings it back');
 
   ok(violations.length === 0, 'no refused writes during normal use');
