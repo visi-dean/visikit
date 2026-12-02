@@ -57,11 +57,12 @@ See ARCHITECTURE.md §6: 25,000-record cap (about 5,000–6,000 documents); uplo
 | D12 | Owners, admins and "Can edit" sharees can duplicate; the copy is theirs | Product owner decision, 2 Dec 2026 |
 | D13 | Uploads private to the uploader and admins; client logos stay with their document | Brief §7, §13 |
 | D14 | v1 Supabase design kept as fallback | Migration path if storage limits bite |
-| D15 | Navigation is a floating dock that hides after ~2.5 s idle (mouse/trackpad only) and returns when the pointer nears the bottom, on `/` or Cmd/Ctrl+K; on touch screens it stays visible | Product owner reference + usability on touch devices |
+| D15 (rev.) | Navigation is a product-style frame: a light grey top bar (logo, search/ask AI, + New, dark mode, profile) and left sidebar (Home, My collateral, Shared, Library, collateral types, recent documents, admin section) around a white panel. The sidebar hides in the editor and becomes a drawer on phones. Replaces the floating bottom menu | Product owner reference (Visibuild product UI) |
 | D16 (rev.) | Dock items open full pages (My collateral, Shared, Library, Create; Account and the admin company view from the profile chip), with thumbnail/list views, search and type tabs; only Ask/search and Share stay as pop-outs. Account is not in the dock. | Product owner direction: easier to browse everything |
 | D19 | One renderer (`pageNode`) draws the editor canvas, page thumbnails, document cards and preview; export will use it too | Editor and output can't drift |
 | D20 | Type styles follow the design system scale (slides at 1920 wide, A4 at 794); Karelia only in Regular; Funnel Sans Regular/Medium only | Brand protection |
 | D21 | Library pages are converted from the design system's own rendered components, not redrawn; anything with no editable equivalent becomes a locked background image | Fidelity to approved designs |
 | D22 | Documents copy library pages (new ids, placeholders filled) and record the source key and version | Library updates never change existing documents |
+| D23 | Dark mode toggle in the top bar; choice remembered per browser, defaults to the system setting | Product owner request |
 | D18 | Logo: supplied Electric Green icon, 36px, on the white canvas with no tile | Product owner request (brand guide prefers Blue Charcoal on light grounds) |
 | D17 | The four opening cards are Pitch deck, Proposal, One-pager (each opens Create with that type) and My collateral | The brief's creation-first home, kept minimal |

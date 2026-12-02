@@ -97,7 +97,7 @@ function mockRuntime({ uid, people }) {
   const { u_alice: alice, u_bob: bob, u_dean: dean } = pages;
   const ok = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('  ok -', msg); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const menu = async (p, label) => { await p.mouse.move(640, 840); await p.click(`#dock [data-pop="${label}"]`); };
+  const menu = async (p, label) => { if (label === 'create') return p.click('#new-btn'); if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } await p.click(`#side [data-nav="${label}"]:not([data-tab])`); };
   const pickText = async (p, match) => { await p.click(`#pg-live .el[data-type="text"]:has-text("${match}")`); await p.waitForSelector('#p-text'); };
   const editText = async (p, match, text) => { await pickText(p, match); await p.fill('#p-text', text); };
   const liveText = (p) => p.evaluate(() => document.querySelector('#pg-live')?.textContent || '');
@@ -109,19 +109,21 @@ function mockRuntime({ uid, people }) {
   ok((await alice.textContent('h1')).startsWith('Create Visibuild collateral'), 'opening page shows the headline');
   ok((await alice.$$('.card')).length === 4, 'four cards on the opening page');
 
-  // Dock hides itself, comes back near the bottom edge.
-  await alice.mouse.move(640, 300);
-  await alice.waitForSelector('#dock.away', { timeout: 8000 });
-  ok(await alice.isVisible('#hint'), 'menu disappears when idle, leaving a small handle');
-  await alice.mouse.move(640, 840);
-  await alice.waitForSelector('#dock:not(.away)');
-  ok(true, 'menu reappears when the pointer nears the bottom');
+  // Frame: top bar + sidebar instead of the floating bottom menu.
+  ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && await alice.isVisible('#q-top') && await alice.isVisible('#new-btn'), 'top bar and sidebar replace the bottom menu');
+  ok((await alice.getAttribute('#side [data-nav="home"]', 'aria-current')) === 'page', 'sidebar shows where you are');
+  const shellBg = await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor);
+  ok(shellBg === 'rgb(244, 245, 245)', 'frame uses the lightest grey');
+  await alice.click('#theme-btn');
+  ok((await alice.evaluate(() => document.documentElement.dataset.theme)) === 'dark' && (await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor)) !== shellBg, 'dark mode button switches the whole app to dark');
+  await alice.click('#theme-btn');
+  ok((await alice.evaluate(() => document.documentElement.dataset.theme)) === 'light', 'and back to light');
 
   // Create from a card.
   await alice.click('.card[data-type="proposal"]');
   await alice.waitForSelector('#pagev:not([hidden]) #c-title');
   ok((await alice.textContent('.type[aria-pressed="true"]')).includes('Proposal'), 'card opens the Create page with its type chosen');
-  ok((await alice.$$('#dock [data-pop]')).length === 5 && !(await alice.$('#dock [data-pop="account"]')), 'bottom menu has no Account item');
+  ok(!(await alice.$('#side [data-nav="account"]')), 'account lives in the profile chip, not the menu');
   await alice.fill('#c-title', 'Harbour Tower proposal'); await alice.fill('#c-client', 'Acme Build');
   await alice.click('#c-go');
   await alice.waitForSelector('#pg-live');
@@ -174,7 +176,7 @@ function mockRuntime({ uid, people }) {
   ok((await alice.textContent('#mine-count')) === '1' && !(await alice.$('.continue')), 'home shows the document count and no Continue button');
   const askBox = await alice.locator('#ask').boundingBox(), cardsBox = await alice.locator('#cards').boundingBox();
   ok(Math.abs(askBox.width - cardsBox.width) < 2 && askBox.y > cardsBox.y + cardsBox.height, 'AI prompt sits under the cards at their full width');
-  ok(!(await alice.$('#dock #prompt')), 'AI prompt is no longer in the bottom menu');
+
 
   // Bob sees nothing.
   await bob.waitForSelector('.card');
@@ -307,6 +309,7 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
+    await alice.click('#theme-btn'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/home-dark.png` }); await alice.click('#theme-btn');
     await openMine(alice, 'Harbour Tower proposal'); await wait(500);
     await alice.click('#pg-live .el[data-type="text"]'); await wait(300);
     await alice.screenshot({ path: `${process.env.SHOTS}/editor.png` });
