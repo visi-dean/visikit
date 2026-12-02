@@ -1,6 +1,6 @@
 # Collateral Studio — Development Record
 
-**Current stage:** Stage 2 (visual foundation) in progress. The app shell follows your two references and is live at the published link. Next: your feedback on the shell, then the two-account test and the remaining Stage 2 screens.
+**Current stage:** Stage 4 (document editor) core built and live. Next: images and uploads, then turning the Branded Asset Creator pages into library templates.
 
 ## Completed and verified
 
@@ -15,12 +15,18 @@
 | Live platform rule check: team members can't read others' keys or write their documents; admins can read keys | ArtifactData checks after publishing, 2 Dec 2026 |
 | Reference permission model in Postgres (v1 fallback), 40 tests | `backend/` |
 
+| Page editor: pages panel (add, duplicate, delete, reorder by drag or arrows), canvas at fixed collateral dimensions with zoom, select/move/resize with snapping guides, inline text editing, toolbar (text, heading, rectangle, circle, Visibuild logo), properties panel (brand type styles, Karelia/Funnel Sans, approved weights, size, line height, spacing, alignment, capitals, brand colour swatches, fill, corner radius, opacity, position/size, layer order, duplicate, delete), admin element locking, undo/redo, preview, autosave | `app/studio.html`; 44 browser checks |
+| Element-level merge: collaborators' copies merge per element (newest wins), so simultaneous edits to different elements are both kept | browser check "two people editing different elements at once" |
+| Branded starter pages for each type (deck cover + content page, proposal cover, one-pager layout) built from the design system's type scale and colours | `starterPages()` |
+| Brand fonts Karelia and Funnel Sans copied from the Branded Asset Creator design system into the app | published files `fonts/*` |
+
 ## Not yet done
 
 - Two-real-account test (needs org sharing at Contributor).
 - Stage 2 remainder: Admin Studio shell, Library browsing layout, editor layout (left pages panel, canvas, right properties panel), notifications.
 - Brand: Visibuild logo, colours and fonts are placeholders until you provide them.
-- Stages 4–9: page editor with per-element merge, compact storage format, templates and brand admin, AI, Notion curation, comments and notifications, export, reporting, changelog.
+- Stage 4 remainder: images (replace image, crop, fit/fill, client logo uploads; depends on checking non-editor uploads), multi-select, page library drag-in from templates, collaborator presence markers.
+- Stages 5–9: templates and brand admin (seed from Branded Asset Creator components), AI editing, Notion curation, comments and notifications, PDF/PPTX export, reporting, changelog.
 - Check whether non-editor uploads (`assets` upload for Contributors) are enabled for Visibuild.
 - Storage-usage meter and early warning for admins.
 
@@ -48,5 +54,7 @@ See ARCHITECTURE.md §6: 25,000-record cap (about 5,000–6,000 documents); uplo
 | D14 | v1 Supabase design kept as fallback | Migration path if storage limits bite |
 | D15 | Navigation is a floating dock that hides after ~2.5 s idle (mouse/trackpad only) and returns when the pointer nears the bottom, on `/` or Cmd/Ctrl+K; on touch screens it stays visible | Product owner reference + usability on touch devices |
 | D16 (rev.) | Dock items open full pages (My collateral, Shared, Library, Create; Account and the admin company view from the profile chip), with thumbnail/list views, search and type tabs; only Ask/search and Share stay as pop-outs. Account is not in the dock. | Product owner direction: easier to browse everything |
+| D19 | One renderer (`pageNode`) draws the editor canvas, page thumbnails, document cards and preview; export will use it too | Editor and output can't drift |
+| D20 | Type styles follow the design system scale (slides at 1920 wide, A4 at 794); Karelia only in Regular; Funnel Sans Regular/Medium only | Brand protection |
 | D18 | Logo: supplied Electric Green icon, 36px, on the white canvas with no tile | Product owner request (brand guide prefers Blue Charcoal on light grounds) |
 | D17 | The four opening cards are Pitch deck, Proposal, One-pager (each opens Create with that type) and My collateral | The brief's creation-first home, kept minimal |

@@ -88,6 +88,7 @@ function mockRuntime({ uid, people }) {
     await page.exposeFunction('__store', (u, k, p, d, f) => op(u, k, p, d, f));
     await page.addInitScript(mockRuntime, { uid, people: PEOPLE });
     await page.route('https://studio.test/', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head><meta charset="utf-8"></head><body>${html}</body></html>` }));
+    if (process.env.FONTS) await page.route('https://studio.test/fonts/*', (r) => { const f = path.join(process.env.FONTS, path.basename(new URL(r.request().url()).pathname)); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
     await page.goto('https://studio.test/');
     pages[uid] = page;
   }
@@ -95,6 +96,9 @@ function mockRuntime({ uid, people }) {
   const ok = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('  ok -', msg); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const menu = async (p, label) => { await p.mouse.move(640, 840); await p.click(`#dock [data-pop="${label}"]`); };
+  const pickText = async (p, match) => { await p.click(`#pg-live .el[data-type="text"]:has-text("${match}")`); await p.waitForSelector('#p-text'); };
+  const editText = async (p, match, text) => { await pickText(p, match); await p.fill('#p-text', text); };
+  const liveText = (p) => p.evaluate(() => document.querySelector('#pg-live')?.textContent || '');
   const pageItems = (p) => p.$$eval('#pg-body .dcard .t', (els) => els.map((e) => e.textContent));
 
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
@@ -117,9 +121,43 @@ function mockRuntime({ uid, people }) {
   ok((await alice.$$('#dock [data-pop]')).length === 5 && !(await alice.$('#dock [data-pop="account"]')), 'bottom menu has no Account item');
   await alice.fill('#c-title', 'Harbour Tower proposal'); await alice.fill('#c-client', 'Acme Build');
   await alice.click('#c-go');
-  await alice.waitForSelector('#f-body');
-  ok((await alice.inputValue('#f-title')) === 'Harbour Tower proposal' && (await alice.inputValue('#f-type')) === 'proposal', 'document opens with title and type');
-  await alice.fill('#f-body', 'Confidential pricing: $1.2m');
+  await alice.waitForSelector('#pg-live');
+  ok((await alice.inputValue('#f-title')) === 'Harbour Tower proposal' && (await alice.getAttribute('#f-type', 'data-type')) === 'proposal', 'document opens in the editor with its title and type');
+  ok((await alice.$$('.thumb-pg')).length === 1 && (await liveText(alice)).includes('Harbour Tower proposal') && (await liveText(alice)).includes('Acme Build'), 'new proposal starts with a branded cover page filled with title and client');
+  const dims = await alice.evaluate(() => { const r = document.querySelector('#pg-live'); return [r.style.width, r.style.height]; });
+  ok(dims[0] === '794px' && dims[1] === '1123px', 'proposal pages are A4 (794 × 1123)');
+  await editText(alice, 'Add a short introduction', 'Confidential pricing: $1.2m');
+  await alice.waitForSelector('#save:has-text("Saved")', { timeout: 5000 });
+  ok((await liveText(alice)).includes('$1.2m'), 'editing text in the properties panel updates the page');
+
+  // Toolbar, drag, undo/redo, pages.
+  await alice.click('#pg-live', { position: { x: 5, y: 5 } });
+  const shapesBefore = await alice.$$eval('#pg-live .el[data-type="shape"]', (els) => els.map((e) => e.dataset.id));
+  await alice.click('[data-add="rect"]');
+  await alice.waitForSelector('#pg-live .sel');
+  const rectId = await alice.$$eval('#pg-live .el[data-type="shape"]', (els, b) => els.map((e) => e.dataset.id).find((id) => !b.includes(id)), shapesBefore);
+  const before = await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`).style.left, rectId);
+  const bb = await alice.locator(`#pg-live .el[data-id="${rectId}"]`).boundingBox();
+  await alice.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await alice.mouse.down();
+  await alice.mouse.move(bb.x + bb.width / 2 + 60, bb.y + bb.height / 2 + 30, { steps: 6 }); await alice.mouse.up();
+  const after = await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`).style.left, rectId);
+  ok(before !== after, 'elements can be dragged on the canvas');
+  await alice.click('#undo');
+  ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, rectId)) === before, 'undo reverses the move');
+  await alice.click('#redo');
+  ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, rectId)) === after, 'redo reapplies it');
+  await alice.click('#p-del');
+  await alice.click('[data-add="text"]'); await alice.waitForSelector('#p-text');
+  ok((await alice.inputValue('#p-text')) === 'Your text', 'add text from the toolbar');
+  await alice.click('#p-del');
+  ok(!(await liveText(alice)).includes('Your text'), 'delete an element');
+  await alice.click('#pg-add'); await wait(200);
+  ok((await alice.$$('.thumb-pg')).length === 2, 'add a page');
+  await alice.hover('.thumb-pg[aria-current="true"]'); await alice.click('.thumb-pg[aria-current="true"] button[title="Delete page"]'); await wait(200);
+  ok((await alice.$$('.thumb-pg')).length === 1, 'delete a page');
+  await alice.click('#preview-btn'); await alice.waitForSelector('#preview');
+  await alice.keyboard.press('Escape'); await wait(100);
+  ok(!(await alice.$('#preview')), 'preview opens and closes');
   await alice.waitForSelector('#save:has-text("Saved")', { timeout: 5000 });
   const raw = JSON.stringify([...store.entries()].filter(([k]) => k.startsWith('docs/')));
   ok(!raw.includes('Harbour Tower') && !raw.includes('1.2m'), 'stored data is encrypted');
@@ -146,20 +184,25 @@ function mockRuntime({ uid, people }) {
   await menu(bob, 'shared');
   await bob.waitForSelector('#pg-body .dcard:has-text("Harbour Tower proposal")', { timeout: 5000 });
   ok((await bob.textContent('#pg-body .dcard')).includes('Can view') && (await bob.textContent('#pg-body .dcard')).includes('Alice Ng'), 'shared page shows a thumbnail card with owner and permission');
-  await bob.click('#pg-body .dcard'); await bob.waitForSelector('#f-body');
+  await bob.click('#pg-body .dcard'); await bob.waitForSelector('#pg-live');
   ok((await bob.textContent('#back')).includes('Shared with you'), 'back button returns to the page you came from');
-  ok(await bob.isDisabled('#f-body') && (await bob.inputValue('#f-body')).includes('1.2m'), 'viewer reads but cannot edit');
+  await pickText(bob, '1.2m');
+  ok((await liveText(bob)).includes('1.2m') && await bob.isDisabled('#p-text') && await bob.isDisabled('[data-add="text"]') && !(await bob.$('#pg-live .hd')), 'viewer reads but cannot edit');
 
   // Upgrade to edit; live edits.
   await alice.selectOption('#pop-body .person select', 'edit');
   await alice.waitForSelector('#share-msg:has-text("Can edit")');
   await bob.click('#back');
   await bob.waitForSelector('#pg-body .dcard:has-text("Can edit")', { timeout: 5000 });
-  await bob.click('#pg-body .dcard'); await bob.waitForSelector('#f-body:not([disabled])');
-  await bob.fill('#f-body', 'Confidential pricing: $1.1m (Bob revised)');
+  await bob.click('#pg-body .dcard'); await bob.waitForSelector('#pg-live');
+  // Both edit different elements at the same moment: both changes survive.
+  await alice.keyboard.press('Escape');
+  await pickText(bob, '1.2m'); await pickText(alice, 'Harbour Tower proposal');
+  await Promise.all([bob.fill('#p-text', 'Confidential pricing: $1.1m (Bob revised)'), alice.fill('#p-text', 'Harbour Tower proposal (Alice)')]);
   await bob.waitForSelector('#save:has-text("Saved")', { timeout: 5000 });
-  await alice.waitForFunction(() => document.querySelector('#f-body')?.value.includes('Bob revised'), null, { timeout: 5000 });
-  ok(true, 'editor’s change appears live for the owner');
+  await alice.waitForFunction(() => document.querySelector('#pg-live')?.textContent.includes('Bob revised'), null, { timeout: 5000 });
+  await bob.waitForFunction(() => document.querySelector('#pg-live')?.textContent.includes('(Alice)'), null, { timeout: 5000 });
+  ok(true, 'two people editing different elements at once: both changes kept, live for each other');
   ok(!(await bob.$('#del')), 'editors have no delete button');
   await bob.click('#share-btn'); await bob.waitForSelector('#pop-body .person');
   ok(!(await bob.$('#share-q')), 'editors cannot add people');
@@ -173,6 +216,16 @@ function mockRuntime({ uid, people }) {
   ok(true, 'admin reaches All company collateral from the profile chip and sees the document unshared');
   await dean.click('.seg button:has-text("List")'); await dean.waitForSelector('#pg-body .listv .row:has-text("Harbour Tower proposal")');
   ok(true, 'list view toggle works');
+  // Admin locks the logo; members can no longer change it.
+  await dean.click('#pg-body .row:has-text("Harbour Tower proposal")'); await dean.waitForSelector('#pg-live');
+  await dean.click('#pg-live .el[data-type="logo"]'); await dean.check('#p-lock');
+  await dean.waitForSelector('#save:has-text("Saved")', { timeout: 5000 });
+  await alice.waitForFunction(() => true); await wait(800);
+  await alice.click('#pg-live', { position: { x: 5, y: 600 } }).catch(() => {});
+  await alice.click('#pg-live .el[data-type="logo"]');
+  await alice.waitForSelector('#ed-props:has-text("Locked by your administrator")', { timeout: 5000 });
+  ok(!(await alice.$('#pg-live .hd')), 'administrator can lock an element; team members can’t move or change it');
+  await dean.click('#back');
   await alice.click('#chip'); await alice.waitForSelector('#pagev h1:has-text("Account")');
   ok(!(await alice.$('.way:has-text("All company collateral")')), 'team members have no company view');
   await menu(alice, 'home'); await alice.click('.continue'); await alice.waitForSelector('#share-btn');
@@ -192,8 +245,10 @@ function mockRuntime({ uid, people }) {
   await alice.press('#prompt', 'Enter');
   await alice.waitForSelector('#ai-create');
   ok((await alice.textContent('#pop-body .ai')).includes('pitch deck'), 'AI picks the collateral type');
-  await alice.click('#ai-create'); await alice.waitForSelector('#f-body');
-  ok((await alice.inputValue('#f-client')) === 'Lendlease' && (await alice.inputValue('#f-body')).includes('Brief:'), 'AI creates one document with the brief');
+  await alice.click('#ai-create'); await alice.waitForSelector('#pg-live');
+  ok((await alice.inputValue('#f-client')) === 'Lendlease' && (await liveText(alice)).includes('Brief:') && (await alice.$$('.thumb-pg')).length === 2, 'AI creates one document: a two-page deck with the brief on the cover');
+  const deckDims = await alice.evaluate(() => document.querySelector('#pg-live').style.width);
+  ok(deckDims === '1920px', 'pitch decks are 1920 × 1080');
   ok([...store.keys()].some((k) => k.startsWith('ailog/u_alice/e/')), 'AI request logged for administrators');
 
   // Search finds documents and actions.
@@ -222,6 +277,10 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
+    await alice.click('.continue'); await alice.waitForSelector('#pg-live'); await wait(500);
+    await alice.click('#pg-live .el[data-type="text"]'); await wait(300);
+    await alice.screenshot({ path: `${process.env.SHOTS}/editor.png` });
+    await alice.click('#mark');
     await menu(alice, 'mine'); await wait(400); await alice.screenshot({ path: `${process.env.SHOTS}/mine.png` });
     await alice.keyboard.press('Escape'); await alice.setViewportSize({ width: 390, height: 820 }); await wait(300); await alice.mouse.move(200, 800); await wait(300);
     await alice.screenshot({ path: `${process.env.SHOTS}/phone.png` });

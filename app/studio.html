@@ -3,6 +3,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Karelia";src:url("fonts/Karelia-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Funnel Sans";src:url("fonts/FunnelSans-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Funnel Sans";src:url("fonts/FunnelSans-Medium.ttf") format("truetype");font-weight:500;font-display:swap}
 :focus-visible{outline-color:var(--focus)}
 /* Visibuild logo mark: 'Visibuild - Icon - RGB - Electric Green' (supplied EPS; same paths as icon-electric-green in the design system),
    shown on the white canvas at the product owner's request (the brand guide prefers Blue Charcoal on light grounds).
@@ -157,6 +160,55 @@ h1 span{display:block;color:var(--mute)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
 .panel{border:1px solid var(--line);border-radius:22px;padding:14px 10px;display:grid;gap:6px}
 .pagev .empty{border:1px dashed var(--line);border-radius:20px}
+/* editor */
+.docv:has(.ed){padding:0;display:block}
+.ed{display:grid;grid-template-columns:200px minmax(0,1fr) 284px;height:calc(100svh - 86px);border-top:1px solid var(--line);margin-top:12px}
+.ed-left{border-right:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
+.ed-lh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.ed-pages{overflow:auto;padding:0 12px 140px;display:grid;gap:10px;align-content:start}
+.thumb-pg{position:relative;border:2px solid transparent;border-radius:12px;padding:16px 6px 6px;display:grid;justify-items:center;background:var(--card);cursor:pointer}
+.thumb-pg[aria-current=true]{border-color:var(--focus)}
+.thumb-pg .num{position:absolute;left:9px;top:2px;font-size:11px;color:var(--soft)}
+.pgops{position:absolute;right:4px;top:3px;display:none;gap:2px;z-index:2}
+.thumb-pg:hover .pgops,.thumb-pg:focus-within .pgops{display:flex}
+.pgops button{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--canvas);font-size:12px;padding:0;line-height:1;color:var(--ink)}
+.pgops button:disabled{opacity:.35}
+.pg-box{position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(31,41,51,.18);flex:none}
+.pg-root{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.el{position:absolute;white-space:pre-wrap;overflow-wrap:break-word;user-select:none;-webkit-user-select:none}
+.ed-main{display:grid;grid-template-rows:auto auto 1fr;min-height:0;min-width:0}
+.ed-head{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;flex-wrap:wrap}
+.ed-title{font:600 20px/1.2 Inter,sans-serif;border:0;background:none;outline:none;min-width:120px;flex:1 1 200px;color:var(--ink)}
+.ed-client{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;width:170px}
+.ed-tools{display:flex;align-items:center;gap:2px;padding:4px 10px;border-block:1px solid var(--line);flex-wrap:wrap}
+.tb{border:0;background:none;border-radius:10px;padding:6px 10px;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:500;color:var(--ink);min-height:36px}
+.tb:hover:not(:disabled){background:var(--card)}.tb:disabled{opacity:.35;cursor:default}
+.ed-tools .sp{flex:1}
+.zoom{font-size:12px;color:var(--soft);min-width:44px;text-align:center}
+.ed-stage{overflow:auto;background:var(--frame);min-height:0}
+.ed-center{min-width:100%;min-height:100%;display:grid;place-items:center;padding:24px;width:max-content}
+.pg-box.live .el{cursor:move}.pg-box.live .el.locked{cursor:not-allowed}
+.el.editing{cursor:text;outline:none;user-select:text;-webkit-user-select:text}
+.sel{position:absolute;border:2px solid var(--focus);pointer-events:none}
+.sel.ro{border-style:dashed}
+.hd{position:absolute;background:#fff;border:1.5px solid var(--focus);border-radius:2px;pointer-events:auto;transform:translate(-50%,-50%)}
+.hd.nw{left:0;top:0;cursor:nwse-resize}.hd.n{left:50%;top:0;cursor:ns-resize}.hd.ne{left:100%;top:0;cursor:nesw-resize}.hd.e{left:100%;top:50%;cursor:ew-resize}.hd.se{left:100%;top:100%;cursor:nwse-resize}.hd.s{left:50%;top:100%;cursor:ns-resize}.hd.sw{left:0;top:100%;cursor:nesw-resize}.hd.w{left:0;top:50%;cursor:ew-resize}
+.guide{position:absolute;background:var(--orange);pointer-events:none}
+.ed-right{border-left:1px solid var(--line);overflow:auto;padding:4px 16px 160px}
+.psec{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.ph{font-size:12px;font-weight:600;color:var(--soft)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pn{display:grid;gap:3px;font-size:12px;color:var(--soft)}
+.pn input,.pn select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;font-size:14px;width:100%;color:var(--ink)}
+.ptext{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px;font:14px/1.4 Inter,sans-serif;resize:vertical;color:var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:26px;height:26px;border-radius:50%;border:1px solid var(--c20);padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--focus)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px}
+.preview{position:fixed;inset:0;background:#12181e;z-index:40;display:grid;place-items:center;align-content:center;gap:20px}
+.pv-bar{display:flex;gap:10px;align-items:center;color:#fff}
+@media(max-width:1000px){.ed{grid-template-columns:150px minmax(0,1fr);height:auto}.ed-main{height:70svh}.ed-right{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding-bottom:180px}}
+@media(max-width:700px){.ed{grid-template-columns:1fr}.ed-left{border-right:0}.ed-pages{display:flex;overflow-x:auto;padding:0 12px 8px}.thumb-pg{flex:none}.ed-main{height:65svh}}
 /* document view */
 .docv{display:grid;justify-items:center;padding:20px 16px 220px}
 .sheet{width:min(760px,100%);display:grid;gap:14px}
@@ -325,7 +377,8 @@ async function createDoc({ type = 'pitch_deck', title = '', client = '', project
   await db.doc(`escrow/${me.id}/k/${id}`).set({ key: raw, createdAt: now });
   await db.doc(`escrow/${me.id}`).set({ updatedAt: now });
   st.keys.set(`${me.id}/${id}`, key);
-  const content = { title: title.trim() || `Untitled ${TYPES[type].toLowerCase()}`, type, client, project, body };
+  const t0 = title.trim() || `Untitled ${TYPES[type].toLowerCase()}`;
+  const content = mirror({ type, meta: { title: t0, client, project, ts: now }, pages: starterPages(type, { title: t0, client, body }) });
   await db.doc(`docs/${me.id}/d/${id}`).set({ ...(await seal(key, content)), createdAt: now, createdBy: me.id, updatedAt: now, updatedBy: me.id, deletedAt: null, purgeAfter: null });
   closePop(); openDoc(me.id, id);
   return id;
@@ -354,7 +407,9 @@ async function onGrants(owner, q) {
 async function openDoc(owner, id) {
   for (const k of [...subs.keys()]) if (k.startsWith('open:')) unsub(k);
   if (st.open?.id !== id) st.shareMsg = null;
-  st.open = { owner, id, copies: {}, grant: null }; st.pending = false; st.remoteNote = null;
+  st.open = { owner, id, copies: {}, grant: null, deleted: false, rec: null }; st.pending = false; st.draft = null;
+  Object.assign(ed, { sel: null, pageId: null, zoom: 1, undo: [], redo: [], drag: null, editing: null });
+  $('docv').replaceChildren();
   const isOwner = owner === me.id;
   const gs = await db.doc(`shares/${owner}/g/${id}`).get();
   st.open.grant = gs.exists ? gs.data() : { to: [], perms: {}, keys: {} };
@@ -364,34 +419,35 @@ async function openDoc(owner, id) {
   const editors = Object.entries(st.open.grant.perms).filter(([, p]) => p === 'edit').map(([u]) => u);
   const watch = (path, who) => sub(`open:${path}`, db.doc(path), async (s) => {
     if (st.open?.id !== id) return;
-    if (!s.exists) { delete st.open.copies[who]; return renderDoc(); }
+    if (!s.exists) { delete st.open.copies[who]; return; }
     const item = await decode(owner, s, grantKey(), id);
-    const prev = effective();
-    st.open.copies[who] = item;
-    const next = effective();
-    if (st.pending && next && prev && next.rec.updatedBy !== me.id && next.rec.updatedAt > prev.rec.updatedAt) st.remoteNote = next.rec.updatedBy;
-    renderDoc(!st.pending && next?.rec.updatedBy !== me.id);
+    if (!item.content || st.open?.id !== id) return;
+    if (who === owner) { st.open.deleted = !!item.rec.deletedAt; st.open.rec = item.rec; }
+    st.open.copies[who] = normalize(item.content, id);
+    const merged = mergeContent([...(st.draft ? [st.draft] : []), ...Object.values(st.open.copies)]);
+    const changed = !st.draft || JSON.stringify(merged) !== JSON.stringify(st.draft);
+    st.draft = merged;
+    if (changed || !$('ed-stage')) renderDoc();
   });
   watch(`docs/${owner}/d/${id}`, owner);
   for (const e of editors) if (e !== owner) watch(`docs/${e}/e/${owner}~${id}`, e);
   await names([owner, ...st.open.grant.to]);
   showDoc();
 }
-function effective() { const c = Object.values(st.open?.copies || {}).filter((x) => x.content); return c.sort((a, b) => b.rec.updatedAt - a.rec.updatedAt)[0] || null; }
+function effective() { return st.draft ? { content: st.draft } : null; }
 function access() { const o = st.open; if (!o) return null; if (o.owner === me.id) return 'owner'; if (admin) return 'admin'; return o.grant.perms[me.id] || null; }
 let saveTimer;
 function edited() { st.pending = true; setSave('Unsaved changes'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); }
 async function save() {
-  const o = st.open, a = access(); if (!o || !['owner', 'admin', 'edit'].includes(a)) return;
-  const prev = effective()?.content || {};
-  const content = { ...prev, title: $('f-title').value.trim() || 'Untitled collateral', type: $('f-type').value, client: $('f-client').value, body: $('f-body').value };
+  const o = st.open, a = access(); if (!o || !st.draft || !canEdit()) return;
+  const content = mirror(structuredClone(st.draft));
   const key = await keyFor(o.owner, o.id, a === 'edit' ? o.grant.keys[me.id] : null);
   const now = Date.now(), sealed = await seal(key, content);
   const path = a === 'edit' ? `docs/${me.id}/e/${o.owner}~${o.id}` : `docs/${o.owner}/d/${o.id}`;
   setSave('Saving…');
   try {
     await write(path, () => a === 'edit' ? db.doc(path).set({ ...sealed, updatedAt: now, updatedBy: me.id }) : db.doc(path).update({ ...sealed, updatedAt: now, updatedBy: me.id }));
-    st.pending = false; st.remoteNote = null; setSave('Saved', 'ok');
+    st.pending = false; setSave('Saved', 'ok');
   } catch (e) { setSave(e.code === 'quota_exceeded' ? 'Storage is full. Tell the administrator.' : 'Not saved. Check your connection; your text is still here.', 'bad'); }
 }
 function setSave(t, cls = '') { const el = $('save'); if (el) { el.textContent = t; el.className = `status ${cls}`; } }
@@ -569,7 +625,7 @@ const metaOf = (x) => [x.owner !== me.id ? nameOf(x.owner) : null, x.content?.cl
 function docCard(x, extra) {
   const c = x.content || {}, open = () => openDoc(x.owner, x.id);
   return h('div', { class: 'dcard', role: 'button', tabindex: 0, onclick: open, onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(); } },
-    h('div', { class: 'prev' }, h('div', { class: `mini ${c.type || 'proposal'}` }, c.type === 'one_pager' ? h('div', { class: 'hero' }) : null, h('b', { text: c.title || 'Locked document' }), h('i', { style: 'width:72%' }), h('i', { style: 'width:46%' }))),
+    h('div', { class: 'prev' }, x.content ? (() => { const n = normalize(x.content, x.id); return scaledPage(livePages(n)[0], n.type, 186, 136); })() : h('div', { class: 'mini proposal' }, h('b', { text: 'Locked document' }))),
     h('div', { class: 'dinfo' }, h('span', { class: 't', text: c.title || 'Locked document' }), extra || h('span'), h('span', { class: 'm', text: metaOf(x) })));
 }
 function docRow(x, extra) {
@@ -695,6 +751,418 @@ function askView() {
   return out;
 }
 
+// ======================= DOCUMENT MODEL =======================
+// A document is pages of positioned elements (text, shape, logo), stored
+// encrypted as one record per writer. Every page and element carries the
+// time it last changed (ts); collaborators' copies merge element by element,
+// newest wins, so different people editing different things never collide.
+const DIMS = { pitch_deck: [1920, 1080], proposal: [794, 1123], one_pager: [794, 1123] };
+const MAX_PAGES = { one_pager: 1 };
+const SWATCHES = [['charcoal', '#1F2933', 'Blue Charcoal'], ['c90', '#353E47', 'Charcoal 90%'], ['c80', '#4B545C', 'Charcoal 80%'], ['c20', '#D2D4D6', 'Charcoal 20%'], ['c10', '#E9EAEB', 'Charcoal 10%'], ['white', '#FFFFFF', 'White'], ['green', '#29FF7A', 'Electric Green'], ['midgreen', '#006E57', 'Mid Green'], ['blue', '#4272FF', 'Blue'], ['orange', '#FF7A00', 'Orange'], ['purple', '#BF70FF', 'Purple']];
+const HEX = Object.fromEntries(SWATCHES.map(([k, v]) => [k, v]));
+const FAMILY = { display: '"Karelia","Funnel Sans",system-ui,sans-serif', sans: '"Funnel Sans",system-ui,sans-serif' };
+// Brand type scale (Branded Asset Creator tokens): slides at 1920 wide, A4 pages at 794 wide.
+const STYLES = {
+  pitch_deck: { display: { font: 'display', weight: 400, size: 96, lh: 1, ls: -0.027 }, title: { font: 'display', weight: 400, size: 64, lh: 1.125, ls: -0.012 }, heading: { font: 'display', weight: 400, size: 40, lh: 1.1, ls: -0.005 }, subheading: { font: 'sans', weight: 500, size: 32, lh: 1.25, ls: 0 }, body: { font: 'sans', weight: 400, size: 24, lh: 1.46, ls: 0 }, label: { font: 'sans', weight: 500, size: 18, lh: 1.33, ls: 0.06, upper: true }, caption: { font: 'sans', weight: 400, size: 16, lh: 1.4, ls: 0 } },
+  proposal: { display: { font: 'display', weight: 400, size: 56, lh: 1.07, ls: -0.01 }, title: { font: 'display', weight: 400, size: 40, lh: 1.1, ls: -0.005 }, heading: { font: 'display', weight: 400, size: 28, lh: 1.21, ls: 0 }, subheading: { font: 'sans', weight: 500, size: 15, lh: 1.33, ls: 0 }, body: { font: 'sans', weight: 400, size: 13, lh: 1.6, ls: 0 }, label: { font: 'sans', weight: 500, size: 12, lh: 1.33, ls: 0.08, upper: true }, caption: { font: 'sans', weight: 400, size: 11, lh: 1.53, ls: 0 } },
+};
+STYLES.one_pager = STYLES.proposal;
+const STYLE_NAMES = { display: 'Display', title: 'Title', heading: 'Heading', subheading: 'Subheading', body: 'Body', label: 'Label', caption: 'Caption' };
+const LOGO_D = [...document.querySelectorAll('#mark path')].map((p) => p.getAttribute('d'));
+const nid = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+const stamp = (x) => { x.ts = Math.max(Date.now(), (x.ts || 0) + 1); x.by = me?.id; return x; };
+
+function textEl(type, style, x, y, w, hgt, text, color, extra = {}, id = nid()) {
+  return { id, type: 'text', x, y, w, h: hgt, z: 0, props: { text, style, ...STYLES[type][style], color, align: 'left', ...extra } };
+}
+const shapeEl = (x, y, w, hgt, fill, extra = {}, id = nid()) => ({ id, type: 'shape', x, y, w, h: hgt, z: 0, props: { shape: 'rect', fill, radius: 0, opacity: 1, ...extra } });
+const logoEl = (x, y, size, variant, id = nid()) => ({ id, type: 'logo', x, y, w: size, h: size, z: 0, props: { variant } });
+
+// Starter pages for a new document. `ids` makes conversion of older documents deterministic.
+function starterPages(type, c, ids = nid) {
+  const client = c.client || '[Client Name]', title = c.title || 'Untitled', brief = c.body || '';
+  const z = (els) => els.map((e, i) => ({ ...e, z: i, ts: 0 }));
+  if (type === 'pitch_deck') return [
+    { id: ids(), ord: 1, bg: 'charcoal', ts: 0, els: z([logoEl(120, 100, 72, 'green', ids()), textEl(type, 'label', 120, 520, 1000, 40, `Prepared for ${client}`, 'green', {}, ids()), textEl(type, 'display', 120, 580, 1500, 220, title, 'white', {}, ids()), textEl(type, 'body', 120, 860, 1300, 110, brief || '[Add a one-line summary of what this presentation covers]', 'c20', {}, ids())]) },
+    { id: ids(), ord: 2, bg: 'white', ts: 0, els: z([shapeEl(120, 120, 24, 24, 'green', {}, ids()), textEl(type, 'label', 164, 118, 800, 32, 'Why Visibuild', 'charcoal', {}, ids()), textEl(type, 'title', 120, 200, 1300, 160, '[Headline: the main point of this page]', 'charcoal', {}, ids()), textEl(type, 'body', 120, 420, 1100, 300, '[Supporting detail. Use approved company information only.]', 'c80', {}, ids())]) },
+  ];
+  if (type === 'proposal') return [
+    { id: ids(), ord: 1, bg: 'white', ts: 0, els: z([logoEl(64, 64, 40, 'charcoal', ids()), textEl(type, 'label', 64, 420, 600, 20, 'Proposal', 'midgreen', {}, ids()), textEl(type, 'display', 64, 450, 666, 180, title, 'charcoal', {}, ids()), textEl(type, 'body', 64, 660, 560, 110, brief || '[Add a short introduction for the client]', 'c80', {}, ids()), shapeEl(0, 1013, 794, 110, 'charcoal', {}, ids()), textEl(type, 'label', 64, 1040, 300, 20, 'Prepared for', 'c20', {}, ids()), textEl(type, 'subheading', 64, 1062, 600, 24, client, 'white', {}, ids())]) },
+  ];
+  return [
+    { id: ids(), ord: 1, bg: 'white', ts: 0, els: z([shapeEl(0, 0, 794, 290, 'charcoal', {}, ids()), logoEl(48, 44, 36, 'green', ids()), textEl(type, 'display', 48, 130, 698, 130, title, 'white', {}, ids()), textEl(type, 'body', 48, 330, 698, 120, brief || '[Describe the problem this one-pager addresses]', 'c80', {}, ids()), ...[0, 1, 2].flatMap((i) => [shapeEl(48 + i * 238, 500, 222, 150, 'c10', { radius: 12 }, ids()), textEl(type, 'heading', 68 + i * 238, 520, 190, 40, '[00%]', 'charcoal', {}, ids()), textEl(type, 'caption', 68 + i * 238, 580, 190, 50, '[Approved result or statistic]', 'c80', {}, ids())]), textEl(type, 'label', 48, 1050, 698, 20, 'visibuild.com', 'midgreen', {}, ids())]) },
+  ];
+}
+function normalize(c, docId) {
+  c = structuredClone(c || {});
+  c.type = DIMS[c.type] ? c.type : 'pitch_deck';
+  if (!c.meta) c.meta = { title: c.title || 'Untitled', client: c.client || '', project: c.project || '', ts: 0 };
+  if (!Array.isArray(c.pages)) { let n = 0; c.pages = starterPages(c.type, { title: c.meta.title, client: c.meta.client, body: c.body }, () => `${docId.slice(0, 8)}-${++n}`); }
+  return mirror(c);
+}
+function mirror(c) { c.title = c.meta.title; c.client = c.meta.client; c.project = c.meta.project; delete c.body; return c; }
+function mergeContent(list) {
+  const out = { type: list[0].type, meta: list[0].meta, pages: [] }, pages = new Map();
+  for (const c of list) {
+    if ((c.meta.ts || 0) > (out.meta.ts || 0)) out.meta = c.meta;
+    for (const p of c.pages) {
+      const cur = pages.get(p.id), els = cur ? cur.els : new Map();
+      for (const e of p.els) { const ce = els.get(e.id); if (!ce || (e.ts || 0) > (ce.ts || 0)) els.set(e.id, e); }
+      pages.set(p.id, { page: !cur || (p.ts || 0) > (cur.page.ts || 0) ? p : cur.page, els });
+    }
+  }
+  out.pages = [...pages.values()].map(({ page, els }) => ({ ...page, els: [...els.values()] }));
+  return mirror(structuredClone(out));
+}
+const livePages = (c) => c.pages.filter((p) => !p.del).sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0) || a.id.localeCompare(b.id));
+const liveEls = (p) => p.els.filter((e) => !e.del).sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
+
+// ======================= RENDERER (editor, thumbnails, preview, export later) =======================
+function elNode(e) {
+  const n = h('div', { class: 'el', 'data-id': e.id, 'data-type': e.type });
+  Object.assign(n.style, { left: `${e.x}px`, top: `${e.y}px`, width: `${e.w}px`, height: `${e.h}px` });
+  const p = e.props || {};
+  if (e.type === 'text') {
+    Object.assign(n.style, { fontFamily: FAMILY[p.font] || FAMILY.sans, fontWeight: p.font === 'display' ? 400 : p.weight, fontSize: `${p.size}px`, lineHeight: p.lh, letterSpacing: `${p.ls || 0}em`, color: HEX[p.color] || HEX.charcoal, textAlign: p.align || 'left', textTransform: p.upper ? 'uppercase' : 'none' });
+    n.textContent = p.text || '';
+  } else if (e.type === 'shape') {
+    Object.assign(n.style, { background: HEX[p.fill] || HEX.c10, borderRadius: p.shape === 'ellipse' ? '50%' : `${p.radius || 0}px`, opacity: p.opacity ?? 1 });
+  } else if (e.type === 'logo') {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 299.78 299.782'); svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    for (const d of LOGO_D) { const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', d); path.setAttribute('fill', HEX[p.variant] || HEX.green); svg.append(path); }
+    n.append(svg);
+  }
+  return n;
+}
+function pageNode(page, type) {
+  const [W, H] = DIMS[type];
+  const root = h('div', { class: 'pg-root' });
+  Object.assign(root.style, { width: `${W}px`, height: `${H}px`, background: HEX[page.bg] || '#fff' });
+  for (const e of liveEls(page)) root.append(elNode(e));
+  return root;
+}
+function scaledPage(page, type, maxW, maxH) {
+  const [W, H] = DIMS[type], s = Math.min(maxW / W, maxH / H);
+  const box = h('div', { class: 'pg-box' }); Object.assign(box.style, { width: `${W * s}px`, height: `${H * s}px` });
+  const root = pageNode(page, type); root.style.transform = `scale(${s})`; box.append(root);
+  return box;
+}
+
+// ======================= EDITOR =======================
+const ed = { sel: null, pageId: null, zoom: 1, undo: [], redo: [], drag: null, editing: null, scale: 1 };
+const canEdit = () => { const a = access(); return ['owner', 'admin', 'edit'].includes(a) && !st.open?.deleted; };
+const curPage = () => { const ps = livePages(st.draft); return ps.find((p) => p.id === ed.pageId) || ps[0]; };
+const selEl = () => curPage()?.els.find((e) => e.id === ed.sel && !e.del) || null;
+const lockedFor = (e) => e?.locked && !admin;
+
+function snapshot() { ed.undo.push(JSON.stringify(st.draft)); if (ed.undo.length > 100) ed.undo.shift(); ed.redo = []; }
+function mutate(fn, history = true) {
+  if (!canEdit()) return;
+  if (history) snapshot();
+  fn(st.draft); mirror(st.draft); edited(); paint();
+}
+const strip = (x) => JSON.stringify(x, (k, v) => (k === 'ts' || k === 'by' || k === 'els' ? undefined : v));
+function restoreTo(json) {
+  // Restore an earlier state, re-stamping whatever differs so the change also wins in collaborators' merges.
+  const target = JSON.parse(json), cur = st.draft;
+  if (strip(target.meta) !== strip(cur.meta)) stamp(target.meta);
+  const tp = new Map(target.pages.map((p) => [p.id, p]));
+  for (const p of cur.pages) if (!tp.has(p.id)) { const g = structuredClone(p); g.del = true; stamp(g); target.pages.push(g); tp.set(p.id, g); }
+  for (const p of target.pages) {
+    const cp = cur.pages.find((x) => x.id === p.id);
+    if (!cp) { stamp(p); p.els.forEach(stamp); continue; }
+    if (strip(p) !== strip(cp)) stamp(p);
+    const te = new Map(p.els.map((e) => [e.id, e]));
+    for (const e of cp.els) if (!te.has(e.id)) { const g = structuredClone(e); g.del = true; stamp(g); p.els.push(g); }
+    for (const e of p.els) { const ce = cp.els.find((x) => x.id === e.id); if (!ce || strip(e) !== strip(ce)) stamp(e); }
+  }
+  st.draft = mirror(target); edited(); paint();
+}
+function undo() { if (!ed.undo.length || !canEdit()) return; ed.redo.push(JSON.stringify(st.draft)); restoreTo(ed.undo.pop()); }
+function redo() { if (!ed.redo.length || !canEdit()) return; ed.undo.push(JSON.stringify(st.draft)); restoreTo(ed.redo.pop()); }
+
+function addEl(kind) {
+  const t = st.draft.type, [W, H] = DIMS[t], big = t === 'pitch_deck';
+  const e = kind === 'text' ? textEl(t, 'body', W * 0.1, H * 0.4, W * 0.5, big ? 80 : 60, 'Your text', 'charcoal')
+    : kind === 'heading' ? textEl(t, 'title', W * 0.1, H * 0.3, W * 0.6, big ? 80 : 50, 'Heading', 'charcoal')
+    : kind === 'logo' ? logoEl(W * 0.06, W * 0.06, big ? 72 : 40, 'charcoal')
+    : shapeEl(W * 0.35, H * 0.35, big ? 400 : 200, big ? 240 : 140, 'c10', kind === 'ellipse' ? { shape: 'ellipse' } : {});
+  mutate((d) => { const p = d.pages.find((x) => x.id === curPage().id); e.z = Math.max(0, ...p.els.map((x) => x.z ?? 0)) + 1; p.els.push(stamp(e)); });
+  ed.sel = e.id; paint();
+}
+function setEl(id, patch, props, history = true) {
+  mutate((d) => { const e = d.pages.flatMap((p) => p.els).find((x) => x.id === id); if (!e || lockedFor(e)) return; Object.assign(e, patch); if (props) e.props = { ...e.props, ...props }; stamp(e); }, history);
+}
+function removeEl(id) { mutate((d) => { const e = d.pages.flatMap((p) => p.els).find((x) => x.id === id); if (!e || lockedFor(e)) return; e.del = true; stamp(e); }); ed.sel = null; paint(); }
+function duplicateEl(id) {
+  const src = selEl(); if (!src || lockedFor(src)) return;
+  const copy = { ...structuredClone(src), id: nid(), x: src.x + 24, y: src.y + 24, locked: false };
+  mutate((d) => { const p = d.pages.find((x) => x.id === curPage().id); copy.z = Math.max(...p.els.map((x) => x.z ?? 0)) + 1; p.els.push(stamp(copy)); });
+  ed.sel = copy.id; paint();
+}
+function layer(id, dir) {
+  const p = curPage(), list = liveEls(p), i = list.findIndex((e) => e.id === id), j = i + dir;
+  if (j < 0 || j >= list.length) return;
+  mutate((d) => { const dp = d.pages.find((x) => x.id === p.id); const a = dp.els.find((e) => e.id === list[i].id), b = dp.els.find((e) => e.id === list[j].id); [a.z, b.z] = [b.z, a.z]; if (a.z === b.z) a.z += dir; stamp(a); stamp(b); });
+}
+function pageOp(op, pid) {
+  const ps = livePages(st.draft), i = ps.findIndex((p) => p.id === pid), max = MAX_PAGES[st.draft.type];
+  if ((op === 'add' || op === 'dup') && max && ps.length >= max) return;
+  if (op === 'del' && ps.length <= 1) return;
+  let newId = null;
+  mutate((d) => {
+    const P = d.pages.find((p) => p.id === pid), next = ps[i + 1], ord = next ? (P.ord + next.ord) / 2 : P.ord + 1;
+    if (op === 'add') { newId = nid(); d.pages.push(stamp({ id: newId, ord, bg: 'white', els: [] })); }
+    if (op === 'dup') { newId = nid(); d.pages.push(stamp({ ...structuredClone(P), id: newId, ord, els: P.els.filter((e) => !e.del).map((e) => stamp({ ...structuredClone(e), id: nid() })) })); }
+    if (op === 'del') { P.del = true; stamp(P); }
+    if (op === 'up' || op === 'down') { const o = ps[op === 'up' ? i - 1 : i + 1]; if (!o) return; const O = d.pages.find((p) => p.id === o.id); [P.ord, O.ord] = [O.ord, P.ord]; stamp(P); stamp(O); }
+  });
+  if (newId) ed.pageId = newId; else if (op === 'del') ed.pageId = (ps[i + 1] || ps[i - 1]).id;
+  ed.sel = null; paint();
+}
+function movePage(pid, beforeId) {
+  const ps = livePages(st.draft).filter((p) => p.id !== pid), j = beforeId ? ps.findIndex((p) => p.id === beforeId) : ps.length;
+  const prev = ps[j - 1], next = ps[j], ord = prev && next ? (prev.ord + next.ord) / 2 : prev ? prev.ord + 1 : next ? next.ord - 1 : 1;
+  mutate((d) => { const P = d.pages.find((p) => p.id === pid); P.ord = ord; stamp(P); });
+}
+
+// ---------- shell ----------
+function buildEditor() {
+  const ro = !canEdit(), t = st.draft.type;
+  const tool = (label, kind, icon) => h('button', { class: 'tb', title: `Add ${label.toLowerCase()}`, 'data-add': kind, onclick: () => addEl(kind), disabled: ro }, icon, h('span', { text: label }));
+  const svgI = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '18'); s.setAttribute('height', '18'); s.innerHTML = d; return s; };
+  $('docv').replaceChildren(h('div', { class: 'ed' },
+    h('aside', { class: 'ed-left' }, h('div', { class: 'ed-lh' }, h('strong', { text: 'Pages' }), ro ? null : h('button', { class: 'pill', id: 'pg-add', onclick: () => pageOp('add', curPage().id) }, '+ Page')), h('div', { class: 'ed-pages', id: 'ed-pages' })),
+    h('section', { class: 'ed-main' },
+      h('div', { class: 'ed-head' },
+        h('input', { class: 'ed-title', id: 'f-title', value: st.draft.meta.title, disabled: ro, 'aria-label': 'Title', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.title = e.target.value || 'Untitled'; stamp(d.meta); }, false) }),
+        h('input', { class: 'ed-client', id: 'f-client', value: st.draft.meta.client, placeholder: 'Client', disabled: ro, 'aria-label': 'Client', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.client = e.target.value; stamp(d.meta); }, false) }),
+        h('span', { class: 'pill', id: 'f-type', 'data-type': t, text: `${TYPES[t]} · ${DIMS[t].join(' × ')}` }),
+        h('span', { id: 'save', class: 'status', text: ro ? (st.open.deleted ? 'In the archive. Restore it from My collateral to edit.' : 'View only') : 'Changes save automatically' })),
+      h('div', { class: 'ed-tools' },
+        tool('Text', 'text', svgI('<path d="M5 6h14M12 6v13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')),
+        tool('Heading', 'heading', svgI('<path d="M6 5v14M18 5v14M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')),
+        tool('Rectangle', 'rect', svgI('<rect x="4" y="6" width="16" height="12" rx="2" fill="currentColor"/>')),
+        tool('Circle', 'ellipse', svgI('<circle cx="12" cy="12" r="7" fill="currentColor"/>')),
+        tool('Logo', 'logo', svgI('<rect x="5" y="5" width="14" height="14" rx="4" fill="currentColor"/>')),
+        h('span', { class: 'sp' }),
+        h('button', { class: 'tb', id: 'undo', title: 'Undo (Ctrl/Cmd+Z)', onclick: undo, disabled: ro }, svgI('<path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -3)"/>')),
+        h('button', { class: 'tb', id: 'redo', title: 'Redo (Ctrl/Cmd+Shift+Z)', onclick: redo, disabled: ro }, svgI('<path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -3)"/>')),
+        h('button', { class: 'tb', title: 'Zoom out', onclick: () => { ed.zoom = Math.max(0.25, ed.zoom / 1.25); paint(); } }, '−'),
+        h('span', { class: 'zoom', id: 'zoom' }),
+        h('button', { class: 'tb', title: 'Zoom in', onclick: () => { ed.zoom = Math.min(4, ed.zoom * 1.25); paint(); } }, '+')),
+      h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { ed.sel = null; exitText(); paint(); } } })),
+    h('aside', { class: 'ed-right', id: 'ed-props' })));
+  new ResizeObserver(() => paintStage()).observe($('ed-stage'));
+}
+
+function paint() {
+  if (!st.open || !st.draft || $('docv').hidden) return;
+  if (!$('ed-stage')) buildEditor();
+  if (ed.drag) return;
+  const ps = livePages(st.draft);
+  if (!ps.find((p) => p.id === ed.pageId)) ed.pageId = ps[0]?.id;
+  if (ed.sel && !selEl()) ed.sel = null;
+  const ro = !canEdit(), max = MAX_PAGES[st.draft.type];
+  const ti = $('f-title'), ci = $('f-client');
+  if (document.activeElement !== ti) ti.value = st.draft.meta.title;
+  if (document.activeElement !== ci) ci.value = st.draft.meta.client;
+  $('undo') && ($('undo').disabled = ro || !ed.undo.length); $('redo') && ($('redo').disabled = ro || !ed.redo.length);
+  if ($('pg-add')) { $('pg-add').disabled = !!(max && ps.length >= max); $('pg-add').title = max && ps.length >= max ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page` : 'Add a page after this one'; }
+  // pages panel
+  $('ed-pages').replaceChildren(...ps.map((p, i) => h('div', { class: 'thumb-pg', 'data-page': p.id, 'aria-current': String(p.id === ed.pageId), draggable: String(!ro), tabindex: 0,
+    onclick: () => { ed.pageId = p.id; ed.sel = null; exitText(); paint(); },
+    ondragstart: (e) => { e.dataTransfer.setData('text/plain', p.id); }, ondragover: (e) => e.preventDefault(),
+    ondrop: (e) => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (id && id !== p.id) movePage(id, p.id); } },
+    h('span', { class: 'num', text: i + 1 }), scaledPage(p, st.draft.type, 150, 110),
+    ro ? null : h('span', { class: 'pgops' },
+      h('button', { title: 'Move up', disabled: i === 0, onclick: (e) => { e.stopPropagation(); pageOp('up', p.id); } }, '↑'),
+      h('button', { title: 'Move down', disabled: i === ps.length - 1, onclick: (e) => { e.stopPropagation(); pageOp('down', p.id); } }, '↓'),
+      h('button', { title: 'Duplicate page', disabled: !!(max && ps.length >= max), onclick: (e) => { e.stopPropagation(); pageOp('dup', p.id); } }, '⧉'),
+      h('button', { title: 'Delete page', disabled: ps.length <= 1, onclick: (e) => { e.stopPropagation(); pageOp('del', p.id); } }, '×')))));
+  paintStage(); paintProps();
+}
+
+function paintStage() {
+  const stage = $('ed-stage'); if (!stage || !st.draft || ed.drag) return;
+  if (ed.editing) return;   // never re-render under the text cursor
+  const page = curPage(); if (!page) return;
+  const [W, H] = DIMS[st.draft.type];
+  const fit = Math.min((stage.clientWidth - 48) / W, (stage.clientHeight - 48) / H);
+  const s = ed.scale = Math.max(0.05, fit * ed.zoom);
+  $('zoom').textContent = `${Math.round(s * 100)}%`;
+  const root = pageNode(page, st.draft.type); root.style.transform = `scale(${s})`; root.id = 'pg-live';
+  const box = h('div', { class: 'pg-box live' }); Object.assign(box.style, { width: `${W * s}px`, height: `${H * s}px` }); box.append(root);
+  stage.replaceChildren(h('div', { class: 'ed-center' }, box));
+  for (const n of root.querySelectorAll('.el')) {
+    const e = page.els.find((x) => x.id === n.dataset.id);
+    if (e?.locked) n.classList.add('locked');
+    n.addEventListener('pointerdown', (ev) => startDrag(ev, e, 'move'));
+    if (e.type === 'text') n.addEventListener('dblclick', () => enterText(e.id));
+  }
+  drawSelection();
+}
+function drawSelection() {
+  const root = $('pg-live'); if (!root) return;
+  root.querySelectorAll('.sel,.guide').forEach((n) => n.remove());
+  const e = selEl(); if (!e) return;
+  const s = ed.scale, box = h('div', { class: `sel${lockedFor(e) || !canEdit() ? ' ro' : ''}` });
+  Object.assign(box.style, { left: `${e.x}px`, top: `${e.y}px`, width: `${e.w}px`, height: `${e.h}px`, borderWidth: `${2 / s}px` });
+  if (canEdit() && !lockedFor(e)) for (const d of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) {
+    const hd = h('span', { class: `hd ${d}`, 'data-dir': d }); Object.assign(hd.style, { width: `${10 / s}px`, height: `${10 / s}px`, borderWidth: `${1.5 / s}px` });
+    hd.addEventListener('pointerdown', (ev) => startDrag(ev, e, d)); box.append(hd);
+  }
+  root.append(box);
+}
+
+// ---------- move / resize with snapping ----------
+function startDrag(ev, e, mode) {
+  if (ed.editing === e.id) return;
+  ev.stopPropagation();
+  const ae = document.activeElement; if (ae && ae !== document.body && ($('ed-props')?.contains(ae) || ae.closest?.('.ed-head'))) ae.blur();
+  if (ed.sel !== e.id) { exitText(); ed.sel = e.id; paintProps(); drawSelection(); }
+  if (!canEdit() || lockedFor(e)) return;
+  ev.preventDefault();
+  ed.drag = { mode, id: e.id, sx: ev.clientX, sy: ev.clientY, o: { x: e.x, y: e.y, w: e.w, h: e.h }, snap: JSON.stringify(st.draft), moved: false };
+  const move = (m) => dragMove(m), up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); dragEnd(); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+}
+function dragMove(m) {
+  const d = ed.drag; if (!d) return;
+  const s = ed.scale, dx = (m.clientX - d.sx) / s, dy = (m.clientY - d.sy) / s;
+  if (!d.moved && Math.abs(dx) + Math.abs(dy) < 2 / s) return;
+  d.moved = true;
+  let { x, y, w, h: hh } = d.o;
+  if (d.mode === 'move') { x += dx; y += dy; }
+  else {
+    if (d.mode.includes('e')) w = Math.max(10, d.o.w + dx);
+    if (d.mode.includes('s')) hh = Math.max(10, d.o.h + dy);
+    if (d.mode.includes('w')) { w = Math.max(10, d.o.w - dx); x = d.o.x + d.o.w - w; }
+    if (d.mode.includes('n')) { hh = Math.max(10, d.o.h - dy); y = d.o.y + d.o.h - hh; }
+  }
+  // snap to page edges/centre and other elements' edges/centres
+  const [W, H] = DIMS[st.draft.type], tol = 6 / s, others = liveEls(curPage()).filter((o) => o.id !== d.id);
+  const tx = [0, W / 2, W, ...others.flatMap((o) => [o.x, o.x + o.w / 2, o.x + o.w])], ty = [0, H / 2, H, ...others.flatMap((o) => [o.y, o.y + o.h / 2, o.y + o.h])];
+  const guides = [];
+  const snapAxis = (pos, size, targets, moveMode, edges) => {
+    for (const [k, off] of edges) { for (const t of targets) if (Math.abs(pos + off - t) < tol) { guides.push([k, t]); return moveMode ? t - off : null; } }
+    return null;
+  };
+  if (d.mode === 'move') {
+    const sx = snapAxis(x, w, tx, true, [['x', 0], ['x', w / 2], ['x', w]]); if (sx != null) x = sx;
+    const sy = snapAxis(y, hh, ty, true, [['y', 0], ['y', hh / 2], ['y', hh]]); if (sy != null) y = sy;
+  } else {
+    if (d.mode.includes('e')) for (const t of tx) if (Math.abs(x + w - t) < tol) { w = t - x; guides.push(['x', t]); break; }
+    if (d.mode.includes('s')) for (const t of ty) if (Math.abs(y + hh - t) < tol) { hh = t - y; guides.push(['y', t]); break; }
+  }
+  d.r = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) };
+  const root = $('pg-live'), n = root.querySelector(`.el[data-id="${d.id}"]`), sel = root.querySelector('.sel');
+  for (const el of [n, sel]) if (el) Object.assign(el.style, { left: `${d.r.x}px`, top: `${d.r.y}px`, width: `${d.r.w}px`, height: `${d.r.h}px` });
+  root.querySelectorAll('.guide').forEach((g) => g.remove());
+  for (const [k, t] of guides) { const g = h('div', { class: 'guide' }); Object.assign(g.style, k === 'x' ? { left: `${t}px`, top: 0, width: `${1 / s}px`, height: `${H}px` } : { top: `${t}px`, left: 0, height: `${1 / s}px`, width: `${W}px` }); root.append(g); }
+}
+function dragEnd() {
+  const d = ed.drag; ed.drag = null;
+  if (!d?.moved || !d.r) return paint();
+  ed.undo.push(d.snap); if (ed.undo.length > 100) ed.undo.shift(); ed.redo = [];
+  setEl(d.id, d.r, null, false);
+}
+
+// ---------- inline text editing ----------
+function enterText(id) {
+  const e = selEl(); if (!e || e.id !== id || !canEdit() || lockedFor(e)) return;
+  const n = $('pg-live')?.querySelector(`.el[data-id="${id}"]`); if (!n) return;
+  snapshot(); ed.editing = id;
+  n.contentEditable = 'plaintext-only'; if (n.contentEditable !== 'plaintext-only') n.contentEditable = 'true';
+  n.classList.add('editing'); n.focus();
+  const r = document.createRange(); r.selectNodeContents(n); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  n.addEventListener('input', () => { const t = n.innerText.replace(/\n$/, ''); const el = st.draft.pages.flatMap((p) => p.els).find((x) => x.id === id); el.props.text = t; stamp(el); edited(); const pt = $('p-text'); if (pt && document.activeElement !== pt) pt.value = t; });
+  n.addEventListener('blur', () => exitText(), { once: true });
+}
+function exitText() { if (!ed.editing) return; ed.editing = null; paint(); }
+
+// ---------- properties panel ----------
+function paintProps() {
+  const box = $('ed-props'); if (!box) return;
+  if (document.activeElement && box.contains(document.activeElement) && document.activeElement.matches('input[type=text],textarea')) return; // keep typing undisturbed
+  const ro = !canEdit(), e = selEl(), page = curPage();
+  const sec = (title, ...kids) => h('div', { class: 'psec' }, h('div', { class: 'ph', text: title }), ...kids);
+  const swatches = (cur, onpick, allowed = SWATCHES) => h('div', { class: 'sw' }, ...allowed.map(([k, v, n]) => h('button', { title: n, 'aria-label': n, 'aria-pressed': String(cur === k), disabled: ro, style: `background:${v}`, onclick: () => onpick(k) })));
+  const num = (label, val, onset, opts = {}) => h('label', { class: 'pn' }, label, h('input', { type: 'number', value: Math.round(val * (opts.mult || 1) * 100) / 100, step: opts.step || 1, min: opts.min, max: opts.max, disabled: ro, onchange: (ev) => onset(Number(ev.target.value) / (opts.mult || 1)) }));
+  if (!e) {
+    const ps = livePages(st.draft);
+    return box.replaceChildren(
+      sec('Page', h('p', { class: 'status', text: `Page ${ps.findIndex((p) => p.id === page.id) + 1} of ${ps.length} · ${DIMS[st.draft.type].join(' × ')} (set by your administrator)` })),
+      sec('Document', h('p', { class: 'status', id: 'd-meta', text: `Owner: ${nameOf(st.open.owner)} · Your access: ${ACCESS[access()]}${st.open.rec ? ` · Last edited by ${nameOf(st.open.rec.updatedBy)}, ${when(st.open.rec.updatedAt)}` : ''}` })),
+      sec('Background', swatches(page.bg, (k) => mutate((d) => { const P = d.pages.find((p) => p.id === page.id); P.bg = k; stamp(P); }))),
+      ro ? sec('Access', h('p', { class: 'status', text: st.open.deleted ? 'This document is in the archive.' : 'You can view this document but not change it.' })) : sec('Tips', h('p', { class: 'status', text: 'Add elements from the toolbar. Double-click text to edit it. Drag to move, use the handles to resize, and hold Shift with the arrow keys for bigger nudges.' })));
+  }
+  const p = e.props, set = (props, history = true) => setEl(e.id, null, props, history);
+  const geo = sec('Position and size', h('div', { class: 'pgrid' }, num('X', e.x, (v) => setEl(e.id, { x: v })), num('Y', e.y, (v) => setEl(e.id, { y: v })), num('W', e.w, (v) => setEl(e.id, { w: Math.max(10, v) })), num('H', e.h, (v) => setEl(e.id, { h: Math.max(10, v) }))));
+  const arrange = sec('Arrange', h('div', { class: 'btns' },
+    h('button', { class: 'pill', disabled: ro, onclick: () => layer(e.id, 1) }, 'Bring forward'), h('button', { class: 'pill', disabled: ro, onclick: () => layer(e.id, -1) }, 'Send back'),
+    h('button', { class: 'pill', disabled: ro, onclick: () => duplicateEl(e.id) }, 'Duplicate'), h('button', { class: 'pill', id: 'p-del', disabled: ro, onclick: () => removeEl(e.id) }, 'Delete')));
+  const lock = admin ? sec('Brand protection', h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'p-lock', checked: !!e.locked, onchange: (ev) => setEl(e.id, { locked: ev.target.checked }) }), 'Locked: team members can’t move, change or delete this')) : null;
+  if (lockedFor(e)) return box.replaceChildren(sec(e.type === 'text' ? 'Text' : e.type === 'logo' ? 'Logo' : 'Shape', h('p', { class: 'status', text: 'Locked by your administrator to protect the brand. You can’t change it.' })));
+  const out = [];
+  if (e.type === 'text') {
+    const t = st.draft.type, isDisplay = p.font === 'display';
+    out.push(sec('Text',
+      h('textarea', { id: 'p-text', class: 'ptext', disabled: ro, rows: 3, onfocus: () => snapshot(), oninput: (ev) => set({ text: ev.target.value }, false) }, p.text),
+      h('label', { class: 'pn wide' }, 'Style', h('select', { id: 'p-style', disabled: ro, onchange: (ev) => set({ style: ev.target.value, ...STYLES[t][ev.target.value] }) }, ...Object.entries(STYLE_NAMES).map(([k, v]) => h('option', { value: k, selected: p.style === k }, v)))),
+      h('div', { class: 'pgrid' },
+        h('label', { class: 'pn' }, 'Font', h('select', { disabled: ro, onchange: (ev) => set({ font: ev.target.value, weight: ev.target.value === 'display' ? 400 : p.weight }) }, h('option', { value: 'display', selected: isDisplay }, 'Karelia'), h('option', { value: 'sans', selected: !isDisplay }, 'Funnel Sans'))),
+        h('label', { class: 'pn' }, 'Weight', h('select', { disabled: ro || isDisplay, title: isDisplay ? 'Karelia has one weight' : '', onchange: (ev) => set({ weight: Number(ev.target.value) }) }, h('option', { value: 400, selected: p.weight !== 500 }, 'Regular'), h('option', { value: 500, selected: p.weight === 500 }, 'Medium'))),
+        num('Size', p.size, (v) => set({ size: Math.min(400, Math.max(6, v)) }), { min: 6, max: 400 }),
+        num('Line', p.lh, (v) => set({ lh: Math.min(3, Math.max(0.8, v)) }), { step: 0.05, min: 0.8, max: 3 }),
+        num('Spacing', p.ls, (v) => set({ ls: Math.min(0.2, Math.max(-0.05, v)) }), { step: 0.005, min: -0.05, max: 0.2 })),
+      h('div', { class: 'seg' }, ...['left', 'center', 'right'].map((a) => h('button', { 'aria-pressed': String((p.align || 'left') === a), disabled: ro, onclick: () => set({ align: a }) }, a[0].toUpperCase() + a.slice(1)))),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!p.upper, disabled: ro, onchange: (ev) => set({ upper: ev.target.checked }) }), 'Capitals')),
+    sec('Colour', swatches(p.color, (k) => set({ color: k }))));
+  } else if (e.type === 'shape') {
+    out.push(sec('Shape', h('div', { class: 'seg' }, ...[['rect', 'Rectangle'], ['ellipse', 'Circle']].map(([k, l]) => h('button', { 'aria-pressed': String(p.shape === k), disabled: ro, onclick: () => set({ shape: k }) }, l))),
+      h('div', { class: 'pgrid' }, num('Corner', p.radius || 0, (v) => set({ radius: Math.max(0, v) }), { min: 0 }), num('Opacity %', p.opacity ?? 1, (v) => set({ opacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 }))),
+    sec('Fill', swatches(p.fill, (k) => set({ fill: k }))));
+  } else if (e.type === 'logo') {
+    out.push(sec('Logo', h('p', { class: 'status', text: 'The official Visibuild mark. Use Blue Charcoal on light backgrounds and Electric Green or White on dark ones.' }),
+      swatches(p.variant, (k) => set({ variant: k }), SWATCHES.filter(([k]) => ['charcoal', 'green', 'white'].includes(k)))));
+  }
+  box.replaceChildren(...out, geo, arrange, lock);
+}
+
+// ---------- keyboard ----------
+document.addEventListener('keydown', (ev) => {
+  if (st.page !== 'doc' || !st.draft || $('preview')) return;
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || ed.editing;
+  const mod = ev.metaKey || ev.ctrlKey;
+  if (mod && ev.key.toLowerCase() === 'z' && !typing) { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
+  if (mod && ev.key.toLowerCase() === 'y' && !typing) { ev.preventDefault(); redo(); return; }
+  if (typing) { if (ev.key === 'Escape' && ed.editing) { document.activeElement.blur(); } return; }
+  const e = selEl(); if (!e) return;
+  if (ev.key === 'Escape') { ed.sel = null; paint(); return; }
+  if (!canEdit() || lockedFor(e)) return;
+  if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); removeEl(e.id); }
+  else if (mod && ev.key.toLowerCase() === 'd') { ev.preventDefault(); duplicateEl(e.id); }
+  else if (ev.key === 'Enter' && e.type === 'text') { ev.preventDefault(); enterText(e.id); }
+  else if (ev.key.startsWith('Arrow')) {
+    ev.preventDefault(); const n = ev.shiftKey ? 10 : 1;
+    setEl(e.id, { x: e.x + (ev.key === 'ArrowLeft' ? -n : ev.key === 'ArrowRight' ? n : 0), y: e.y + (ev.key === 'ArrowUp' ? -n : ev.key === 'ArrowDown' ? n : 0) });
+  }
+});
+
+// ---------- preview ----------
+function preview() {
+  const ps = livePages(st.draft); let i = Math.max(0, ps.findIndex((p) => p.id === ed.pageId));
+  const ov = h('div', { class: 'preview', id: 'preview', tabindex: -1 });
+  const show = () => ov.replaceChildren(
+    scaledPage(ps[i], st.draft.type, innerWidth - 120, innerHeight - 140),
+    h('div', { class: 'pv-bar' }, h('button', { class: 'btn', disabled: i === 0, onclick: () => { i--; show(); } }, 'Previous'), h('span', { text: `${i + 1} / ${ps.length}` }), h('button', { class: 'btn', disabled: i === ps.length - 1, onclick: () => { i++; show(); } }, 'Next'), h('button', { class: 'btn dark', onclick: close }, 'Close')));
+  const key = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight' && i < ps.length - 1) { i++; show(); } if (e.key === 'ArrowLeft' && i > 0) { i--; show(); } };
+  function close() { removeEventListener('keydown', key); ov.remove(); }
+  addEventListener('keydown', key); document.body.append(ov); show(); ov.focus();
+}
+
 // ======================= VIEWS =======================
 function render() {
   const mineLive = [...st.mine.values()].filter((x) => !x.rec.deletedAt);
@@ -710,12 +1178,12 @@ function showDoc() {
   st.page = 'doc'; markDock();
   $('home').hidden = true; $('pagev').hidden = true; $('docv').hidden = false; $('back').hidden = false; st.homeNote = null;
   $('back').lastChild.textContent = st.prevPage && st.prevPage !== 'home' ? POPS[st.prevPage].title : 'Home';
-  renderDoc(true);
+  renderDoc();
 }
 function closeDocState() {
   for (const k of [...subs.keys()]) if (k.startsWith('open:')) unsub(k);
   if (st.pending) save();
-  st.open = null;
+  st.open = null; st.draft = null; ed.editing = null; ed.drag = null;
   $('docv').hidden = true; $('back').hidden = true; $('doc-acts')?.remove();
   if (st.pop === 'share') closePop();
 }
@@ -727,29 +1195,16 @@ function goHome(note) {
   try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch {}
   render();
 }
-function renderDoc(refill = true) {
+function renderDoc() {
   const o = st.open; if (!o || $('docv').hidden) return;
-  const cur = effective(), a = access(), box = $('docv');
-  if (!cur) return box.replaceChildren(h('div', { class: 'empty', text: 'Opening…' }));
-  const built = $('f-title') && $('f-title').dataset.doc === o.id;
-  const c = cur.content, ro = !['owner', 'admin', 'edit'].includes(a) || !!cur.rec.deletedAt;
-  if (refill || !built) {
-    box.replaceChildren(h('div', { class: 'sheet' },
-      h('div', { class: 'meta', id: 'd-meta' }),
-      h('input', { class: 'ttl', id: 'f-title', 'data-doc': o.id, value: c.title, disabled: ro, oninput: edited, 'aria-label': 'Title' }),
-      h('div', { class: 'props' },
-        h('select', { id: 'f-type', disabled: ro, onchange: edited, 'aria-label': 'Collateral type' }, ...Object.entries(TYPES).map(([k, v]) => h('option', { value: k, selected: c.type === k }, v))),
-        h('input', { id: 'f-client', value: c.client || '', disabled: ro, oninput: edited, placeholder: 'Client', 'aria-label': 'Client' })),
-      h('div', { id: 'remote' }),
-      h('div', { class: 'paper' }, h('textarea', { id: 'f-body', disabled: ro, oninput: edited, placeholder: 'Start writing. The visual page editor arrives in Stage 4.', 'aria-label': 'Content' }, c.body || '')),
-      h('span', { id: 'save', class: 'status', text: ro ? (cur.rec.deletedAt ? 'In the archive. Restore it from My collateral to edit.' : 'Read only') : 'Changes save automatically' })));
-  }
-  $('d-meta').replaceChildren(h('span', { text: `Owner: ${nameOf(o.owner)}` }), h('span', { class: 'pill', text: ACCESS[a] }), h('span', { text: `Last edited by ${nameOf(cur.rec.updatedBy)}, ${when(cur.rec.updatedAt)}` }));
-  $('remote').replaceChildren(st.remoteNote ? h('div', { class: 'note' }, `${nameOf(st.remoteNote)} saved changes while you were typing. Your next save replaces theirs. `, h('button', { class: 'pill', onclick: () => { st.pending = false; st.remoteNote = null; clearTimeout(saveTimer); renderDoc(true); } }, 'Show their version')) : '');
+  const a = access();
   $('doc-acts')?.remove();
   $('topact').prepend(h('div', { id: 'doc-acts', class: 'btns' },
-    ['owner', 'admin'].includes(a) && !cur.rec.deletedAt ? h('button', { class: 'btn', id: 'del', onclick: () => archive(true) }, 'Delete') : null,
+    h('button', { class: 'btn', id: 'preview-btn', disabled: !st.draft, onclick: preview }, 'Preview'),
+    ['owner', 'admin'].includes(a) && !o.deleted ? h('button', { class: 'btn', id: 'del', onclick: () => archive(true) }, 'Delete') : null,
     h('button', { class: 'btn dark', id: 'share-btn', onclick: () => st.pop === 'share' ? closePop() : openPop('share') }, 'Share')));
+  if (!st.draft) { $('docv').replaceChildren(h('div', { class: 'empty', text: 'Opening…' })); return; }
+  paint();
   if (st.pop === 'share') refreshPop();
 }
 
