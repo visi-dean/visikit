@@ -159,7 +159,7 @@ body{padding:0;background:var(--shell)}
 .iconbtn:hover{background:var(--navhover)}
 .menu-btn{display:none}
 #theme-btn .sun{display:none}
-:root[data-theme=dark] #theme-btn .sun{display:block}:root[data-theme=dark] #theme-btn .moon{display:none}
+:root[data-vcs-theme=dark] #theme-btn .sun{display:block}:root[data-vcs-theme=dark] #theme-btn .moon{display:none}
 .newbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border:0;border-radius:10px;background:var(--green);color:var(--charcoal);font-weight:600;flex:none}
 .newbtn:hover{filter:brightness(.96)}
 .topbar .chip{justify-self:auto;flex:none}
@@ -586,14 +586,23 @@ async function logAi(prompt, outcome, extra = {}) {
 
 // ======================= FRAME: top bar and sidebar =======================
 const askIn = () => st.askInput || $('q-top');
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  const next = t === 'dark' ? 'light' : 'dark', label = `Switch to ${next} mode`;
+// Claude's frame sets its own light/dark theme on this page. The app's choice is applied as an
+// inline colour scheme (which outranks the frame's stylesheet) and re-applied if the frame changes it.
+const hostTheme = () => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+let userTheme = null;
+function applyTheme() {
+  const t = userTheme || hostTheme(), root = document.documentElement;
+  root.dataset.vcsTheme = t;
+  if (userTheme) root.style.setProperty('color-scheme', t, 'important'); else root.style.removeProperty('color-scheme');
+  const label = `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`;
   $('theme-btn').setAttribute('aria-label', label); $('theme-btn').title = label;
-  try { localStorage.setItem('vcs.theme', t); } catch {}
 }
-{ let t = null; try { t = localStorage.getItem('vcs.theme'); } catch {} setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); }
-$('theme-btn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+function setTheme(t) { userTheme = t; try { localStorage.setItem('vcs.theme', t); } catch {} applyTheme(); }
+try { userTheme = localStorage.getItem('vcs.theme'); } catch {}
+applyTheme();
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+$('theme-btn').onclick = () => setTheme(document.documentElement.dataset.vcsTheme === 'dark' ? 'light' : 'dark');
 function setSide(open) { document.body.classList.toggle('side-open', open); $('scrim').hidden = !open; $('menu-btn').setAttribute('aria-expanded', String(open)); }
 $('menu-btn').onclick = () => setSide(!document.body.classList.contains('side-open'));
 $('scrim').onclick = () => setSide(false);

@@ -114,10 +114,16 @@ function mockRuntime({ uid, people }) {
   ok((await alice.getAttribute('#side [data-nav="home"]', 'aria-current')) === 'page', 'sidebar shows where you are');
   const shellBg = await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor);
   ok(shellBg === 'rgb(244, 245, 245)', 'frame uses the lightest grey');
+  // Claude's frame sets data-theme on the page itself; the button must win over it.
+  await alice.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
   await alice.click('#theme-btn');
-  ok((await alice.evaluate(() => document.documentElement.dataset.theme)) === 'dark' && (await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor)) !== shellBg, 'dark mode button switches the whole app to dark');
+  await alice.evaluate(() => { document.documentElement.dataset.theme = 'light'; });   // frame re-asserts its theme
+  await wait(50);
+  const darkBg = await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor);
+  ok(darkBg === 'rgb(18, 24, 30)' && (await alice.getAttribute('#theme-btn', 'aria-label')) === 'Switch to light mode', 'dark mode button works even while Claude’s frame says light');
   await alice.click('#theme-btn');
-  ok((await alice.evaluate(() => document.documentElement.dataset.theme)) === 'light', 'and back to light');
+  ok((await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor)) === shellBg, 'and back to light');
+  await alice.evaluate(() => { delete document.documentElement.dataset.theme; });
 
   // Create from a card.
   await alice.click('.card[data-type="proposal"]');
@@ -309,7 +315,7 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
-    await alice.click('#theme-btn'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/home-dark.png` }); await alice.click('#theme-btn');
+    await alice.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await alice.click('#theme-btn'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/home-dark.png` }); await alice.click('#theme-btn');
     await openMine(alice, 'Harbour Tower proposal'); await wait(500);
     await alice.click('#pg-live .el[data-type="text"]'); await wait(300);
     await alice.screenshot({ path: `${process.env.SHOTS}/editor.png` });
