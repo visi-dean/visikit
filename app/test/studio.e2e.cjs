@@ -129,6 +129,7 @@ function mockRuntime({ uid, people }) {
   await alice.fill('#ai-in', ''); await alice.keyboard.press('Escape'); await menu(alice, 'home');
   await menu(alice, 'brand'); await alice.waitForSelector('#pg-body .bcard');
   const btabs = await alice.$$eval('#pg-body .tabs .tab', (e) => e.map((x) => x.textContent));
+  ok((await alice.$$('#pg-body .bcard .bdl')).length === 13 && (await alice.$$('#pg-body .bdl button')).length === 26, 'all 13 logo files are shown, each with SVG and PNG downloads');
   await alice.click('#pg-body .tab:has-text("Colour")'); await alice.waitForSelector('#pg-body .bcard:has-text("#29FF7A")');
   await alice.click('#pg-body .tab:has-text("Typography")'); await alice.waitForSelector('#pg-body .trow');
   ok(btabs.length === 5 && !btabs.some((x) => /voice/i.test(x)) && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery and layout (no voice and tone)');

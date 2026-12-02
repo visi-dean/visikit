@@ -228,7 +228,8 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 .mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .bswatch{height:120px;border-bottom:1px solid var(--line)}
 .bswatch.logo{height:150px;display:grid;place-items:center;padding:24px}
-.bswatch.logo img{max-height:70px;max-width:80%;object-fit:contain}
+.bswatch.logo img{max-height:56px;max-width:80%;object-fit:contain}.bswatch.logo.icon img{max-height:64px}
+.bdl{display:flex;gap:6px;margin-top:6px}.bdl .pill{cursor:pointer}
 .bswatch.charcoal{background:#1F2933}.bswatch.white{background:#fff}
 .bfont{font-size:96px;line-height:1;padding:28px 24px;border-bottom:1px solid var(--line)}
 .bcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-top:22px}
@@ -924,15 +925,44 @@ function refreshPage() {
 // and the Brand Guidelines (June 2025) colour sheets. Images are the design system's own files, copied into this app.
 const B = {
   logos: [
-    { src: '/_blob/f584f4ba3e0bb83bff5a62477f49c404', name: 'Lockup, light', ground: 'charcoal', use: 'Default on dark grounds: green icon, white wordmark.' },
-    { src: '/_blob/367236e90f22da15bac88f561d0c3444', name: 'Wordmark, Blue Charcoal', ground: 'white', use: 'On light grounds, when the icon already appears nearby.' },
-    { src: '/_blob/04a05c65faa2393c66b9754668661b3c', name: 'Wordmark, Electric Green', ground: 'charcoal', use: 'On dark grounds only.' },
-    { src: '/_blob/0f099b55121b41ba50ad109b45135688', name: 'Icon, Electric Green', ground: 'charcoal', use: 'Where space is tight on dark grounds: avatars, favicons, slide corners.' },
+    { form: 'lockup', file: 'lockup-electric-green-dark', name: 'Lockup, green and charcoal', src: '/_blob/3ef4173e80c925501bc7862b40b47e81', ground: 'white', use: 'Default on light grounds.' },
+    { form: 'lockup', file: 'lockup-electric-green-light', name: 'Lockup, green and white', src: '/_blob/f584f4ba3e0bb83bff5a62477f49c404', ground: 'charcoal', use: 'Default on dark grounds.' },
+    { form: 'lockup', file: 'lockup-electric-green', name: 'Lockup, all green', src: '/_blob/919c67fd39d2df3ad287239a6f669506', ground: 'charcoal', use: 'On dark grounds.' },
+    { form: 'wordmark', file: 'wordmark-blue-charcoal', name: 'Wordmark, Blue Charcoal', src: '/_blob/367236e90f22da15bac88f561d0c3444', ground: 'white', use: 'On light grounds, when the icon is already nearby.' },
+    { form: 'wordmark', file: 'wordmark-electric-green', name: 'Wordmark, Electric Green', src: '/_blob/04a05c65faa2393c66b9754668661b3c', ground: 'charcoal', use: 'On dark grounds only.' },
+    { form: 'wordmark', file: 'wordmark-white', name: 'Wordmark, white', src: '/_blob/53c1662270978a357dbe500367c1ca74', ground: 'charcoal', use: 'On dark grounds and photography.' },
+    { form: 'wordmark', file: 'wordmark-light-grey', name: 'Wordmark, light grey', src: '/_blob/27cbf429e1af9748ff5a610b99472ffe', ground: 'charcoal', use: 'Subdued, on dark grounds such as footers.' },
+    { form: 'wordmark', file: 'wordmark-black', name: 'Wordmark, black', src: '/_blob/2b5ef32fac8f9142ef2d11408daf4ae4', ground: 'white', use: 'One-colour print only.' },
+    { form: 'icon', file: 'icon-blue-charcoal', name: 'Icon, Blue Charcoal', src: '/_blob/c988f70084c5068581742491012efab6', ground: 'white', use: 'Where space is tight on light grounds.' },
+    { form: 'icon', file: 'icon-electric-green', name: 'Icon, Electric Green', src: '/_blob/0f099b55121b41ba50ad109b45135688', ground: 'charcoal', use: 'Avatars, favicons and slide corners on dark grounds.' },
+    { form: 'icon', file: 'icon-white', name: 'Icon, white', src: '/_blob/9afbe0bd769e573f92df20e08d2d5366', ground: 'charcoal', use: 'On dark grounds and photography.' },
+    { form: 'icon', file: 'icon-light-grey', name: 'Icon, light grey', src: '/_blob/7dd9ab711acb8f54d8e74f2aae6a7ab4', ground: 'charcoal', use: 'Subdued, on dark grounds.' },
+    { form: 'icon', file: 'icon-black', name: 'Icon, black', src: '/_blob/38646eb235cb4b14dc9b624d506bb78b', ground: 'white', use: 'One-colour print only.' },
   ],
   primary: [['Electric Green', '#29FF7A', '41 · 255 · 122', '66 · 0 · 70 · 0', 'PMS 7479 C'], ['Blue Charcoal', '#1F2933', '31 · 41 · 51', '60 · 40 · 30 · 80', 'PMS 7547 C'], ['Charcoal 90%', '#353E47'], ['Charcoal 80%', '#4B545C'], ['Charcoal 20%', '#D2D4D6'], ['Charcoal 10%', '#E9EAEB'], ['White', '#FFFFFF', '255 · 255 · 255', '0 · 0 · 0 · 0']],
   secondary: [['Mid Green', '#006E57', '0 · 110 · 87', '89 · 34 · 72 · 21'], ['Blue', '#4272FF', '66 · 114 · 255', '80 · 50 · 0 · 0'], ['Orange', '#FF7A00', '255 · 122 · 0', '0 · 65 · 100 · 0'], ['Purple', '#BF70FF', '191 · 112 · 255', '30 · 60 · 0 · 0']],
   photos: ['/_blob/57d1e7393823f6fda4767a05fb724b48', '/_blob/05aadca4dc149d3854675aeeef9ca30f', '/_blob/9e77a32768dd2e0ee3dd5f81148916ee', '/_blob/d4c2868108351005b8336a6a355bb95d', '/_blob/16d2f61c67309c8d52e96bbf794028dd', '/_blob/44bb4728de7f9e1a152d4491b27c4560'],
 };
+// Logo downloads: SVG is the stored file byte for byte; PNG is drawn from it on a transparent canvas.
+async function dlLogo(l, fmt, btn) {
+  const was = btn.textContent; btn.disabled = true; btn.textContent = '…';
+  try {
+    const svg = await (await fetch(l.src)).blob();
+    let blob = svg;
+    if (fmt === 'png') {
+      const url = URL.createObjectURL(new Blob([await svg.text()], { type: 'image/svg+xml' }));
+      const im = new Image(); im.src = url; await im.decode();
+      const ratio = (im.naturalWidth || 1) / (im.naturalHeight || 1), W = l.form === 'icon' ? 1200 : 2400, H = Math.round(W / ratio);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H); URL.revokeObjectURL(url);
+      blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    }
+    const filename = `visibuild-${l.file}.${fmt}`, dl = await claude.use('downloads');
+    if (dl) await dl.save({ filename, data: blob });
+    else { const a = h('a', { href: URL.createObjectURL(blob), download: filename }); document.body.append(a); a.click(); a.remove(); }
+    btn.textContent = 'Saved';
+  } catch (e) { btn.textContent = e?.code === 'declined' ? was : 'Try again'; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = was; }, 1500);
+}
 const TABS_B = [['logo', 'Logo'], ['colour', 'Colour'], ['type', 'Typography'], ['imagery', 'Imagery and icons'], ['layout', 'Layout']];
 function brandView() {
   if (!TABS_B.some(([k]) => k === st.tab)) st.tab = 'logo';
@@ -941,7 +971,11 @@ function brandView() {
   const img = (src, alt, cls) => h('img', { src: safeSrc(src) || '', alt, class: cls || '', loading: 'lazy' });
   const out = [];
   if (st.tab === 'logo') {
-    out.push(h('div', { class: 'bgrid' }, ...B.logos.map((l) => h('figure', { class: 'bcard' }, h('div', { class: `bswatch logo ${l.ground}` }, img(l.src, `Visibuild ${l.name}`)), h('figcaption', {}, h('strong', { text: l.name }), h('span', { text: l.use }))))),
+    const card = (l) => h('figure', { class: 'bcard' }, h('div', { class: `bswatch logo ${l.ground} ${l.form}` }, img(l.src, `Visibuild ${l.name}`)),
+      h('figcaption', {}, h('strong', { text: l.name }), h('span', { text: l.use }),
+        h('span', { class: 'bdl' }, h('button', { class: 'pill', onclick: (e) => dlLogo(l, 'svg', e.currentTarget) }, 'SVG'), h('button', { class: 'pill', onclick: (e) => dlLogo(l, 'png', e.currentTarget) }, 'PNG'))));
+    for (const [form, title] of [['lockup', 'Lockups'], ['wordmark', 'Wordmarks'], ['icon', 'Icons']]) out.push(h('h3', { class: 'bh', text: title }), h('div', { class: 'bgrid' }, ...B.logos.filter((l) => l.form === form).map(card)));
+    out.push(h('p', { class: 'status', text: 'SVG is the exact supplied artwork. PNG is the same artwork on a transparent background, 2400px wide for lockups and wordmarks and 1200px square for icons.' }),
       h('div', { class: 'bcols' },
         rules('Which file to use', ['Use the lockup by default. Use the wordmark when the icon already appears nearby, and the icon alone only where space is tight.', 'On light grounds, use the Blue Charcoal lockup, wordmark or icon.', 'On Blue Charcoal or any dark slide, use the light lockup (green icon, white wordmark), the all-green lockup, the white wordmark or the green icon.', 'Use the light grey versions for subdued marks on dark grounds, such as footers. Black versions are for one-colour print only.']),
         rules('Never', ['Never place an Electric Green logo on white or a light surface. It reads at 1.3:1 and fails.', 'Never recolour, stretch, outline, rotate or add effects to a logo. Choose another supplied file instead.', 'Never redraw a mark. Every file is converted exactly from the supplied artwork.'])));
