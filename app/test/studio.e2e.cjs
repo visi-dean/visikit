@@ -126,6 +126,7 @@ function mockRuntime({ uid, people }) {
 
   await alice.click('#back');
   await alice.waitForSelector('#pagev h1:has-text("My collateral")');
+  await alice.waitForSelector('#pg-body .dcard');
   ok((await alice.$$('#pg-body .dcard')).length === 1, 'back from a new document lands on the My collateral page');
   await menu(alice, 'home');
   await alice.waitForSelector('.continue:has-text("Harbour Tower proposal")');
