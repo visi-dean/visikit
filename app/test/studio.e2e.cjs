@@ -17,6 +17,11 @@ const PEOPLE = {
 };
 const store = new Map();   // path -> object
 // Company library seeded as the administrator would publish it.
+// Pricing bands (made-up test figures; the real ones live only in VisiKit's database).
+store.set('config/pricing', { gc: { bands: [{ upTo: 500, rate: 0.05 }, { upTo: null, rate: 0.04 }], minAnnual: 10000 } });
+// Customer Success team (fictional people), as copied from the Team Contact List.
+store.set('team/cs-au', { name: 'Casey Lee', team: 'Customer Success', office: 'Melbourne', region: 'AU', email: 'casey@example.com', phone: '0400 000 000' });
+store.set('team/cs-uk', { name: 'Morgan Price', team: 'Customer Success', office: 'London', region: 'UK', email: 'morgan@example.com', phone: '07000 000000' });
 for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'library.json'), 'utf8')))) store.set(`library/${k}`, v);
 const violations = [];
 
@@ -77,16 +82,19 @@ function mockRuntime({ uid, people }) {
     search: async (s) => Object.keys(people).filter((i) => people[i].name.toLowerCase().includes(s.toLowerCase())).map(prof),
   };
   const db = { doc, collection: (p) => q(p) };
-  const sample = { json: async (prompt) => ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample = { json: async (prompt) => prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
   // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
   const granted = new Set();
   const mcp = { callTool: async (server, tool) => {
     if (server === 'Notion' && tool === 'notion-get-self') { granted.add(server); return { payload: { workspace: { name: 'Test workspace' }, user: { name: people[uid].name } } }; }
+    if (server === 'HubSpot' && tool === 'search_crm_objects') return { payload: { results: [{ id: 501, properties: { name: 'Mirvac', domain: 'mirvac.com', country: 'Australia', hs_logo_url: '' } }], urlTemplate: 'https://app.hubspot.com/contacts/1/record/0-2/{id}?utm_source=x' } };
+    if (server === 'HubSpot' && tool === 'search_communications') return { payload: { results: [{ objectTypeName: 'Note', createdAt: '2026-11-02T00:00:00Z', detail: { summary: 'Site teams chase defects on paper; handover packs take weeks.' } }] } };
     if (server === 'HubSpot') throw { code: 'server_not_connected', server, message: 'not connected' };
     throw { code: 'not_in_manifest', message: 'no' };
   } };
   const permissions = { state: async (n) => (granted.has(String(n).replace('mcp:', '')) ? 'granted' : 'prompt'), request: async () => ({}), manage: async () => {} };
-  window.claude = { use: async (n) => ({ user, db, desktop: null, sample, mcp, permissions }[n] ?? null) };
+  const assets = { upload: async (blob) => ({ id: 'a1', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PC9zdmc+', sizeBytes: blob.size, contentType: blob.type }) };
+  window.claude = { use: async (n) => ({ user, db, desktop: null, sample, mcp, permissions, assets }[n] ?? null) };
 }
 
 (async () => {
@@ -134,8 +142,24 @@ function mockRuntime({ uid, people }) {
     await alice.selectOption('#region', sel);
   }
   ok((await alice.getAttribute('#aud-home [data-aud="external"]', 'aria-checked')) === 'true', 'Home has an external / internal toggle, on External by default');
-  await alice.click('#aud-home [data-aud="internal"]'); await alice.click('.card[data-type="one_pager"]'); await alice.waitForSelector('#c-title');
-  ok((await alice.getAttribute('#aud-create [data-aud="internal"]', 'aria-checked')) === 'true' && !(await alice.$('#c-client')), 'Internal carries into Create and skips the client field');
+  // Clicking a collateral card brings in Scratch and Template; everything underneath drops away.
+  await alice.click('.card[data-type="pitch_deck"]'); await alice.waitForSelector('#choice.open'); await wait(600);
+  {
+    const sel = await alice.locator('.card[data-type="pitch_deck"]').boundingBox(), opts = await alice.$$eval('#choice .card', (e) => e.map((x) => { const r = x.getBoundingClientRect(); return { k: x.dataset.choice, x: r.x, y: r.y, w: r.width } }));
+    const ask = await alice.locator('#ask').boundingBox(), vh = alice.viewportSize().height;
+    ok(opts.length === 2 && opts[0].k === 'scratch' && opts[1].k === 'template' && Math.abs(opts[0].x - (sel.x + sel.width + 16)) < 4 && sel.width === 150 && Math.abs(opts[1].x - (opts[0].x + opts[0].w + 16)) < 3 && Math.abs(opts[0].y - sel.y) < 4, 'clicking Pitch deck brings Scratch and Template cards in to its right');
+    ok(ask.y > vh && (await alice.$eval('#home-recent', (e) => e.hidden || e.getBoundingClientRect().y > innerHeight)) && (await alice.$eval('#home-aud', (e) => e.getBoundingClientRect().y)) > vh, 'the toggle, AI prompt and recent files drop off the bottom of the screen');
+    ok((await alice.$$eval('#cards > .card.away', (e) => e.map((x) => getComputedStyle(x).opacity))).every((o) => +o < .1), 'the other collateral cards are covered');
+  }
+  await alice.keyboard.press('Escape'); await wait(700);
+  ok(!(await alice.$('#choice')) && (await alice.locator('#ask').boundingBox()).y < alice.viewportSize().height, 'Escape puts everything back');
+  await alice.click('#aud-home [data-aud="internal"]'); await alice.click('.card[data-type="one_pager"]'); await alice.waitForSelector('#choice.open');
+  ok((await alice.textContent('#choice [data-choice="template"] small')).includes('No internal templates'), 'Template follows the switch: no internal one-pager templates yet');
+  await alice.click('#choice [data-choice="template"]'); await alice.waitForSelector('#tflow.in #tlist');
+  ok((await alice.textContent('#tlist')).includes('No internal one-pager templates yet') && (await alice.isVisible('#tf-scratch')), 'Template opens the list below the cards, filtered by the switch');
+  await alice.keyboard.press('Escape'); await wait(400);
+  await alice.click('#new-btn'); await alice.waitForSelector('#c-title');
+  ok(!(await alice.$('#c-client')), 'Internal skips the client field');
   await alice.click('#aud-create [data-aud="external"]'); await alice.waitForSelector('#c-client');
   ok(true, 'switching back to External brings the client field back');
   await menu(alice, 'home');
@@ -196,7 +220,7 @@ function mockRuntime({ uid, people }) {
   await alice.evaluate(() => { delete document.documentElement.dataset.theme; });
 
   // Create from a card.
-  await alice.click('.card[data-type="proposal"]');
+  await alice.click('#new-btn'); await alice.waitForSelector('#c-title'); await alice.click('.type:has-text("Proposal")');
   await alice.waitForSelector('#pagev:not([hidden]) #c-title');
   ok((await alice.textContent('.type[aria-pressed="true"]')).includes('Proposal'), 'card opens the Create page with its type chosen');
   ok(!(await alice.$('#side [data-nav="account"]')), 'account lives in the profile chip, not the menu');
@@ -343,6 +367,32 @@ function mockRuntime({ uid, people }) {
   ok(true, 'prompt searches collateral');
   await alice.fill('#prompt', ''); await alice.keyboard.press('Escape');
 
+  // Template flow on Home: pick a template below the cards, answer the questions, land in the editor.
+  await alice.click('.card[data-type="proposal"]'); await alice.waitForSelector('#choice.open');
+  await alice.click('#choice [data-choice="template"]'); await alice.waitForSelector('#tlist .tpick:has-text("Client proposal")');
+  ok(!(await alice.$('#tq')), 'templates show first, questions come after picking one');
+  await alice.click('#tlist .tpick:has-text("Client proposal")');   await alice.waitForSelector('#tq #q-client');
+  ok((await alice.$$('#tq .q')).length >= 6 && (await alice.$('#q-modules')) && (await alice.$('#q-security')), 'picking a proposal template brings down its questions');
+  await alice.click('#tq-go'); await alice.waitForSelector('#tq-missing');
+  ok(/Client name, Type, Stage, HubSpot link, Client logo/.test(await alice.textContent('#tq-missing')), 'client, type, stage, HubSpot link and logo are required');
+  ok((await alice.$$eval('#q-ctype option', (e) => e.map((x) => x.textContent))).includes('Head contractor'), 'Type uses the region’s language (Australia: head contractor)');
+  await alice.fill('#q-client', 'Mirvac'); await alice.selectOption('#q-ctype', 'head'); await alice.click('#q-stage [data-v="pilot"]');
+  await alice.click('#hs-find'); await alice.waitForSelector('#tq .ins');
+  ok((await alice.inputValue('#q-hubspot')).endsWith('/record/0-2/501') && (await alice.textContent('#tq .ins')).includes('Paper defect lists') && (await alice.textContent('#tq .ins')).includes('Slow handover'), 'Find in HubSpot links the company and drafts issues and challenges from its activities');
+  await alice.setInputFiles('#tq input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
+  await alice.waitForSelector('#q-logo img');
+  ok(true, 'a logo can be dropped or chosen, with a preview');
+  await alice.click('#proj-add'); await alice.fill('#q-projects .proj input[aria-label="Project 1 name"]', 'Harbourside');
+  await alice.fill('#q-projects .proj input[type=date] >> nth=0', '2027-03-01'); await alice.fill('#q-projects .proj input[type=date] >> nth=1', '2028-06-30');
+  await alice.waitForSelector('#q-cs option:has-text("Casey Lee")', { state: 'attached' });
+  ok(!(await alice.$('#q-cs option:has-text("Morgan Price")')), 'CS / account lead lists the region’s Customer Success team');
+  await alice.selectOption('#q-cs', 'cs-au'); await alice.fill('#q-turnover', '100'); await alice.press('#q-turnover', 'Tab'); await alice.waitForSelector('#tq-fee');
+  ok((await alice.textContent('#tq-fee')).includes('$50,000'), 'turnover works out the annual fee from Core product pricing');
+  await alice.click('#tq-go'); await alice.waitForSelector('#pg-live');
+  ok((await alice.inputValue('#f-title')) === 'Client proposal for Mirvac' && (await liveText(alice)).includes('Harbourside'), 'the answers fill the template and open the editor');
+  ok(!!(await alice.$('#pg-live .el[data-type="image"] img[alt="Mirvac logo"]')), 'the client logo replaces the logo box on the cover');
+  await alice.click('#back');
+
   // Library: browse templates, create from one with details filled in, insert a library page.
   await menu(alice, 'library');
   await alice.waitForSelector('#pg-body .tab:has-text("Proposals")');
@@ -404,6 +454,10 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
+    await alice.click('.card[data-type="proposal"]'); await wait(800); await alice.screenshot({ path: `${process.env.SHOTS}/choice.png` });
+    await alice.click('#choice [data-choice="template"]'); await wait(900); await alice.screenshot({ path: `${process.env.SHOTS}/tlist.png` });
+    await alice.click('#tlist .tpick'); await wait(900); await alice.screenshot({ path: `${process.env.SHOTS}/tq.png` });
+    await alice.keyboard.press('Escape'); await wait(600);
     if (!(await alice.isVisible('#side [data-nav="kb"][data-tab="messaging"]'))) await alice.click('.ngrp[data-grp="messaging"] .ngh'); await alice.click('#side [data-nav="kb"][data-tab="messaging"]'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/kb.png` });
     await menu(dean, 'reports'); await dean.waitForSelector('#pg-body .rtile'); await wait(300); await dean.screenshot({ path: `${process.env.SHOTS}/reports.png` });
     await menu(alice, 'brand'); await alice.click('#pg-body .tab:has-text("Colour")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-colour.png` });
