@@ -124,6 +124,14 @@ function mockRuntime({ uid, people }) {
   await alice.click('#pg-body .tab:has-text("Colour")'); await alice.waitForSelector('#pg-body .bcard:has-text("#29FF7A")');
   await alice.click('#pg-body .tab:has-text("Typography")'); await alice.waitForSelector('#pg-body .trow');
   ok(btabs.length === 5 && !btabs.some((x) => /voice/i.test(x)) && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery and layout (no voice and tone)');
+  {
+    const kbItems = await alice.$$eval('#side [data-nav="kb"]', (e) => e.map((x) => x.textContent));
+    await alice.click('#side [data-nav="kb"][data-tab="personas"]'); await alice.waitForSelector('#pg-body .kb-src');
+    const href = await alice.getAttribute('#pg-body .kb-src', 'href'), first = await alice.$eval('#pg-body', (b) => b.firstElementChild.className);
+    ok(['Messaging framework', 'Tone of voice', 'Personas'].every((n) => kbItems.includes(n)) && href.startsWith('https://app.notion.com/') && first === 'kb-src' && (await alice.textContent('#pagev h1')) === 'Personas' && (await alice.$$('#pg-body .kb-sec')).length >= 2 && (await alice.getAttribute('#side [data-tab="personas"]', 'aria-current')) === 'page', 'brand knowledge pages are listed under Brand assets, each with its source link at the top and a summary below');
+    await alice.click('#side [data-nav="kb"][data-tab="tone"]'); await alice.waitForSelector('#pg-body .kb-note');
+    ok((await alice.textContent('#pg-body')).includes('empty'), 'an empty source page says so instead of inventing a summary');
+  }
   await menu(alice, 'connectors'); await alice.waitForSelector('#pg-body .conn');
   const conns = await alice.$$eval('#pg-body .conn h3', (e) => e.map((x) => x.textContent));
   ok(['Claude', 'Branded Asset Creator', 'Notion', 'HubSpot'].every((n) => conns.includes(n)) && (await alice.textContent('#pg-body')).includes('Planned') && (await alice.$$('#pg-body .conn .clogo')).length === 4 && (await alice.textContent('#pg-body .conn:has-text("Branded Asset Creator") .cstate')) === 'Online' && (await alice.textContent('#pg-body .conn:has-text("Notion") .cstate')) === 'Not connected' && (await alice.textContent('#pg-body .conn:has-text("Claude") .chealth')) === 'Working', 'Connectors are cards with a logo, what is connected, online or offline, and whether it works');
@@ -341,6 +349,7 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
+    await alice.click('#side [data-nav="kb"][data-tab="messaging"]'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/kb.png` });
     await menu(alice, 'brand'); await alice.click('#pg-body .tab:has-text("Colour")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-colour.png` });
     await alice.click('#pg-body .tab:has-text("Typography")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-type.png` });
     await menu(alice, 'connectors'); await wait(300); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/connectors.png` }); await menu(alice, 'home');
