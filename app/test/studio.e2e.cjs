@@ -137,6 +137,9 @@ function mockRuntime({ uid, people }) {
   const btabs = await alice.$$eval('#pg-body .tabs .tab', (e) => e.map((x) => x.textContent));
   ok((await alice.$$('#pg-body .bcard .bdl')).length === 13 && (await alice.$$('#pg-body .bdl button')).length === 26, 'all 13 logo files are shown, each with SVG and PNG downloads');
   await alice.click('#pg-body .tab:has-text("Colour")'); await alice.waitForSelector('#pg-body .bcard:has-text("#29FF7A")');
+  await alice.evaluate(() => { window.__copied = null; navigator.clipboard.writeText = async (t) => { window.__copied = t; }; });
+  await alice.click('#pg-body .bcard:has-text("Electric Green") .hexcopy');
+  ok((await alice.evaluate(() => window.__copied)) === '#29FF7A' && (await alice.textContent('#pg-body .bcard:has-text("Electric Green") .hexcopy i')) === 'Copied', 'clicking a HEX code copies it');
   await alice.click('#pg-body .tab:has-text("Typography")'); await alice.waitForSelector('#pg-body .trow');
   ok(btabs.length === 5 && !btabs.some((x) => /voice/i.test(x)) && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery and layout (no voice and tone)');
   {

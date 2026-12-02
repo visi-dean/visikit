@@ -221,7 +221,7 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 .cpulls{margin:0;font-size:12.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
 .bh{margin:8px 0 12px;font-size:16px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
-.bgrid.sw{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.bgrid.swatches{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .bgrid.two{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
 .bcard{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--canvas);display:grid}
 .bcard{align-content:start}
@@ -232,6 +232,11 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 .bswatch.logo{height:150px;display:grid;place-items:center;padding:24px}
 .bswatch.logo img{max-height:56px;max-width:80%;object-fit:contain}.bswatch.logo.icon img{max-height:64px}
 .bdl{display:flex;gap:6px;margin-top:6px}.bdl .pill{cursor:pointer}
+button.bswatch{display:block;width:100%;border:0;border-bottom:1px solid var(--line);padding:0;cursor:copy;border-radius:0}
+.hexcopy{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:2px 6px;margin:0 -6px;border-radius:6px;color:inherit;font:inherit;cursor:copy;width:max-content}
+.hexcopy:hover,.hexcopy:focus-visible{background:var(--card)}
+.hexcopy i{font-style:normal;font-family:"Funnel Sans",system-ui,sans-serif;font-size:11px;font-weight:600;color:var(--soft);opacity:0;transition:opacity .15s}
+.hexcopy:hover i,.hexcopy:focus-visible i,.hexcopy.done i{opacity:1}.hexcopy.done i{color:var(--ok)}
 .bswatch.charcoal{background:#1F2933}.bswatch.white{background:#fff}
 .bfont{font-size:96px;line-height:1;padding:28px 24px;border-bottom:1px solid var(--line)}
 .bcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-top:22px}
@@ -997,6 +1002,17 @@ async function dlLogo(l, fmt, btn) {
   } catch (e) { btn.textContent = e?.code === 'declined' ? was : 'Try again'; }
   setTimeout(() => { btn.disabled = false; btn.textContent = was; }, 1500);
 }
+// Click a swatch or its HEX code to copy the code.
+async function copyHex(hex, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(hex); ok = true; } catch {
+    try { const t = h('textarea', { style: 'position:fixed;opacity:0' }); t.value = hex; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch {}
+  }
+  if (!btn) return;
+  const lab = btn.querySelector('i'); lab.textContent = ok ? 'Copied' : 'Select and copy'; btn.classList.toggle('done', ok);
+  if (!ok) { const r = document.createRange(); r.selectNodeContents(btn.querySelector('span')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  clearTimeout(btn._t); btn._t = setTimeout(() => { lab.textContent = 'Copy'; btn.classList.remove('done'); }, 1400);
+}
 const TABS_B = [['logo', 'Logo'], ['colour', 'Colour'], ['type', 'Typography'], ['imagery', 'Imagery and icons'], ['layout', 'Layout']];
 function brandView() {
   if (!TABS_B.some(([k]) => k === st.tab)) st.tab = 'logo';
@@ -1014,9 +1030,9 @@ function brandView() {
         rules('Which file to use', ['Use the lockup by default. Use the wordmark when the icon already appears nearby, and the icon alone only where space is tight.', 'On light grounds, use the Blue Charcoal lockup, wordmark or icon.', 'On Blue Charcoal or any dark slide, use the light lockup (green icon, white wordmark), the all-green lockup, the white wordmark or the green icon.', 'Use the light grey versions for subdued marks on dark grounds, such as footers. Black versions are for one-colour print only.']),
         rules('Never', ['Never place an Electric Green logo on white or a light surface. It reads at 1.3:1 and fails.', 'Never recolour, stretch, outline, rotate or add effects to a logo. Choose another supplied file instead.', 'Never redraw a mark. Every file is converted exactly from the supplied artwork.'])));
   } else if (st.tab === 'colour') {
-    const sw = ([n, hex, rgb, cmyk, pms]) => h('figure', { class: 'bcard' }, h('div', { class: 'bswatch', style: `background:${hex}` }), h('figcaption', {}, h('strong', { text: n }), h('span', { class: 'mono', text: hex }), rgb ? h('span', { text: `RGB ${rgb}` }) : null, cmyk ? h('span', { text: `CMYK ${cmyk}` }) : null, pms ? h('span', { text: pms }) : null));
-    out.push(h('h3', { class: 'bh', text: 'Primary: Electric Green on Blue Charcoal' }), h('div', { class: 'bgrid sw' }, ...B.primary.map(sw)),
-      h('h3', { class: 'bh', text: 'Secondary accents' }), h('div', { class: 'bgrid sw' }, ...B.secondary.map(sw)),
+    const sw = ([n, hex, rgb, cmyk, pms]) => h('figure', { class: 'bcard' }, h('button', { class: 'bswatch', style: `background:${hex}`, title: `Copy ${hex}`, 'aria-label': `Copy ${n} ${hex}`, onclick: (e) => copyHex(hex, e.currentTarget.parentElement.querySelector('.hexcopy')) }), h('figcaption', {}, h('strong', { text: n }), h('button', { class: 'hexcopy mono', title: 'Click to copy', onclick: (e) => copyHex(hex, e.currentTarget) }, h('span', { text: hex }), h('i', { text: 'Copy' })), rgb ? h('span', { text: `RGB ${rgb}` }) : null, cmyk ? h('span', { text: `CMYK ${cmyk}` }) : null, pms ? h('span', { text: pms }) : null));
+    out.push(h('h3', { class: 'bh', text: 'Primary: Electric Green on Blue Charcoal' }), h('div', { class: 'bgrid swatches' }, ...B.primary.map(sw)),
+      h('h3', { class: 'bh', text: 'Secondary accents' }), h('div', { class: 'bgrid swatches' }, ...B.secondary.map(sw)),
       h('div', { class: 'bcols' },
         rules('How to use colour', ['Lead with Electric Green for energy and action, and Blue Charcoal for depth.', 'Use Mid Green, Blue, Orange and Purple as accents for charts, graphic blocks and illustration.', 'Keep any one page to Electric Green, Blue Charcoal and at most two secondary colours.', 'Set body copy in charcoal on white or light grey. Captions and metadata use the muted grey.']),
         rules('Contrast rules', ['Never set Electric Green text on a light surface. On light, use Mid Green for links and text actions.', 'Never set Blue, Orange or Purple as text on light surfaces.', 'Status colours always travel with a word or an icon, never colour alone.', 'Every text and background pair holds at least 4.5:1, in light and dark.'])));
