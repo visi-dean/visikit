@@ -228,8 +228,6 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 .bicons{display:flex;gap:18px;margin:4px 0 12px}
 .bicons figure{margin:0;display:grid;justify-items:start;gap:6px;font-size:13px;color:var(--soft)}
 .bicons img{height:28px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
-.bquotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
-.bquotes blockquote{margin:0;padding:22px;border-radius:18px;background:var(--charcoal);color:#fff;font:400 26px/1.15 "Karelia","Funnel Sans",sans-serif;letter-spacing:-.01em}
 .bspace{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;border:1px solid var(--line);border-radius:18px;padding:20px}
 .bspace div{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--soft)}
 .bspace i{display:block;background:var(--green);border-radius:3px}
@@ -860,7 +858,7 @@ const B = {
   secondary: [['Mid Green', '#006E57', '0 · 110 · 87', '89 · 34 · 72 · 21'], ['Blue', '#4272FF', '66 · 114 · 255', '80 · 50 · 0 · 0'], ['Orange', '#FF7A00', '255 · 122 · 0', '0 · 65 · 100 · 0'], ['Purple', '#BF70FF', '191 · 112 · 255', '30 · 60 · 0 · 0']],
   photos: ['/_blob/57d1e7393823f6fda4767a05fb724b48', '/_blob/05aadca4dc149d3854675aeeef9ca30f', '/_blob/9e77a32768dd2e0ee3dd5f81148916ee', '/_blob/d4c2868108351005b8336a6a355bb95d', '/_blob/16d2f61c67309c8d52e96bbf794028dd', '/_blob/44bb4728de7f9e1a152d4491b27c4560'],
 };
-const TABS_B = [['logo', 'Logo'], ['colour', 'Colour'], ['type', 'Typography'], ['imagery', 'Imagery and icons'], ['voice', 'Voice and tone'], ['layout', 'Layout']];
+const TABS_B = [['logo', 'Logo'], ['colour', 'Colour'], ['type', 'Typography'], ['imagery', 'Imagery and icons'], ['layout', 'Layout']];
 function brandView() {
   if (!TABS_B.some(([k]) => k === st.tab)) st.tab = 'logo';
   const tabs = h('div', { class: 'tabs', style: 'padding:0 0 18px' }, ...TABS_B.map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; refreshPage(); } }, l)));
@@ -895,12 +893,6 @@ function brandView() {
         h('div', { class: 'bsec' }, h('h3', { text: 'Brand icons' }),
           h('div', { class: 'bicons' }, h('figure', {}, img('/_blob/ffb4d9ae928c9f8b7f4d44bad7cc2b26', 'Visibuild arrow'), h('figcaption', { text: 'Arrow: bullets, steps and pointers' })), h('figure', {}, img('/_blob/e80d211fbad6eacb479a856b0b732ff6', 'Visibuild check'), h('figcaption', { text: 'Check: checklists and tick tiles' }))),
           h('ul', { class: 'brules' }, ...['Use only these brand icons, in the pixel-step style of the Visibuild icon. Never draw, trace or substitute icons, and never use arrow characters from a font.', 'Icons are single-ink Blue Charcoal. For another colour, use the icon as a mask with a brand colour behind it.', 'Keep the proportions: size icons by width.'].map((t) => h('li', { text: t }))))));
-  } else if (st.tab === 'voice') {
-    out.push(h('div', { class: 'bquotes' }, ...['From spreadsheets to site-wide visibility.', 'Commissioning confidence.', 'Quality at scale.', 'Built for complex projects.'].map((q) => h('blockquote', { text: q }))),
-      h('div', { class: 'bcols' },
-        rules('Brand principles', ['Four pillars: empathy (people first), momentum (create a movement), clarity (communicate effectively), innovation (always advancing).', 'Personality: intelligent, future-focused, approachable, witty, charged with passion, energetic, no nonsense.', 'Choose the simpler layout. Remove elements before adding them.']),
-        rules('How we write', ['Write like a smart, passionate colleague, not a press release. Lead with the problem, then the product.', 'Be specific: “32 active data centre projects” beats “many projects”.', 'Australian English, dates DD/MM/YYYY, sentence case, no em dashes, no hashtags, no emoji.', 'Say “Visibuild” or “the platform”, never “our solution”, “the tool” or “our software”.', 'Use real construction language: ITPs, punch lists, commissioning, defect management, handover, site visibility.', 'Avoid filler: leverage, synergy, seamlessly, robust, scalable, unlock, game-changer, cutting-edge, holistic, best-in-class.']),
-        rules('Tone by audience', ['Builders and contractors: practical, respectful of their time.', 'Project and site managers: clear and process-aware.', 'Enterprise: confident and outcome-focused, still human.', 'Developers: precise, no fluff.'])));
   } else if (st.tab === 'layout') {
     out.push(h('div', { class: 'bspace' }, ...[4, 8, 12, 16, 24, 32, 48, 64, 96].map((n, i) => h('div', {}, h('i', { style: `width:${n}px;height:${n}px` }), h('span', { text: `space-${i + 1} · ${n}px` })))),
       h('div', { class: 'bcols' },

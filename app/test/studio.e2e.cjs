@@ -122,7 +122,7 @@ function mockRuntime({ uid, people }) {
   const btabs = await alice.$$eval('#pg-body .tabs .tab', (e) => e.map((x) => x.textContent));
   await alice.click('#pg-body .tab:has-text("Colour")'); await alice.waitForSelector('#pg-body .bcard:has-text("#29FF7A")');
   await alice.click('#pg-body .tab:has-text("Typography")'); await alice.waitForSelector('#pg-body .trow');
-  ok(btabs.length === 6 && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery, voice and layout');
+  ok(btabs.length === 5 && !btabs.some((x) => /voice/i.test(x)) && (await alice.$('#side .nh:has-text("Brand assets")')) && (await alice.textContent('#pg-body')).includes('Karelia'), 'Brand guidelines (under Brand assets) has tabs for logo, colour, type, imagery and layout (no voice and tone)');
   await menu(alice, 'connectors'); await alice.waitForSelector('#pg-body .conn');
   const conns = await alice.$$eval('#pg-body .conn h3', (e) => e.map((x) => x.textContent));
   ok(['Claude', 'Branded Asset Creator', 'Notion', 'HubSpot'].every((n) => conns.includes(n)) && (await alice.textContent('#pg-body')).includes('Planned'), 'Connectors page lists each source, what it provides and its real status');
