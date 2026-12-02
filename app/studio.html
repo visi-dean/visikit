@@ -310,6 +310,13 @@ body.doc-mode .tb-center{display:none}
 @media(max-width:1180px){.offices{display:none}}
 @media(max-width:700px){.tb-center{position:static;transform:none;margin-left:auto}}
 @media(max-width:560px){.region select{max-width:92px}}
+.cdot{width:9px;height:9px;border-radius:50%;flex:none;margin-right:4px;background:var(--icon);box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent)}
+.cdot.online{background:light-dark(#16a34a,var(--green));box-shadow:0 0 0 3px light-dark(rgba(22,163,74,.18),rgba(41,255,122,.18))}
+.cdot.partial{background:var(--orange);box-shadow:0 0 0 3px rgba(255,122,0,.18)}
+.cdot.offline{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
+.cdot.checking{animation:cdot 1.2s ease-in-out infinite}
+@keyframes cdot{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.cdot.checking{animation:none}}
 /* full pages */
 .pagev{--pad:clamp(16px,3vw,36px);padding:var(--pad) var(--pad) 110px;display:grid;justify-items:start}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
@@ -428,7 +435,7 @@ body.doc-mode .tb-center{display:none}
   <button class="nv" data-nav="mine"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="2.5" width="13" height="16" rx="3" opacity=".45"/><rect x="4" y="5.5" width="13" height="16" rx="3"/></svg><span>My files</span><b class="badge" id="nav-mine" hidden></b></button>
   <button class="nv" data-nav="shared"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2.5 19.2c0-3.3 2.9-5.7 6.5-5.7s6.5 2.4 6.5 5.7c0 .9-.7 1.3-1.5 1.3H4c-.8 0-1.5-.4-1.5-1.3Z"/><circle cx="17" cy="8.5" r="2.8" opacity=".45"/></svg><span>Shared with me</span><b class="badge" id="nav-shared" hidden></b></button>
   <button class="nv" data-nav="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4" opacity=".45"/><rect x="3" y="13" width="8" height="8" rx="2.4" opacity=".45"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg><span>Library</span></button>
-  <button class="nv" data-nav="connectors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><span>Connectors</span></button>
+  <button class="nv" data-nav="connectors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><span>Connectors</span><i class="cdot checking" id="conn-dot" role="img" aria-label="Checking connectors"></i></button>
   <div class="nh">Collateral</div>
   <button class="nv" data-nav="mine" data-tab="all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>All files</span></button>
   <button class="nv" data-nav="mine" data-tab="pitch_deck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><span>Pitch decks</span></button>
@@ -545,8 +552,9 @@ async function boot() {
   purgeExpired(me.id);
   render();
   { const r = location.hash.slice(1); if (ROUTES.includes(r)) go(r); }
-  claude.use('sample').then((s) => { sampler = s; });
-  claude.use('mcp').then((m) => { mcp = m; if (st.page === 'connectors') refreshPage(); });
+  claude.use('sample').then((s) => { sampler = s; connLight(); });
+  claude.use('mcp').then((m) => { mcp = m; for (const n of Object.keys(CONNS)) if (!st.conn[n] || st.conn[n].label === 'Unavailable') checkConn(n, false); if (st.page === 'connectors') refreshPage(); });
+  loadLib().then(connLight).catch(() => { st.libErr = true; connLight(); });
   const desk = await claude.use('desktop');
   if ((await desk?.install?.state().catch(() => 'unavailable')) === 'available') install = desk.install;
 }
@@ -1181,6 +1189,18 @@ const CONNS = {
 };
 const SETTINGS_URL = 'https://claude.ai/settings/connectors';
 st.conn = {};
+// Sidebar light: green when every connector is online, amber when one isn't connected yet, red when one is offline.
+function connLight() {
+  const el = $('conn-dot'); if (!el) return;
+  const nP = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'page').length : 0;
+  const states = { Claude: sampler ? 'online' : 'offline', 'Branded Asset Creator': st.libErr ? 'offline' : !st.lib ? 'checking' : nP ? 'online' : 'offline' };
+  for (const n of Object.keys(CONNS)) states[n] = st.conn[n]?.state || 'checking';
+  const v = Object.values(states), on = v.filter((x) => x === 'online').length;
+  const tone = v.includes('offline') ? 'offline' : v.includes('checking') ? 'checking' : on === v.length ? 'online' : 'partial';
+  const off = Object.entries(states).filter(([, x]) => x !== 'online').map(([n]) => n);
+  const label = tone === 'online' ? 'All connectors are connected and working' : tone === 'checking' ? 'Checking connectors…' : `${on} of ${v.length} connected. Not connected: ${off.join(', ')}`;
+  el.className = `cdot ${tone}`; el.setAttribute('aria-label', label); el.parentElement.title = label;
+}
 async function checkConn(name, ask) {
   const c = CONNS[name];
   if (!mcp) { st.conn[name] = { state: 'offline', label: 'Unavailable', health: 'Connectors can’t be used in this view. Open VisiKit in the Claude app or at claude.ai.' }; return refreshPage(); }
@@ -1207,9 +1227,11 @@ async function checkConn(name, ask) {
     }[e?.code] || ['offline', 'Offline', `${name} returned an error${e?.message ? `: ${String(e.message).slice(0, 120)}` : ''}`, 'retry'];
     st.conn[name] = { state: m[0], label: m[1], health: m[2], fix: m[3] };
   }
+  connLight();
   if (st.page === 'connectors') refreshPage();
 }
 function connectorsView() {
+  setTimeout(connLight);
   if (!st.lib && !st.libErr) loadLib().then(() => { if (st.page === 'connectors') refreshPage(); }).catch(() => { st.libErr = true; if (st.page === 'connectors') refreshPage(); });
   for (const n of Object.keys(CONNS)) if (!st.conn[n] || (st.conn[n].label === 'Unavailable' && mcp)) { st.conn[n] = { state: 'checking', label: 'Checking…', health: 'Checking the connection' }; checkConn(n, false); }
   const all = st.lib ? [...st.lib.values()] : [], nP = all.filter((r) => r.kind === 'page').length, nT = all.filter((r) => r.kind === 'template').length;
