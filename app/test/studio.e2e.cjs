@@ -16,6 +16,8 @@ const PEOPLE = {
   u_dean: { name: 'Dean (Admin)', level: 'admin' },
 };
 const store = new Map();   // path -> object
+// Company library seeded as the administrator would publish it.
+for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'library.json'), 'utf8')))) store.set(`library/${k}`, v);
 const violations = [];
 
 // Mirrors the rules declared at publish (see app/README.md).
@@ -99,6 +101,7 @@ function mockRuntime({ uid, people }) {
   const pickText = async (p, match) => { await p.click(`#pg-live .el[data-type="text"]:has-text("${match}")`); await p.waitForSelector('#p-text'); };
   const editText = async (p, match, text) => { await pickText(p, match); await p.fill('#p-text', text); };
   const liveText = (p) => p.evaluate(() => document.querySelector('#pg-live')?.textContent || '');
+  const openMine = async (p, title) => { await menu(p, 'mine'); await p.click(`#pg-body .dcard:has-text("${title}")`); await p.waitForSelector('#pg-live'); };
   const pageItems = (p) => p.$$eval('#pg-body .dcard .t', (els) => els.map((e) => e.textContent));
 
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
@@ -167,8 +170,11 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector('#pg-body .dcard');
   ok((await alice.$$('#pg-body .dcard')).length === 1, 'back from a new document lands on the My collateral page');
   await menu(alice, 'home');
-  await alice.waitForSelector('.continue:has-text("Harbour Tower proposal")');
-  ok((await alice.textContent('#mine-count')) === '1', 'home shows a continue button and the document count');
+  await alice.waitForSelector('#mine-count:not([hidden])');
+  ok((await alice.textContent('#mine-count')) === '1' && !(await alice.$('.continue')), 'home shows the document count and no Continue button');
+  const askBox = await alice.locator('#ask').boundingBox(), cardsBox = await alice.locator('#cards').boundingBox();
+  ok(Math.abs(askBox.width - cardsBox.width) < 2 && askBox.y > cardsBox.y + cardsBox.height, 'AI prompt sits under the cards at their full width');
+  ok(!(await alice.$('#dock #prompt')), 'AI prompt is no longer in the bottom menu');
 
   // Bob sees nothing.
   await bob.waitForSelector('.card');
@@ -176,7 +182,7 @@ function mockRuntime({ uid, people }) {
   ok((await pageItems(bob)).length === 0, 'colleague sees nothing before sharing (Shared is a full page)');
 
   // Share as viewer via the share pop-out.
-  await alice.click('.continue'); await alice.waitForSelector('#share-btn');
+  await openMine(alice, 'Harbour Tower proposal');
   await alice.click('#share-btn'); await alice.waitForSelector('#share-q');
   await alice.selectOption('#share-perm', 'view');
   await alice.fill('#share-q', 'Bob'); await alice.click('#hits .row:has-text("Bob Reyes")');
@@ -228,7 +234,7 @@ function mockRuntime({ uid, people }) {
   await dean.click('#back');
   await alice.click('#chip'); await alice.waitForSelector('#pagev h1:has-text("Account")');
   ok(!(await alice.$('.way:has-text("All company collateral")')), 'team members have no company view');
-  await menu(alice, 'home'); await alice.click('.continue'); await alice.waitForSelector('#share-btn');
+  await openMine(alice, 'Harbour Tower proposal (Alice)');
 
   // Remove Bob.
   await alice.click('#share-btn'); await alice.waitForSelector('#pop-body .person button');
@@ -238,8 +244,8 @@ function mockRuntime({ uid, people }) {
   ok((await bob.textContent('#resume')).includes('removed'), 'colleague is taken home with a notice when access is removed');
 
   // AI create.
-  await alice.keyboard.press('Escape'); await alice.click('#back');
-  await alice.waitForSelector('#home:not([hidden])'); await alice.mouse.move(640, 840);
+  await alice.keyboard.press('Escape'); await menu(alice, 'home');
+  await alice.waitForSelector('#home:not([hidden])');
   await alice.fill('#prompt', 'Intro presentation for Lendlease, a Tier 1 builder');
   await alice.waitForSelector('#pop-body .row:has-text("Ask AI")');
   await alice.press('#prompt', 'Enter');
@@ -258,8 +264,32 @@ function mockRuntime({ uid, people }) {
   ok(true, 'prompt searches collateral');
   await alice.fill('#prompt', ''); await alice.keyboard.press('Escape');
 
+  // Library: browse templates, create from one with details filled in, insert a library page.
+  await menu(alice, 'library');
+  await alice.waitForSelector('#pg-body .tab:has-text("Proposals")');
+  await alice.click('#pg-body .tab:has-text("Proposals")');
+  await alice.waitForSelector('#pg-body .tcard:has-text("Client proposal")');
+  ok((await alice.$$('#pg-body .dcard:not(.tcard)')).length === 3, 'Library page lists the template and its three pages with previews');
+  await alice.click('#pg-body .tcard:has-text("Client proposal")');
+  await alice.waitForSelector('#t-client');
+  await alice.fill('#t-client', 'Lendlease'); await alice.fill('#t-project', 'Barangaroo South');
+  await alice.click('#t-go'); await alice.waitForSelector('#pg-live');
+  ok((await alice.$$('.thumb-pg')).length === 3, 'creating from the template copies all of its pages');
+  const coverText = await liveText(alice);
+  ok(coverText.includes('Barangaroo South') && !/\[Proposed project\]/i.test(coverText), 'template placeholders are filled from the details step');
+  ok((await alice.inputValue('#f-title')).includes('Lendlease'), 'title defaults to the template name for the client');
+  await alice.click('#tab-lib'); await alice.waitForSelector('#ed-lib .libpg');
+  await alice.click('#ed-lib .libpg:has-text("What is Visibuild") button:has-text("Insert")');
+  await wait(200);
+  ok((await alice.$$('.thumb-pg')).length === 4, 'a library page can be inserted into the document from the editor');
+  const libStore = JSON.stringify(store.get('library/prop-intro'));
+  ok(libStore === JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'library.json'), 'utf8'))['prop-intro']), 'using library pages never changes the originals');
+  await alice.click('#pg-live .el[data-type="image"]').catch(() => {});
+  await alice.click('#back');
+
   // Delete → archive → restore.
-  await alice.click('.continue'); await alice.waitForSelector('#del');
+  await openMine(alice, 'Tier 1 builder introduction');
+  await alice.waitForSelector('#del');
   const title = await alice.inputValue('#f-title');
   await alice.click('#del'); await alice.waitForSelector('#home:not([hidden])');
   await menu(alice, 'mine'); await alice.click('.tab:has-text("Archive")');
@@ -277,7 +307,7 @@ function mockRuntime({ uid, people }) {
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
     await alice.screenshot({ path: `${process.env.SHOTS}/home.png` });
-    await alice.click('.continue'); await alice.waitForSelector('#pg-live'); await wait(500);
+    await openMine(alice, 'Harbour Tower proposal'); await wait(500);
     await alice.click('#pg-live .el[data-type="text"]'); await wait(300);
     await alice.screenshot({ path: `${process.env.SHOTS}/editor.png` });
     await alice.click('#mark');

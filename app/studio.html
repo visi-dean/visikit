@@ -32,7 +32,7 @@ button{cursor:pointer}
 .back{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:none;font-weight:500;color:var(--soft);padding:6px 8px;border-radius:10px}
 .back:hover{color:var(--ink);background:var(--card)}
 .stage{display:grid;place-items:center;padding:24px 16px 200px}
-.hero{text-align:center;display:grid;gap:26px;justify-items:center}
+.hero{text-align:center;display:grid;gap:22px;justify-items:center}
 h1{margin:0;font-size:clamp(24px,3vw,30px);line-height:1.08;letter-spacing:-.02em;font-weight:600}
 h1 span{display:block;color:var(--mute)}
 .cards{display:grid;grid-template-columns:repeat(4,150px);gap:10px}
@@ -64,13 +64,14 @@ h1 span{display:block;color:var(--mute)}
 /* dock */
 .dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 32px));transform:translateX(-50%);background:var(--dock);border-radius:36px;box-shadow:0 0 0 4px var(--ring),0 40px 80px -30px rgba(0,0,0,.35),0 8px 24px -12px rgba(0,0,0,.15);padding:14px;z-index:20;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .dock.away{transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none}
+.home-ask{width:630px;max-width:100%;height:58px;box-shadow:0 12px 30px -22px rgba(31,41,51,.5)}
 .ask{display:flex;align-items:center;gap:10px;height:52px;border-radius:99px;background:var(--pill);border:1px solid color-mix(in srgb,var(--line),var(--icon) 15%);padding:0 8px 0 18px}
 .ask svg{flex:none;color:var(--soft)}
 .ask input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
 .ask input::placeholder{color:var(--icon)}
 .ask .go{border:0;background:var(--ink);color:var(--canvas);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .ask:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--focus),transparent 40%)}
-.items{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;gap:4px;margin-top:12px}
+.items{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;gap:4px}
 .it{border:0;background:none;display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:14px;color:var(--icon);font-size:12.5px;font-weight:500}
 .it svg{width:26px;height:26px}
 .it:hover,.it[aria-pressed=true]{color:var(--ink)}
@@ -129,6 +130,16 @@ h1 span{display:block;color:var(--mute)}
 .person select{border:1px solid var(--line);background:var(--canvas);border-radius:10px;padding:6px 8px}
 .ai{margin:4px 8px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);display:grid;gap:8px}
 .ai p{margin:0}
+.libpg{display:grid;gap:6px;justify-items:center;padding:8px;border-radius:12px;background:var(--card);cursor:grab}
+.libpg-b{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;font-size:12px;font-weight:500}
+.ed-lh .seg button{padding:5px 10px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 8px}
+.tplc{border:1px solid var(--line);background:var(--canvas);border-radius:16px;padding:8px;display:grid;gap:6px;text-align:left;justify-items:start}
+.tplc:hover{border-color:var(--soft)}
+.tplc .prev,.tplsel .prev{height:auto;background:var(--card);border-radius:10px;padding:8px;width:100%;display:grid;place-items:center}
+.tplc strong{font-size:13px;line-height:1.25}
+.tplc .m,.tplsel .m{font-size:12px;color:var(--soft);display:block}
+.tplsel{display:grid;grid-template-columns:140px 1fr auto;gap:12px;align-items:center}
 /* full pages */
 .pagev{padding:14px max(4vw,16px) 230px;display:grid;justify-items:center}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
@@ -160,9 +171,12 @@ h1 span{display:block;color:var(--mute)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
 .panel{border:1px solid var(--line);border-radius:22px;padding:14px 10px;display:grid;gap:6px}
 .pagev .empty{border:1px dashed var(--line);border-radius:20px}
+/* editor: full-bleed while a document is open */
+body.doc-mode{padding:0}
+body.doc-mode .canvas{border-radius:0;min-height:100svh}
 /* editor */
 .docv:has(.ed){padding:0;display:block}
-.ed{display:grid;grid-template-columns:200px minmax(0,1fr) 284px;height:calc(100svh - 86px);border-top:1px solid var(--line);margin-top:12px}
+.ed{display:grid;grid-template-columns:196px minmax(0,1fr) 272px;height:calc(100svh - 74px);border-top:1px solid var(--line);margin-top:12px}
 .ed-left{border-right:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
 .ed-lh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
 .ed-pages{overflow:auto;padding:0 12px 140px;display:grid;gap:10px;align-content:start}
@@ -175,7 +189,7 @@ h1 span{display:block;color:var(--mute)}
 .pgops button:disabled{opacity:.35}
 .pg-box{position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(31,41,51,.18);flex:none}
 .pg-root{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
-.el{position:absolute;white-space:pre-wrap;overflow-wrap:break-word;user-select:none;-webkit-user-select:none}
+.el{position:absolute;white-space:pre-wrap;overflow-wrap:break-word;user-select:none;-webkit-user-select:none;box-sizing:border-box}
 .ed-main{display:grid;grid-template-rows:auto auto 1fr;min-height:0;min-width:0}
 .ed-head{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;flex-wrap:wrap}
 .ed-title{font:600 20px/1.2 Inter,sans-serif;border:0;background:none;outline:none;min-width:120px;flex:1 1 200px;color:var(--ink)}
@@ -221,7 +235,7 @@ h1 span{display:block;color:var(--mute)}
 .note{border-left:3px solid var(--warn);padding:8px 12px;background:var(--card);border-radius:0 12px 12px 0;font-size:14px}
 .topact{justify-self:end;display:flex;gap:8px;align-items:center}
 .topact .btn{min-height:36px;padding:7px 16px}
-@media(max-width:700px){.cards{grid-template-columns:repeat(2,150px)}.stage{padding-bottom:230px}.items{grid-template-columns:repeat(2,1fr) auto repeat(2,1fr)}.plus{width:72px;margin:0}.it span{font-size:11px}.it .lg{display:none}.it .sm{display:inline}.chip span{display:none}.chip{padding:3px}.types{grid-template-columns:1fr}}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,150px)}.home-ask{width:310px}.stage{padding-bottom:230px}.items{grid-template-columns:repeat(2,1fr) auto repeat(2,1fr)}.plus{width:72px;margin:0}.it span{font-size:11px}.it .lg{display:none}.it .sm{display:inline}.chip span{display:none}.chip{padding:3px}.types{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -241,6 +255,11 @@ h1 span{display:block;color:var(--mute)}
         <button class="card" data-type="one_pager"><div class="art"><div class="pg op2"></div><div class="pg op"><div class="blk"></div><i style="width:70%"></i><div class="row"><span></span><span></span><span></span></div><i style="width:50%"></i></div></div>One-pager</button>
         <button class="card" data-pop="mine"><div class="art"><div class="pg rc a"></div><div class="pg rc b"></div><div class="pg rc c"><b>Your work</b><i></i><i style="width:70%"></i></div><span class="count" id="mine-count" hidden></span></div>My collateral</button>
       </div>
+      <form class="ask home-ask" id="ask" autocomplete="off">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="prompt" placeholder="Describe what you need, or search your collateral" aria-label="Ask AI or search">
+    <button class="go" id="go" type="submit" aria-label="Send" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </form>
       <div id="resume"></div>
     </div>
   </section>
@@ -250,11 +269,6 @@ h1 span{display:block;color:var(--mute)}
 </main>
 
 <nav class="dock" id="dock" aria-label="Main menu">
-  <form class="ask" id="ask" autocomplete="off">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="prompt" placeholder="Ask AI, or search collateral and actions" aria-label="Ask AI or search">
-    <button class="go" id="go" type="submit" aria-label="Send" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-  </form>
   <div class="items">
     <button class="it" data-pop="home" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.5.4.8 1 .8 1.7v8.6a2.4 2.4 0 0 1-2.4 2.4H5.3a2.4 2.4 0 0 1-2.4-2.4v-8.6c0-.7.3-1.3.8-1.7Z"/><rect x="11" y="14" width="2" height="5" rx="1" fill="var(--dock)"/></svg><span>Home</span></button>
     <button class="it" data-pop="mine" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="2.5" width="13" height="16" rx="3" opacity=".45"/><rect x="4" y="5.5" width="13" height="16" rx="3"/></svg><span class="lg">My collateral</span><span class="sm">Mine</span></button>
@@ -339,9 +353,9 @@ async function boot() {
 }
 function gate(title, msg) {
   $('headline').replaceChildren(title, h('span', { text: msg }));
-  $('cards').hidden = true; $('dock').classList.add('away');
+  $('cards').hidden = true; $('ask').hidden = true; $('dock').classList.add('away');
 }
-function ungate() { $('headline').replaceChildren('Create Visibuild collateral', h('span', { text: 'decks, proposals and one‑pagers' })); $('cards').hidden = false; }
+function ungate() { $('headline').replaceChildren('Create Visibuild collateral', h('span', { text: 'decks, proposals and one‑pagers' })); $('cards').hidden = false; $('ask').hidden = false; }
 
 async function ensureKeys() {
   const ref = db.doc(`data/users/${me.id}/keys`);
@@ -371,14 +385,14 @@ async function decode(owner, snap, grant, docId = snap.id) {
 }
 async function onMine(q) { const items = await Promise.all(q.docs.map((d) => decode(me.id, d))); st.mine = new Map(items.map((i) => [i.id, i])); render(); }
 
-async function createDoc({ type = 'pitch_deck', title = '', client = '', project = '', body = '' } = {}) {
+async function createDoc({ type = 'pitch_deck', title = '', client = '', project = '', body = '', pages = null, template = null } = {}) {
   const id = crypto.randomUUID(), now = Date.now();
   const { key, raw } = await newDocKey();
   await db.doc(`escrow/${me.id}/k/${id}`).set({ key: raw, createdAt: now });
   await db.doc(`escrow/${me.id}`).set({ updatedAt: now });
   st.keys.set(`${me.id}/${id}`, key);
   const t0 = title.trim() || `Untitled ${TYPES[type].toLowerCase()}`;
-  const content = mirror({ type, meta: { title: t0, client, project, ts: now }, pages: starterPages(type, { title: t0, client, body }) });
+  const content = mirror({ type, meta: { title: t0, client, project, ts: now, ...(template ? { template } : {}) }, pages: pages || starterPages(type, { title: t0, client, body }) });
   await db.doc(`docs/${me.id}/d/${id}`).set({ ...(await seal(key, content)), createdAt: now, createdBy: me.id, updatedAt: now, updatedBy: me.id, deletedAt: null, purgeAfter: null });
   closePop(); openDoc(me.id, id);
   return id;
@@ -524,15 +538,15 @@ hint.addEventListener('click', () => revealDock());
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && st.pop) { closePop(); return; }
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); revealDock(); $('prompt').focus(); }
+  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); if (st.page !== 'home') go('home'); $('prompt').focus(); }
 });
 for (const b of dock.querySelectorAll('[data-pop]')) b.addEventListener('click', () => go(b.dataset.pop));
-for (const c of document.querySelectorAll('.card')) c.addEventListener('click', () => c.dataset.type ? (st.ctype = c.dataset.type, go('create')) : go(c.dataset.pop));
+for (const c of document.querySelectorAll('.card')) c.addEventListener('click', () => c.dataset.type ? (st.ctype = c.dataset.type, st.tpl = null, go('create')) : go(c.dataset.pop));
 $('mark').onclick = () => go('home');
 $('chip').onclick = () => go('account');
 $('back').onclick = () => go(st.prevPage || 'home');
 addEventListener('hashchange', () => { const r = location.hash.slice(1); if (ROUTES.includes(r) && r !== st.page) go(r); });
-document.addEventListener('pointerdown', (e) => { if (st.pop && !$('pop').contains(e.target) && !dock.contains(e.target) && !e.target.closest('.card,.chip,.topact')) closePop(); });
+document.addEventListener('pointerdown', (e) => { if (st.pop && !$('pop').contains(e.target) && !dock.contains(e.target) && !e.target.closest('.card,.chip,.topact,.home-ask')) closePop(); });
 
 // ======================= PROMPT: search + AI =======================
 $('prompt').addEventListener('input', () => { const v = $('prompt').value.trim(); $('go').hidden = !v; st.ai = null; if (v) openPop('ask'); else if (st.pop === 'ask') closePop(); else refreshPop(); });
@@ -615,7 +629,15 @@ function openPop(name) {
   p.hidden = false; placePop();
   revealDock(); refreshPop();
 }
-function placePop() { const r = dock.getBoundingClientRect(); const bottom = innerHeight - r.top + 14; $('pop').style.bottom = `${bottom}px`; $('pop').style.maxHeight = `${Math.max(260, r.top - 90)}px`; }
+function placePop() {
+  const pop = $('pop');
+  if (st.pop === 'ask' && !$('ask').closest('[hidden]')) {   // results drop down from the home prompt
+    const r = $('ask').getBoundingClientRect();
+    Object.assign(pop.style, { top: `${r.bottom + 10}px`, bottom: 'auto', maxHeight: `${Math.max(240, innerHeight - r.bottom - 40)}px` }); return;
+  }
+  const r = dock.getBoundingClientRect();
+  Object.assign(pop.style, { top: 'auto', bottom: `${innerHeight - r.top + 14}px`, maxHeight: `${Math.max(260, r.top - 90)}px` });
+}
 addEventListener('resize', () => { if (st.pop) placePop(); });
 function closePop() {
   st.pop = null; $('pop').hidden = true;
@@ -672,12 +694,41 @@ function refreshPage() {
     if (list.length) return showDocs(body, list, (x) => h('span', { class: 'pill', text: PERMS[x.perm] }));
     body.replaceChildren(...([h('div', { class: 'empty' }, h('strong', { text: 'Nothing shared with you yet' }), 'When a colleague shares collateral with you, it appears here with their name and your access.')]));
   } else if (P === 'create') body.replaceChildren(...createView());
-  else if (P === 'library') body.replaceChildren(h('div', { class: 'tabs', style: 'padding:0 0 12px' }, h('button', { class: 'tab', 'aria-pressed': 'true' }, 'Templates'), h('button', { class: 'tab', 'aria-pressed': 'false', onclick: (e) => { e.target.parentNode.childNodes.forEach((t) => t.setAttribute('aria-pressed', String(t === e.target))); $('lib-empty').replaceChildren(h('strong', { text: 'No company assets yet' }), admin ? 'Approved photography, logos, icons and graphics are added in Admin Studio (coming in Stage 5).' : 'Your administrator adds approved photography, logos and graphics here.'); } }, 'Company assets')),
-    h('div', { class: 'empty', id: 'lib-empty' }, h('strong', { text: 'No templates published yet' }), admin ? 'You’ll publish templates, pages and components from Admin Studio (Stage 5). Until then, people start from scratch or with AI.' : 'Your administrator publishes approved templates here. Until then, start from scratch or with AI.'));
+  else if (P === 'library') {
+    if (!st.lib) { body.replaceChildren(h('div', { class: 'empty', text: 'Loading the company library…' })); loadLib().then(refreshPage).catch(() => body.replaceChildren(h('div', { class: 'empty', text: 'The library could not be loaded. Check your connection and try again.' }))); return; }
+    if (!TYPES[st.tab]) st.tab = 'pitch_deck';
+    const tabsEl = h('div', { class: 'tabs', style: 'padding:0 0 14px' }, ...Object.entries(TYPES_PL).map(([k, v]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; refreshPage(); } }, `${v} ${libTemplates(k).length + libPages(k).length ? '' : ''}`)));
+    const tpls = libTemplates(st.tab), pgs = libPages(st.tab);
+    const cats = [...new Set(pgs.map((r) => r.category))];
+    body.replaceChildren(tabsEl,
+      h('div', { class: 'sec', style: 'padding:0 0 8px', text: `Templates (${tpls.length})` }),
+      tpls.length ? h('div', { class: 'grid' }, ...tpls.map((t) => h('div', { class: 'dcard tcard', role: 'button', tabindex: 0, onclick: () => { st.ctype = t.type; st.tpl = t.key; go('create'); } },
+        h('div', { class: 'prev' }, libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 186, 136) : null),
+        h('div', { class: 'dinfo' }, h('span', { class: 't', text: t.name }), h('span', { class: 'pill', text: `${t.pages.length} page${t.pages.length > 1 ? 's' : ''}` }), h('span', { class: 'm', text: t.description || '' }))))) : h('div', { class: 'empty', text: 'No templates published for this type yet.' }),
+      h('div', { class: 'sec', style: 'padding:22px 0 8px', text: `Pages (${pgs.length})` }),
+      ...(pgs.length ? cats.flatMap((c) => [h('div', { class: 'ph', style: 'padding:10px 0 8px', text: c }), h('div', { class: 'grid' }, ...pgs.filter((r) => r.category === c).map((r) => h('div', { class: 'dcard' },
+        h('div', { class: 'prev' }, libThumb(r, 186, 136)), h('div', { class: 'dinfo' }, h('span', { class: 't', text: r.name }), h('span'), h('span', { class: 'm', text: `From ${r.source || 'the company library'} · version ${r.version}` })))))]) : [h('div', { class: 'empty', text: 'No library pages for this type yet.' })]),
+      h('p', { class: 'status', style: 'padding-top:18px', text: 'Insert library pages into a document from the Library tab in the editor. Templates and pages are managed by your administrator; using them never changes the originals.' }));
+  }
   else if (P === 'account') body.replaceChildren(...accountView());
 }
 function statusPill(x) { return x.content?.exported ? h('span', { class: 'pill done', text: 'Exported' }) : h('span', { class: 'pill', text: 'In progress' }); }
 
+function templatePicker(t) {
+  if (!st.lib) { loadLib().then(() => { if (st.page === 'create') refreshPage(); }).catch(() => {}); return h('div', { class: 'ways' }, h('div', { class: 'way' }, h('span', { text: 'Loading templates…' }))); }
+  const tpls = libTemplates(t);
+  if (!tpls.length) return h('div', { class: 'ways' }, h('div', { class: 'way' }, h('strong', { text: 'No templates published yet' }), h('span', { text: 'Approved templates will appear here once your administrator publishes them.' })));
+  const chosen = tpls.find((x) => x.key === st.tpl);
+  if (!chosen) return h('div', { class: 'tpls' }, ...tpls.map((x) => h('button', { class: 'tplc', 'data-tpl': x.key, onclick: () => { st.tpl = x.key; refreshPage(); } },
+    h('span', { class: 'prev' }, libPage(x.pages[0]) ? libThumb(libPage(x.pages[0]), 150, 100) : null), h('strong', { text: x.name }), h('span', { class: 'm', text: `${x.pages.length} page${x.pages.length > 1 ? 's' : ''}` }))));
+  const ti = h('input', { class: 'field', id: 't-title', placeholder: chosen.name }), cl = h('input', { class: 'field', id: 't-client', placeholder: 'e.g. Acme Construction' }), pr = h('input', { class: 'field', id: 't-project', placeholder: 'e.g. Harbour Tower' });
+  const make = async (e, skip) => { e.target.disabled = true; try { await createFromTemplate(chosen, skip ? {} : { title: ti.value, client: cl.value, project: pr.value }); } catch { e.target.disabled = false; } };
+  return h('div', { class: 'form tpl-form' },
+    h('div', { class: 'tplsel' }, h('span', { class: 'prev' }, libPage(chosen.pages[0]) ? libThumb(libPage(chosen.pages[0]), 120, 80) : null), h('div', {}, h('strong', { text: chosen.name }), h('span', { class: 'm', text: chosen.description || '' })), h('button', { class: 'pill', onclick: () => { st.tpl = null; refreshPage(); } }, 'Change')),
+    h('p', { class: 'status', text: 'Add the basics and we’ll fill them into the template. Anything left blank stays as a [placeholder] to complete in the editor.' }),
+    h('label', {}, 'Client', cl), h('label', {}, 'Project', pr), h('label', {}, 'Title', ti),
+    h('div', { class: 'btns' }, h('button', { class: 'btn dark', id: 't-go', onclick: (e) => make(e, false) }, 'Create from template'), h('button', { class: 'btn', id: 't-skip', onclick: (e) => make(e, true) }, 'Skip and open')));
+}
 function createView() {
   const t = st.ctype;
   const title = h('input', { class: 'field', id: 'c-title', placeholder: `e.g. ${{ pitch_deck: 'Harbour Tower pitch', proposal: 'Quality management proposal', one_pager: 'Visibuild for subcontractors' }[t]}` });
@@ -685,13 +736,13 @@ function createView() {
   const go = h('button', { class: 'btn dark', id: 'c-go', onclick: async (e) => { e.target.disabled = true; await createDoc({ type: t, title: title.value, client: client.value }); } }, `Create ${TYPES[t].toLowerCase()}`);
   return [h('div', { class: 'cgrid' }, h('div', { class: 'panel' },
     h('div', { class: 'sec', text: 'Collateral type' }),
-    h('div', { class: 'types' }, ...Object.entries(TYPES).map(([k, v]) => h('button', { class: 'type', 'aria-pressed': String(k === t), onclick: () => { st.ctype = k; refreshPage(); } }, h('span', { class: `thumb ${k}` }, h('i')), v))),
+    h('div', { class: 'types' }, ...Object.entries(TYPES).map(([k, v]) => h('button', { class: 'type', 'aria-pressed': String(k === t), onclick: () => { st.ctype = k; st.tpl = null; refreshPage(); } }, h('span', { class: `thumb ${k}` }, h('i')), v))),
     h('div', { class: 'sec', text: 'Start from scratch' }),
     h('div', { class: 'form' }, h('label', {}, 'Title', title), h('label', {}, 'Client', client), h('div', { class: 'btns' }, go))), h('div', { class: 'panel' },
     h('div', { class: 'sec', text: 'Start from a template' }),
-    h('div', { class: 'ways' }, h('div', { class: 'way' }, h('strong', { text: 'No templates published yet' }), h('span', { text: 'Approved templates will appear here once your administrator publishes them.' }))),
+    templatePicker(t),
     h('div', { class: 'sec', text: 'Or describe it' }),
-    h('div', { class: 'ways' }, h('button', { class: 'way', onclick: () => { closePop(); revealDock(); $('prompt').focus(); } }, h('strong', { text: 'Create with AI' }), h('span', { text: 'Describe what you need in the box below and AI picks the right type.' })))))
+    h('div', { class: 'ways' }, h('button', { class: 'way', onclick: () => { go('home'); $('prompt').focus(); } }, h('strong', { text: 'Create with AI' }), h('span', { text: 'Describe what you need on the home screen and AI picks the right type.' })))))
   ];
 }
 function accountView() {
@@ -818,15 +869,32 @@ const livePages = (c) => c.pages.filter((p) => !p.del).sort((a, b) => (a.ord ?? 
 const liveEls = (p) => p.els.filter((e) => !e.del).sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
 
 // ======================= RENDERER (editor, thumbnails, preview, export later) =======================
+// Colours are brand swatch keys; library pages converted from the design system may carry exact hex values.
+const col = (v, d) => HEX[v] || (typeof v === 'string' && /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(v) ? v : d);
+// Only images from this app's own asset store or inline image data are ever shown.
+const safeSrc = (v) => (typeof v === 'string' && (/^\/_blob\/[0-9a-f]{32}$/.test(v) || /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : null);
+const safeGrad = (v) => (typeof v === 'string' && v.length < 600 && /^(linear|radial)-gradient\([^;{}<>"'\\]*\)$/.test(v) && !/url/i.test(v) ? v : null);
+const safeFilter = (v) => (typeof v === 'string' && /^((grayscale|opacity|brightness|contrast|saturate)\([0-9.]+%?\)\s*)+$/.test(v) ? v : null);
 function elNode(e) {
   const n = h('div', { class: 'el', 'data-id': e.id, 'data-type': e.type });
   Object.assign(n.style, { left: `${e.x}px`, top: `${e.y}px`, width: `${e.w}px`, height: `${e.h}px` });
   const p = e.props || {};
   if (e.type === 'text') {
-    Object.assign(n.style, { fontFamily: FAMILY[p.font] || FAMILY.sans, fontWeight: p.font === 'display' ? 400 : p.weight, fontSize: `${p.size}px`, lineHeight: p.lh, letterSpacing: `${p.ls || 0}em`, color: HEX[p.color] || HEX.charcoal, textAlign: p.align || 'left', textTransform: p.upper ? 'uppercase' : 'none' });
+    Object.assign(n.style, { fontFamily: FAMILY[p.font] || FAMILY.sans, fontWeight: p.font === 'display' ? 400 : p.weight, fontStyle: p.italic ? 'italic' : 'normal', fontSize: `${p.size}px`, lineHeight: p.lh, letterSpacing: `${p.ls || 0}em`, color: col(p.color, HEX.charcoal), textAlign: p.align || 'left', textTransform: p.upper ? 'uppercase' : 'none' });
     n.textContent = p.text || '';
   } else if (e.type === 'shape') {
-    Object.assign(n.style, { background: HEX[p.fill] || HEX.c10, borderRadius: p.shape === 'ellipse' ? '50%' : `${p.radius || 0}px`, opacity: p.opacity ?? 1 });
+    Object.assign(n.style, { background: p.fill === 'none' ? 'transparent' : col(p.fill, HEX.c10), backgroundImage: safeGrad(p.gradient) || 'none', borderRadius: p.shape === 'ellipse' ? '50%' : `${p.radius || 0}px`, opacity: p.opacity ?? 1,
+      border: p.stroke ? `${p.strokeWidth || 1}px ${p.dashed ? 'dashed' : 'solid'} ${col(p.stroke, HEX.c20)}` : 'none' });
+  } else if (e.type === 'image') {
+    const src = safeSrc(p.src);
+    if (src) {
+      const img = h('img', { src, alt: p.alt || '', draggable: 'false' }), inner = p.inner;
+      Object.assign(img.style, inner ? { position: 'absolute', left: `${inner.x}px`, top: `${inner.y}px`, width: `${inner.w}px`, height: `${inner.h}px` } : { width: '100%', height: '100%' });
+      Object.assign(img.style, { objectFit: p.fit || 'cover', borderRadius: inner ? '0' : `${p.radius || 0}px`, display: 'block', pointerEvents: 'none', filter: safeFilter(p.filter) || 'none' });
+      Object.assign(n.style, { overflow: 'hidden', borderRadius: `${p.radius || 0}px`, opacity: p.opacity ?? 1 });
+      n.append(img);
+    }
+    else Object.assign(n.style, { background: HEX.c10, borderRadius: `${p.radius || 0}px` });
   } else if (e.type === 'logo') {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 299.78 299.782'); svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
@@ -838,7 +906,7 @@ function elNode(e) {
 function pageNode(page, type) {
   const [W, H] = DIMS[type];
   const root = h('div', { class: 'pg-root' });
-  Object.assign(root.style, { width: `${W}px`, height: `${H}px`, background: HEX[page.bg] || '#fff' });
+  Object.assign(root.style, { width: `${W}px`, height: `${H}px`, background: col(page.bg, '#fff') });
   for (const e of liveEls(page)) root.append(elNode(e));
   return root;
 }
@@ -850,7 +918,7 @@ function scaledPage(page, type, maxW, maxH) {
 }
 
 // ======================= EDITOR =======================
-const ed = { sel: null, pageId: null, zoom: 1, undo: [], redo: [], drag: null, editing: null, scale: 1 };
+const ed = { sel: null, pageId: null, zoom: 1, undo: [], redo: [], drag: null, editing: null, scale: 1, left: 'pages' };
 const canEdit = () => { const a = access(); return ['owner', 'admin', 'edit'].includes(a) && !st.open?.deleted; };
 const curPage = () => { const ps = livePages(st.draft); return ps.find((p) => p.id === ed.pageId) || ps[0]; };
 const selEl = () => curPage()?.els.find((e) => e.id === ed.sel && !e.del) || null;
@@ -933,7 +1001,10 @@ function buildEditor() {
   const tool = (label, kind, icon) => h('button', { class: 'tb', title: `Add ${label.toLowerCase()}`, 'data-add': kind, onclick: () => addEl(kind), disabled: ro }, icon, h('span', { text: label }));
   const svgI = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '18'); s.setAttribute('height', '18'); s.innerHTML = d; return s; };
   $('docv').replaceChildren(h('div', { class: 'ed' },
-    h('aside', { class: 'ed-left' }, h('div', { class: 'ed-lh' }, h('strong', { text: 'Pages' }), ro ? null : h('button', { class: 'pill', id: 'pg-add', onclick: () => pageOp('add', curPage().id) }, '+ Page')), h('div', { class: 'ed-pages', id: 'ed-pages' })),
+    h('aside', { class: 'ed-left' },
+      h('div', { class: 'ed-lh' }, h('div', { class: 'seg', role: 'tablist' }, h('button', { id: 'tab-pages', 'aria-pressed': String(ed.left !== 'lib'), onclick: () => { ed.left = 'pages'; paintLeft(); } }, 'Pages'), ro ? null : h('button', { id: 'tab-lib', 'aria-pressed': String(ed.left === 'lib'), onclick: () => { ed.left = 'lib'; paintLeft(); } }, 'Library')),
+        ro ? null : h('button', { class: 'pill', id: 'pg-add', title: 'Add a blank page', onclick: () => pageOp('add', curPage().id) }, '+')),
+      h('div', { class: 'ed-pages', id: 'ed-pages' }), h('div', { class: 'ed-pages', id: 'ed-lib', hidden: true })),
     h('section', { class: 'ed-main' },
       h('div', { class: 'ed-head' },
         h('input', { class: 'ed-title', id: 'f-title', value: st.draft.meta.title, disabled: ro, 'aria-label': 'Title', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.title = e.target.value || 'Untitled'; stamp(d.meta); }, false) }),
@@ -970,11 +1041,12 @@ function paint() {
   if (document.activeElement !== ci) ci.value = st.draft.meta.client;
   $('undo') && ($('undo').disabled = ro || !ed.undo.length); $('redo') && ($('redo').disabled = ro || !ed.redo.length);
   if ($('pg-add')) { $('pg-add').disabled = !!(max && ps.length >= max); $('pg-add').title = max && ps.length >= max ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page` : 'Add a page after this one'; }
+  paintLeft();
   // pages panel
   $('ed-pages').replaceChildren(...ps.map((p, i) => h('div', { class: 'thumb-pg', 'data-page': p.id, 'aria-current': String(p.id === ed.pageId), draggable: String(!ro), tabindex: 0,
     onclick: () => { ed.pageId = p.id; ed.sel = null; exitText(); paint(); },
     ondragstart: (e) => { e.dataTransfer.setData('text/plain', p.id); }, ondragover: (e) => e.preventDefault(),
-    ondrop: (e) => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (id && id !== p.id) movePage(id, p.id); } },
+    ondrop: (e) => { e.preventDefault(); const lib = e.dataTransfer.getData('application/x-vcs-lib'); if (lib) { const prev = ps[i - 1]; insertLibPage(lib, prev ? prev.id : null); if (!prev) movePage(ed.pageId, p.id); return; } const id = e.dataTransfer.getData('text/plain'); if (id && id !== p.id) movePage(id, p.id); } },
     h('span', { class: 'num', text: i + 1 }), scaledPage(p, st.draft.type, 150, 110),
     ro ? null : h('span', { class: 'pgops' },
       h('button', { title: 'Move up', disabled: i === 0, onclick: (e) => { e.stopPropagation(); pageOp('up', p.id); } }, '↑'),
@@ -984,6 +1056,20 @@ function paint() {
   paintStage(); paintProps();
 }
 
+function paintLeft() {
+  const lib = ed.left === 'lib' && canEdit();
+  $('ed-pages').hidden = lib; $('ed-lib').hidden = !lib;
+  $('tab-pages')?.setAttribute('aria-pressed', String(!lib)); $('tab-lib')?.setAttribute('aria-pressed', String(lib));
+  if (!lib) return;
+  if (!st.lib) { $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'Loading the library…' })); loadLib().then(paintLeft).catch(() => $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'The library could not be loaded.' }))); return; }
+  const pgs = libPages(st.draft.type), max = MAX_PAGES[st.draft.type], full = !!(max && livePages(st.draft).length >= max);
+  if (!pgs.length) return $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'No library pages for this type yet.' }));
+  const cats = [...new Set(pgs.map((r) => r.category))];
+  $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : 'Click Insert, or drag a page into the page list.' }),
+    ...cats.flatMap((c) => [h('div', { class: 'ph', text: c }), ...pgs.filter((r) => r.category === c).map((r) => h('div', { class: 'libpg', 'data-lib': r.key, draggable: String(!full),
+      ondragstart: (e) => { e.dataTransfer.setData('application/x-vcs-lib', r.key); ed.left = 'pages'; setTimeout(paintLeft, 0); } },
+      libThumb(r, 150, 110), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))))]));
+}
 function paintStage() {
   const stage = $('ed-stage'); if (!stage || !st.draft || ed.drag) return;
   if (ed.editing) return;   // never re-render under the text cursor
@@ -1104,7 +1190,7 @@ function paintProps() {
     h('button', { class: 'pill', disabled: ro, onclick: () => layer(e.id, 1) }, 'Bring forward'), h('button', { class: 'pill', disabled: ro, onclick: () => layer(e.id, -1) }, 'Send back'),
     h('button', { class: 'pill', disabled: ro, onclick: () => duplicateEl(e.id) }, 'Duplicate'), h('button', { class: 'pill', id: 'p-del', disabled: ro, onclick: () => removeEl(e.id) }, 'Delete')));
   const lock = admin ? sec('Brand protection', h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'p-lock', checked: !!e.locked, onchange: (ev) => setEl(e.id, { locked: ev.target.checked }) }), 'Locked: team members can’t move, change or delete this')) : null;
-  if (lockedFor(e)) return box.replaceChildren(sec(e.type === 'text' ? 'Text' : e.type === 'logo' ? 'Logo' : 'Shape', h('p', { class: 'status', text: 'Locked by your administrator to protect the brand. You can’t change it.' })));
+  if (lockedFor(e)) return box.replaceChildren(sec(e.type === 'text' ? 'Text' : e.type === 'logo' || e.type === 'image' ? (e.type === 'image' ? 'Image' : 'Logo') : 'Shape', h('p', { class: 'status', text: 'Locked by your administrator to protect the brand. You can’t change it.' })));
   const out = [];
   if (e.type === 'text') {
     const t = st.draft.type, isDisplay = p.font === 'display';
@@ -1124,6 +1210,10 @@ function paintProps() {
     out.push(sec('Shape', h('div', { class: 'seg' }, ...[['rect', 'Rectangle'], ['ellipse', 'Circle']].map(([k, l]) => h('button', { 'aria-pressed': String(p.shape === k), disabled: ro, onclick: () => set({ shape: k }) }, l))),
       h('div', { class: 'pgrid' }, num('Corner', p.radius || 0, (v) => set({ radius: Math.max(0, v) }), { min: 0 }), num('Opacity %', p.opacity ?? 1, (v) => set({ opacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 }))),
     sec('Fill', swatches(p.fill, (k) => set({ fill: k }))));
+  } else if (e.type === 'image') {
+    out.push(sec('Image', h('div', { class: 'seg' }, ...[['cover', 'Fill'], ['contain', 'Fit']].map(([k, l]) => h('button', { 'aria-pressed': String((p.fit || 'cover') === k), disabled: ro, onclick: () => set({ fit: k }) }, l))),
+      h('div', { class: 'pgrid' }, num('Corner', p.radius || 0, (v) => set({ radius: Math.max(0, v) }), { min: 0 }), num('Opacity %', p.opacity ?? 1, (v) => set({ opacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 })),
+      h('p', { class: 'status', text: 'Replacing images and uploading client logos come in the next update.' })));
   } else if (e.type === 'logo') {
     out.push(sec('Logo', h('p', { class: 'status', text: 'The official Visibuild mark. Use Blue Charcoal on light backgrounds and Electric Green or White on dark ones.' }),
       swatches(p.variant, (k) => set({ variant: k }), SWATCHES.filter(([k]) => ['charcoal', 'green', 'white'].includes(k)))));
@@ -1163,17 +1253,59 @@ function preview() {
   addEventListener('keydown', key); document.body.append(ov); show(); ov.focus();
 }
 
+// ======================= LIBRARY (company templates and pages) =======================
+// Published by administrators; members read only (database rule: write admin). Documents copy what they use.
+async function loadLib(force) {
+  if (st.lib && !force) return st.lib;
+  const q = await db.collection('library').get();
+  st.lib = new Map(q.docs.map((d) => [d.id, d.data()]).filter(([, r]) => r && (r.status === 'published' || admin)));
+  return st.lib;
+}
+const libPages = (type) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'page' && r.type === type && r.status === 'published');
+const libTemplates = (type) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'template' && (!type || r.type === type) && r.status === 'published');
+const libPage = (key) => { const r = st.lib?.get(key); return r?.kind === 'page' ? r : null; };
+function fillPlaceholders(t, v) {
+  if (typeof t !== 'string') return t;
+  if (v.client) t = t.replace(/\[(client name|client company|client)\]/gi, v.client);
+  if (v.project) t = t.replace(/\[(project name|proposed project|project)\]/gi, v.project);
+  return t;
+}
+// A fresh, independent copy of a library page (new ids), with placeholders filled.
+function copyLibPage(rec, ord, vals = {}) {
+  return { id: nid(), ord, bg: rec.page.bg, ts: 0, source: { key: rec.key, version: rec.version },
+    els: rec.page.els.map((e) => ({ ...structuredClone(e), id: nid(), ts: 0, props: e.type === 'text' ? { ...structuredClone(e.props), text: fillPlaceholders(e.props.text, vals) } : structuredClone(e.props) })) };
+}
+function libThumb(rec, maxW, maxH) { return scaledPage({ bg: rec.page.bg, els: rec.page.els }, rec.type, maxW, maxH); }
+async function createFromTemplate(tpl, { title, client, project }) {
+  await loadLib();
+  const vals = { client: client?.trim(), project: project?.trim() };
+  const pages = tpl.pages.map((k, i) => libPage(k)).filter(Boolean).map((r, i) => copyLibPage(r, i + 1, vals));
+  if (!pages.length) throw new Error('template pages missing');
+  return createDoc({ type: tpl.type, title: title?.trim() || (client ? `${tpl.name.replace(/^One-pager: /, '')} for ${client}` : tpl.name), client: client || '', project: project || '', pages, template: { key: tpl.key, version: tpl.version } });
+}
+function insertLibPage(key, afterId) {
+  const rec = libPage(key); if (!rec) return;
+  const ps = livePages(st.draft), max = MAX_PAGES[st.draft.type];
+  if (max && ps.length >= max) return;
+  const i = afterId ? ps.findIndex((p) => p.id === afterId) : ps.length - 1, P = ps[i], next = ps[i + 1];
+  const ord = P ? (next ? (P.ord + next.ord) / 2 : P.ord + 1) : 1;
+  const page = copyLibPage(rec, ord, { client: st.draft.meta.client, project: st.draft.meta.project });
+  stamp(page); page.els.forEach(stamp);
+  mutate((d) => { d.pages.push(page); });
+  ed.pageId = page.id; ed.sel = null; paint();
+}
+
 // ======================= VIEWS =======================
 function render() {
   const mineLive = [...st.mine.values()].filter((x) => !x.rec.deletedAt);
   $('mine-count').hidden = !mineLive.length; $('mine-count').textContent = mineLive.length;
   const recent = [...mineLive, ...[...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt)].filter((x) => x.content).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt)[0];
-  $('resume').replaceChildren(recent ? h('button', { class: 'continue', onclick: () => openDoc(recent.owner, recent.id) }, 'Continue', h('strong', { text: recent.content.title }), h('span', { text: `· ${when(recent.rec.updatedAt)}` })) : (st.homeNote ? h('span', { class: 'status', text: st.homeNote }) : ''));
-  if (st.homeNote && recent) $('resume').prepend(h('div', { class: 'status', style: 'margin-bottom:10px', text: st.homeNote }));
+  $('resume').replaceChildren(st.homeNote ? h('span', { class: 'status', text: st.homeNote }) : '');
   if (st.pop === 'share') refreshPop();
   if (st.page !== 'home' && st.page !== 'doc') refreshPage();
 }
 function showDoc() {
+  document.body.classList.add('doc-mode');
   if (st.page !== 'doc') st.prevPage = st.page === 'create' ? 'mine' : st.page;
   st.page = 'doc'; markDock();
   $('home').hidden = true; $('pagev').hidden = true; $('docv').hidden = false; $('back').hidden = false; st.homeNote = null;
@@ -1181,6 +1313,7 @@ function showDoc() {
   renderDoc();
 }
 function closeDocState() {
+  document.body.classList.remove('doc-mode');
   for (const k of [...subs.keys()]) if (k.startsWith('open:')) unsub(k);
   if (st.pending) save();
   st.open = null; st.draft = null; ed.editing = null; ed.drag = null;
