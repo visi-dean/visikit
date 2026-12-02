@@ -137,7 +137,7 @@ Acceptance scenarios covered by the automated tests: **1, 2, 4, 5, 6, 7, 8, 9 (s
 1. **Identity provider.** Do Visibuild staff sign in to Claude with Google Workspace? I've assumed Google Workspace (restricted to `@visibuild.com`). If it is Okta, Microsoft Entra or similar, the design is the same with a different sign-in provider.
 2. **Supabase account.** Please create (or approve) a Supabase organisation owned by Visibuild, on the Pro plan, region Sydney. I can't create accounts or enter billing details.
 3. **Claude organisation settings.** A Claude org owner needs to (a) add the custom connector (a URL I'll provide), (b) confirm that custom connectors, desktop apps and org-wide artifact sharing are enabled, and (c) say whether "Enterprise managed authorisation" for connectors is available to Visibuild. If it is, employees won't need to click Connect.
-4. **One product rule to confirm.** The brief lets employees duplicate *their own* documents. I've also blocked duplicating documents *shared with* them, which keeps ownership simple. Should someone with "Can edit" be able to duplicate a shared document into their own workspace?
+4. ~~One product rule to confirm.~~ **Decided:** anyone with "Can edit" access can duplicate a shared document into their own workspace. The copy is theirs and unshared. View and comment access cannot duplicate.
 
 ## 11. First milestone: "walking skeleton on real infrastructure"
 

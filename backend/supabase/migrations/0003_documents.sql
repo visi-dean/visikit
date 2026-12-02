@@ -399,7 +399,10 @@ begin
   return v_id;
 end $$;
 
--- Reuse: duplicate a document. The original is never touched.
+-- Reuse: duplicate a document into the caller's own workspace. Allowed for
+-- the owner, administrators and anyone shared with "Can edit". The copy is
+-- owned by the caller, is not shared with anyone, and the original is never
+-- touched.
 create or replace function public.duplicate_document(p_doc uuid, p_title text default null)
 returns uuid
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -407,10 +410,7 @@ declare
   v_actor uuid := app.require_user(); v_level text; v_src public.documents; v_id uuid;
   v_page record; v_new_page uuid;
 begin
-  v_level := app.require_access(p_doc, 'view');
-  if v_level not in ('owner', 'admin') then
-    raise exception 'forbidden: only the owner or an administrator can duplicate' using errcode = '42501';
-  end if;
+  v_level := app.require_access(p_doc, 'edit');
   select * into v_src from public.documents where id = p_doc;
   insert into public.documents (owner_id, folder_id, collateral_type, title, client_name, project_name,
                                 page_width, page_height, brand_version_id, source_template_version_id,

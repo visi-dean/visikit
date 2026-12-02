@@ -1,6 +1,6 @@
 # Collateral Studio — Development Record
 
-**Current stage:** Stage 1 (feasibility and architecture) complete. Milestone 1 is blocked on the decisions in [ARCHITECTURE.md §10](ARCHITECTURE.md#10-decisions-i-need-from-you).
+**Current stage:** Stage 1 (feasibility and architecture) complete. Milestone 1 is blocked on decisions 1–3 in [ARCHITECTURE.md §10](ARCHITECTURE.md#10-decisions-i-need-from-you).
 
 ## Completed and verified
 
@@ -40,5 +40,5 @@ See ARCHITECTURE.md §4. In short: every backend call is a connector round trip 
 | D9 | Knowledge = admin-approved Notion snapshots with source links | Notion connections are personal; the AI must cite approved sources only |
 | D10 | One SVG scene-graph renderer for editor, PDF and PPTX | Export matches the editor |
 | D11 | Page sizes in CSS px at 96 dpi: decks 1920×1080, proposals and one-pagers A4 (794×1123), one-pager max 1 page | Admin-editable rows in `collateral_types` |
-| D12 | Only owners and admins can duplicate a document (pending your confirmation, ARCHITECTURE.md §10.4) | Literal reading of the brief |
+| D12 | Owners, admins and "Can edit" sharees can duplicate; the copy belongs to whoever duplicated it, unshared and outside the original owner's folders | Product owner decision, 2 Dec 2026 |
 | D13 | Uploads are private to the uploader and admins; client logos stay with their document | Brief §7 and §13 |

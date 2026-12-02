@@ -75,7 +75,7 @@ export const TOOLS = [
   },
   {
     name: 'duplicate_document',
-    description: 'Duplicate a document you own (admins: any document). The original is unchanged.',
+    description: 'Duplicate a document into your own workspace. Requires owner, admin or "Can edit" access. The copy is yours and unshared; the original is unchanged.',
     input: { document_id: uuid, title: z.string().max(300).optional() }, fn: 'duplicate_document',
     map: (a) => ({ p_doc: a.document_id, p_title: a.title }), argTypes: { p_doc: 'uuid', p_title: 'text' },
   },

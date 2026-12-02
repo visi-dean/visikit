@@ -140,6 +140,7 @@ describe('Scenario 5: private workspaces and sharing', () => {
     assert.equal(doc.access, 'view');
     await expectPgError(db.call(bob, 'apply_document_ops', docId, doc.revision, json([])), /forbidden: requires edit/);
     await expectPgError(db.call(bob, 'add_comment', docId, 'Looks good'), /forbidden: requires comment/);
+    await expectPgError(db.call(bob, 'duplicate_document', docId, null), /forbidden: requires edit/);
   });
 
   test('"can comment" allows comments but not edits', async () => {
@@ -147,9 +148,10 @@ describe('Scenario 5: private workspaces and sharing', () => {
     const commentId = await db.call(bob, 'add_comment', docId, 'Can we add the safety stats?');
     assert.ok(commentId);
     await expectPgError(db.call(bob, 'apply_document_ops', docId, 0, json([])), /forbidden: requires edit/);
+    await expectPgError(db.call(bob, 'duplicate_document', docId, null), /forbidden: requires edit/);
   });
 
-  test('"can edit" allows edits, but not sharing, deleting or duplicating', async () => {
+  test('"can edit" allows edits and duplicating, but not sharing, deleting or moving', async () => {
     await db.call(alice, 'share_document', docId, bob.id, 'edit');
     const doc = await db.call(bob, 'get_document', docId);
     const heading = doc.pages[0].elements.find((e) => e.type === 'text');
@@ -158,7 +160,13 @@ describe('Scenario 5: private workspaces and sharing', () => {
     assert.equal(r.applied, 1);
     await expectPgError(db.call(bob, 'share_document', docId, carol.id, 'view'), /only the owner can manage sharing/);
     await expectPgError(db.call(bob, 'archive_document', docId), /only the owner can delete/);
-    await expectPgError(db.call(bob, 'duplicate_document', docId, null), /only the owner or an administrator/);
+    const copyId = await db.call(bob, 'duplicate_document', docId, 'Bob copy');
+    const copy = await db.call(bob, 'get_document', copyId);
+    assert.equal(copy.owner_id, bob.id, 'the copy belongs to the person who duplicated it');
+    assert.equal(copy.access, 'owner');
+    assert.equal(copy.folder_id, null, 'never placed in the original owner\'s folders');
+    await expectPgError(db.call(alice, 'get_document', copyId), /document_not_found/);
+    assert.equal((await db.call(alice, 'get_document', docId)).title, 'Alice private deck', 'original untouched');
     await expectPgError(db.call(bob, 'move_document', docId, null), /only the owner can move/);
   });
 
