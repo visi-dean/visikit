@@ -328,6 +328,7 @@ button.bswatch{display:block;width:100%;border:0;border-bottom:1px solid var(--l
 .kb-src strong{display:block;font-size:15px}.kb-src small{display:block;color:var(--soft);font-size:12.5px;overflow-wrap:anywhere}
 .kb-src>span:nth-child(2){flex:1;min-width:0}
 .kb-srcl{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:light-dark(#fff,#191919);border:1px solid var(--line);flex:none}
+.pg-who{width:auto;min-width:180px;flex:none}
 .kb-go{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--ink);color:var(--canvas);transition:transform .15s ease}
 .kb-src:hover .kb-go{transform:translateX(3px)}
 .kb-where{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
@@ -1019,7 +1020,7 @@ function go(page, opts = {}) {
   if (page === 'home') return goHome();
   if (['company', 'reports', 'tadmin', 'access'].includes(page) && !admin) page = 'mine';
   if (st.open) closeDocState();
-  if (st.page !== page) { st.q = ''; st.tab = 'all'; }
+  if (st.page !== page) { st.q = ''; st.tab = 'all'; st.who = ''; }
   if (opts.tab) st.tab = opts.tab;
   st.page = page;
   $('home').hidden = true; $('docv').hidden = true; $('pagev').hidden = false; $('back').hidden = true;
@@ -1028,6 +1029,7 @@ function go(page, opts = {}) {
   const head = h('div', { class: 'phead' }, h('div', {}, h('h1', { text: def.title }), def.sub ? h('p', { text: def.sub }) : null));
   const tools = lists ? h('div', { class: 'ptools' },
     h('input', { class: 'field', id: 'pg-q', placeholder: 'Search by title or client', value: st.q, oninput: (e) => { st.q = e.target.value; refreshPage(); } }),
+    page === 'company' ? h('select', { class: 'field pg-who', id: 'pg-who', 'aria-label': 'Created by', onchange: (e) => { st.who = e.target.value; refreshPage(); } }, h('option', { value: '', text: 'Everyone' })) : null,
     page !== 'shared' ? h('div', { class: 'tabs', id: 'pg-tabs' }) : h('span'),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'View' }, ...[['grid', 'Thumbnails'], ['list', 'List']].map(([k, l]) => h('button', { 'aria-pressed': String(st.layout === k), onclick: (e) => { st.layout = k; try { localStorage.setItem('vcs.layout', k); } catch {} e.target.parentNode.childNodes.forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); refreshPage(); } }, l)))) : null;
   $('pagev').replaceChildren(h('div', { class: 'pagein' }, head, tools, h('div', { id: 'pg-body' })));
@@ -1105,7 +1107,14 @@ function refreshPage() {
   const live = (x) => x.rec && !x.rec.deletedAt;
   const P = st.page;
   if (P === 'mine' || P === 'company') {
-    const pool = P === 'mine' ? [...st.mine.values()] : (st.company || []);
+    if (P === 'company') {
+      // Created-by filter: everyone who has collateral, by name, with how many pieces each.
+      const sel = $('pg-who'), all = st.company || [], by = new Map();
+      for (const x of all) by.set(x.owner, (by.get(x.owner) || 0) + 1);
+      if (st.who && !by.has(st.who)) st.who = '';
+      if (sel) sel.replaceChildren(h('option', { value: '', text: `Everyone (${all.length})` }), ...[...by].sort((a, b) => nameOf(a[0]).localeCompare(nameOf(b[0]))).map(([u, n]) => h('option', { value: u, selected: st.who === u, text: `${u === me.id ? `${me.name || 'You'} (you)` : nameOf(u)} (${n})` })));
+    }
+    const pool = P === 'mine' ? [...st.mine.values()] : (st.company || []).filter((x) => !st.who || x.owner === st.who);
     const active = pool.filter(live), arch = pool.filter((x) => x.rec?.deletedAt);
     const counts = { all: active.length, archive: arch.length };
     for (const t of Object.keys(TYPES)) counts[t] = active.filter((x) => x.content?.type === t).length;

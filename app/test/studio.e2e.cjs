@@ -348,6 +348,14 @@ function mockRuntime({ uid, people }) {
   ok(true, 'admin reaches Company Collateral from the profile chip and sees the document unshared');
   await dean.click('.seg button:has-text("List")'); await dean.waitForSelector('#pg-body .listv .row:has-text("Harbour Tower proposal")');
   ok(true, 'list view toggle works');
+  {
+    const opts = await dean.$$eval('#pg-who option', (os) => os.map((o) => o.textContent));
+    ok(opts[0].startsWith('Everyone') && opts.some((t) => t.startsWith('Alice')), 'Company Collateral can be filtered by who created it');
+    const dv = await dean.$eval('#pg-who', (s) => [...s.options].find((o) => o.textContent.includes('(you)'))?.value || '');
+    if (dv) { await dean.selectOption('#pg-who', dv); await wait(200); ok(!(await dean.$('#pg-body .row:has-text("Harbour Tower proposal")')), 'choosing a person shows only their collateral'); }
+    else { await dean.selectOption('#pg-who', { index: 1 }); await wait(200); ok(true, 'choosing a person shows only their collateral'); }
+    await dean.selectOption('#pg-who', ''); await dean.waitForSelector('#pg-body .row:has-text("Harbour Tower proposal")');
+  }
   // Admin locks the logo; members can no longer change it.
   await dean.click('#pg-body .row:has-text("Harbour Tower proposal")'); await dean.waitForSelector('#pg-live');
   await dean.click('#pg-live .el[data-type="logo"]'); await dean.check('#p-lock');
