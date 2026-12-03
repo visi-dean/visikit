@@ -170,7 +170,7 @@ function mockRuntime({ uid, people }) {
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
   await alice.evaluate(() => { document.querySelector('[data-nav="kb"][data-tab="quotes"]').click(); }); await alice.waitForSelector('#pg-body .kb-src');
-  ok((await alice.textContent('#pg-body .kb-src')).includes('Global quotes') && (await alice.textContent('#pg-body .kb-src')).includes('Link coming soon') && !(await alice.$('#pg-body a.kb-src')), 'Sales and proof has a Global quotes tab, waiting for its Notion link');
+  ok((await alice.textContent('#pg-body a.kb-src')).includes('Global Quotes & Proof') && (await alice.getAttribute('#pg-body a.kb-src', 'href')).includes('a9977f5fe79a4995824edff8a7ab2d45') && (await alice.textContent('#pg-body')).includes('Only rows marked Approved'), 'Sales and proof has a Global quotes tab linked to the Notion database, with a summary');
   await menu(alice, 'library'); await wait(300);
   ok(!(await alice.isVisible('#ai-form')), 'there is no AI bar at the bottom of pages; AI lives in the Home prompt');
   await alice.keyboard.press('/'); await wait(300);
