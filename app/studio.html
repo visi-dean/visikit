@@ -1848,7 +1848,15 @@ document.addEventListener('keydown', (ev) => {
   if (mod && ev.key.toLowerCase() === 'z' && !typing) { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
   if (mod && ev.key.toLowerCase() === 'y' && !typing) { ev.preventDefault(); redo(); return; }
   if (typing) { if (ev.key === 'Escape' && ed.editing) { document.activeElement.blur(); } return; }
-  const e = selEl(); if (!e) return;
+  const e = selEl();
+  if (!e) {   // nothing selected: arrow keys move between pages instead of scrolling
+    const nav = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1, Home: -Infinity, End: Infinity }[ev.key];
+    if (nav === undefined || mod || ev.altKey) return;
+    ev.preventDefault();
+    const ps = livePages(st.draft), i = ps.findIndex((p) => p.id === ed.pageId), j = Math.max(0, Math.min(ps.length - 1, Number.isFinite(nav) ? i + nav : nav < 0 ? 0 : ps.length - 1));
+    if (j !== i && ps[j]) { ed.pageId = ps[j].id; exitText(); paint(); document.querySelector(`#ed-pages .thumb-pg[data-page="${ps[j].id}"]`)?.scrollIntoView({ block: 'nearest' }); }
+    return;
+  }
   if (ev.key === 'Escape') { ed.sel = null; paint(); return; }
   if (!canEdit() || lockedFor(e)) return;
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); removeEl(e.id); }

@@ -418,6 +418,10 @@ function mockRuntime({ uid, people }) {
   await alice.fill('#t-client', 'Lendlease'); await alice.fill('#t-project', 'Barangaroo South');
   await alice.click('#t-go'); await alice.waitForSelector('#pg-live');
   ok((await alice.$$('.thumb-pg')).length === 3, 'creating from the template copies all of its pages');
+  await alice.keyboard.press('Escape'); await alice.locator('body').focus().catch(() => {});
+  const cur = () => alice.$$eval('.thumb-pg', (t) => t.findIndex((x) => x.getAttribute('aria-current') === 'true'));
+  const p0 = await cur(); await alice.keyboard.press('ArrowDown'); const p1 = await cur(); await alice.keyboard.press('ArrowUp'); const p2 = await cur();
+  ok(p1 === p0 + 1 && p2 === p0, 'arrow keys move to the next and previous page when nothing is selected');
   const coverText = await liveText(alice);
   ok(coverText.includes('Barangaroo South') && !/\[Proposed project\]/i.test(coverText), 'template placeholders are filled from the details step');
   ok((await alice.inputValue('#f-title')).includes('Lendlease'), 'title defaults to the template name for the client');
