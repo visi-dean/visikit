@@ -82,7 +82,7 @@ function mockRuntime({ uid, people }) {
     search: async (s) => Object.keys(people).filter((i) => people[i].name.toLowerCase().includes(s.toLowerCase())).map(prof),
   };
   const db = { doc, collection: (p) => q(p) };
-  const sample = { json: async (prompt) => prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample = { json: async (prompt) => prompt.startsWith('You edit one page of a Visibuild') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], skipped: [] }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
   // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
   const granted = new Set();
   const mcp = { callTool: async (server, tool) => {
@@ -237,26 +237,30 @@ function mockRuntime({ uid, people }) {
   ok((await liveText(alice)).includes('$1.2m'), 'editing text in the properties panel updates the page');
 
   // Toolbar, drag, undo/redo, pages.
-  await alice.click('#pg-live', { position: { x: 5, y: 5 } });
-  const shapesBefore = await alice.$$eval('#pg-live .el[data-type="shape"]', (els) => els.map((e) => e.dataset.id));
-  await alice.click('[data-add="rect"]');
-  await alice.waitForSelector('#pg-live .sel');
-  const rectId = await alice.$$eval('#pg-live .el[data-type="shape"]', (els, b) => els.map((e) => e.dataset.id).find((id) => !b.includes(id)), shapesBefore);
-  const before = await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`).style.left, rectId);
-  const bb = await alice.locator(`#pg-live .el[data-id="${rectId}"]`).boundingBox();
+  ok(!(await alice.$('[data-add]')) && (await alice.isVisible('#fix-btn')) && (await alice.isVisible('#undo')) && (await alice.isVisible('#zoom')), 'toolbar has the AI Fixer, undo, redo and zoom, and no add-element tools');
+  const textEl = await alice.$$eval('#pg-live .el[data-type="text"]:not(.locked)', (els) => els.sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0].dataset.id);
+  await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.waitForSelector('#p-text');
+  const before = await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`).style.left, textEl);
+  const bb = await alice.locator(`#pg-live .el[data-id="${textEl}"]`).boundingBox();
   await alice.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await alice.mouse.down();
   await alice.mouse.move(bb.x + bb.width / 2 + 60, bb.y + bb.height / 2 + 30, { steps: 6 }); await alice.mouse.up();
-  const after = await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`).style.left, rectId);
+  const after = await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`).style.left, textEl);
   ok(before !== after, 'elements can be dragged on the canvas');
   await alice.click('#undo');
-  ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, rectId)) === before, 'undo reverses the move');
+  ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, textEl)) === before, 'undo reverses the move');
   await alice.click('#redo');
-  ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, rectId)) === after, 'redo reapplies it');
-  await alice.click('#p-del');
-  await alice.click('[data-add="text"]'); await alice.waitForSelector('#p-text');
-  ok((await alice.inputValue('#p-text')) === 'Your text', 'add text from the toolbar');
-  await alice.click('#p-del');
-  ok(!(await liveText(alice)).includes('Your text'), 'delete an element');
+  ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, textEl)) === after, 'redo reapplies it');
+  await alice.click('#undo');
+  await alice.click('#fix-btn'); await alice.waitForSelector('#fixbar:not([hidden])');
+  await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.fill('#fix-note', 'Make this say Harbour Tower in capitals');
+  await alice.click('#fix-add'); await alice.waitForSelector('#pg-live .fixpin');
+  ok((await alice.$$('#fixbar .fix-list li')).length === 1, 'AI Fixer: a note can be left on an element, shown as a numbered pin');
+  await alice.evaluate((id) => { window.__fixTarget = id; }, textEl);
+  if (process.env.SHOTS) await alice.screenshot({ path: `${process.env.SHOTS}/fixer.png` });
+  await alice.click('#fix-apply'); await alice.waitForSelector('#fix-msg');
+  ok((await alice.textContent('#fix-msg')).startsWith('1 change made') && (await liveText(alice)).includes('HARBOUR TOWER'), 'Apply asks AI and makes the change on the page');
+  await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER'), 'one undo reverses the AI changes');
+  await alice.click('#fix-btn');
   await alice.click('#pg-add'); await wait(200);
   ok((await alice.$$('.thumb-pg')).length === 2, 'add a page');
   await alice.hover('.thumb-pg[aria-current="true"]'); await alice.click('.thumb-pg[aria-current="true"] button[title="Delete page"]'); await wait(200);
@@ -297,7 +301,7 @@ function mockRuntime({ uid, people }) {
   await bob.click('#pg-body .dcard'); await bob.waitForSelector('#pg-live');
   ok((await bob.textContent('#back')).includes('Shared with you'), 'back button returns to the page you came from');
   await pickText(bob, '1.2m');
-  ok((await liveText(bob)).includes('1.2m') && await bob.isDisabled('#p-text') && await bob.isDisabled('[data-add="text"]') && !(await bob.$('#pg-live .hd')), 'viewer reads but cannot edit');
+  ok((await liveText(bob)).includes('1.2m') && await bob.isDisabled('#p-text') && await bob.isDisabled('#undo') && !(await bob.$('#pg-live .hd')), 'viewer reads but cannot edit');
 
   // Upgrade to edit; live edits.
   await alice.selectOption('#pop-body .person select', 'edit');

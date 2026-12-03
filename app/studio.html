@@ -420,6 +420,17 @@ body.doc-mode .tb-center{display:none}
 .kmenu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink)}.kmenu button:hover{background:var(--navhover)}
 .tc-body{padding:12px 14px 14px;display:grid;gap:8px}.tc-body .t{font-size:15px}
 .tc-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tb.fixer{font-weight:600;color:var(--midgreen)}:root[data-vcs-theme=dark] .tb.fixer{color:var(--green)}
+.tb.fixer[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
+.fixbar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 16px;padding:10px var(--gut,20px);border-bottom:1px solid var(--line);background:var(--card);align-items:start;max-height:42vh;overflow:auto}
+.fixbar[hidden]{display:none}
+.fix-add{display:grid;gap:6px}.fix-add .btn{justify-self:start}.fix-target{font-size:12.5px;color:var(--soft)}
+.fix-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}.fix-list li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start}
+.fix-list em{color:var(--bad);font-style:normal}
+.fixnum,.fixpin{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font:700 12px/22px "Funnel Sans",sans-serif;text-align:center;flex:none}
+.fixpin{position:absolute;z-index:50;pointer-events:none;box-shadow:0 0 0 2px #fff;transform-origin:0 0}
+.fix-go{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:900px){.fixbar{grid-template-columns:1fr}}
 /* full pages */
 .pagev{--pad:clamp(16px,3vw,36px);padding:var(--pad) var(--pad) 110px;display:grid;justify-items:start}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
@@ -1850,18 +1861,15 @@ function buildEditor() {
           ? h('span', { class: 'libbar' }, h('span', { class: 'pill', text: `Library template · version ${st.draft.meta.libEdit.version || 1}` }), h('button', { class: 'btn dark sm', id: 'lib-publish-tpl', onclick: (e) => publishLibTemplate(e.currentTarget) }, 'Publish template'))
           : h('span', { class: 'libbar' }, h('span', { class: 'pill', text: st.draft.meta.libEdit.key ? `Library page · version ${st.draft.meta.libEdit.version || 1}` : 'New library page' }), h('button', { class: 'btn dark sm', id: 'lib-publish', onclick: (e) => publishLibPage(e.currentTarget) }, 'Publish to library'))) : null),
       h('div', { class: 'ed-tools' },
-        tool('Text', 'text', svgI('<path d="M5 6h14M12 6v13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')),
-        tool('Heading', 'heading', svgI('<path d="M6 5v14M18 5v14M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')),
-        tool('Rectangle', 'rect', svgI('<rect x="4" y="6" width="16" height="12" rx="2" fill="currentColor"/>')),
-        tool('Circle', 'ellipse', svgI('<circle cx="12" cy="12" r="7" fill="currentColor"/>')),
-        tool('Logo', 'logo', svgI('<rect x="5" y="5" width="14" height="14" rx="4" fill="currentColor"/>')),
+        h('button', { class: 'tb fixer', id: 'fix-btn', 'aria-pressed': String(!!ed.fix), disabled: ro, title: 'AI Fixer: leave notes on the page, then let AI make the changes', onclick: () => { ed.fix = !ed.fix; paintFix(); paintStage(); } }, svgI('<path d="M12 3c.5 4.2 2.3 6 6.5 6.5-4.2.5-6 2.3-6.5 6.5-.5-4.2-2.3-6-6.5-6.5C9.7 9 11.5 7.2 12 3Z" fill="currentColor"/><path d="M19 15c.2 1.8 1 2.6 2.8 2.8-1.8.2-2.6 1-2.8 2.8-.2-1.8-1-2.6-2.8-2.8 1.8-.2 2.6-1 2.8-2.8Z" fill="currentColor" opacity=".6"/>'), h('span', { text: 'AI Fixer' })),
         h('span', { class: 'sp' }),
         h('button', { class: 'tb', id: 'undo', title: 'Undo (Ctrl/Cmd+Z)', onclick: undo, disabled: ro }, svgI('<path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -3)"/>')),
         h('button', { class: 'tb', id: 'redo', title: 'Redo (Ctrl/Cmd+Shift+Z)', onclick: redo, disabled: ro }, svgI('<path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -3)"/>')),
         h('button', { class: 'tb', title: 'Zoom out', onclick: () => { ed.zoom = Math.max(0.25, ed.zoom / 1.25); paint(); } }, '−'),
         h('span', { class: 'zoom', id: 'zoom' }),
         h('button', { class: 'tb', title: 'Zoom in', onclick: () => { ed.zoom = Math.min(4, ed.zoom * 1.25); paint(); } }, '+')),
-      h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { ed.sel = null; exitText(); paint(); } } })),
+      h('div', { class: 'fixbar', id: 'fixbar', hidden: true }),
+      h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { ed.sel = null; exitText(); paint(); if (ed.fix) paintFix(); } } })),
     h('aside', { class: 'ed-right', id: 'ed-props' })));
   new ResizeObserver(() => paintStage()).observe($('ed-stage'));
 }
@@ -1907,6 +1915,77 @@ function paintLeft() {
       ondragstart: (e) => { e.dataTransfer.setData('application/x-vcs-lib', r.key); ed.left = 'pages'; setTimeout(paintLeft, 0); } },
       libThumb(r, 150, 110), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))))]));
 }
+// ======================= AI FIXER =======================
+// Turn it on, click something on the page (or nothing, for the whole page), write what should change, and add the note.
+// Apply sends the notes with those elements to Claude, which returns edits limited to text, position, size and brand
+// colours. Nothing is invented: a note that needs facts it wasn't given is skipped with a reason. One undo reverses it all.
+ed.fixes = ed.fixes || [];
+const elLabel = (e) => (e ? (e.type === 'text' ? `“${String(e.props?.text || '').replace(/\s+/g, ' ').slice(0, 40)}”` : { shape: 'Shape', image: 'Image', logo: 'Logo' }[e.type] || e.type) : 'Whole page');
+function paintFix() {
+  const bar = $('fixbar'), btn = $('fix-btn'); if (!bar) return;
+  btn?.setAttribute('aria-pressed', String(!!ed.fix)); bar.hidden = !ed.fix;
+  if (!ed.fix) return;
+  const page = curPage(), mine = ed.fixes.filter((f) => f.pageId === page?.id), sel = selEl();
+  const ta = h('textarea', { class: 'field', id: 'fix-note', rows: 2, placeholder: sel ? 'What should change here? e.g. “make this shorter and punchier”' : 'Describe a change for this page, or click an element first', value: ed.fixDraft || '', oninput: (e) => { ed.fixDraft = e.target.value; } });
+  bar.replaceChildren(
+    h('div', { class: 'fix-add' }, h('span', { class: 'fix-target' }, h('b', { text: 'Note on: ' }), elLabel(sel)), ta,
+      h('button', { class: 'btn sm', id: 'fix-add', onclick: () => { const note = (ed.fixDraft || '').trim(); if (!note) return ta.focus(); ed.fixes.push({ id: nid(), pageId: page.id, elId: sel?.id || null, note }); ed.fixDraft = ''; paintFix(); paintStage(); } }, 'Add note')),
+    mine.length ? h('ol', { class: 'fix-list' }, ...mine.map((f, i) => h('li', {}, h('span', { class: 'fixnum', text: String(i + 1) }), h('span', {}, h('b', { text: `${elLabel(page.els.find((x) => x.id === f.elId && !x.del))}: ` }), f.note, f.skipped ? h('em', { text: ` Skipped: ${f.skipped}` }) : null),
+      h('button', { class: 'iconbtn', 'aria-label': 'Remove note', onclick: () => { ed.fixes = ed.fixes.filter((x) => x !== f); paintFix(); paintStage(); } }, '×')))) : h('p', { class: 'status', text: 'No notes on this page yet.' }),
+    h('div', { class: 'fix-go' }, ed.fixMsg ? h('span', { class: 'status', id: 'fix-msg', text: ed.fixMsg }) : h('span'),
+      h('button', { class: 'btn dark sm', id: 'fix-apply', disabled: !mine.length || ed.fixBusy, onclick: () => applyFixes() }, ed.fixBusy ? 'Applying…' : `Apply ${mine.length || ''} fix${mine.length === 1 ? '' : 'es'}`)));
+}
+function fixPins() {
+  if (!ed.fix) return;
+  const root = $('pg-live'), page = curPage(); if (!root || !page) return;
+  ed.fixes.filter((f) => f.pageId === page.id).forEach((f, i) => {
+    const e = page.els.find((x) => x.id === f.elId && !x.del), pin = h('span', { class: 'fixpin', text: String(i + 1) });
+    Object.assign(pin.style, { left: `${e ? e.x : 8}px`, top: `${e ? e.y : 8}px`, transform: `scale(${1 / ed.scale}) translate(-50%,-50%)` });
+    root.append(pin);
+  });
+}
+async function applyFixes() {
+  const page = curPage(), mine = ed.fixes.filter((f) => f.pageId === page.id); if (!mine.length) return;
+  if (!sampler) { ed.fixMsg = 'AI isn’t available in this view. Open VisiKit in the Claude app.'; return paintFix(); }
+  ed.fixBusy = true; ed.fixMsg = null; paintFix();
+  const [W, H] = DIMS[st.draft.type], live = page.els.filter((e) => !e.del);
+  const brief = (e) => ({ id: e.id, type: e.type, ...(e.type === 'text' ? { text: e.props?.text, size: e.props?.size, weight: e.props?.weight, color: e.props?.color, align: e.props?.align, upper: !!e.props?.upper } : { fill: e.props?.fill }), x: Math.round(e.x), y: Math.round(e.y), w: Math.round(e.w), h: Math.round(e.h), locked: !!e.locked && !admin });
+  const R = REGIONS[st.region];
+  const prompt = `You edit one page of a Visibuild ${TYPES[st.draft.type].toLowerCase()} (${W}×${H}px). Apply the change requests below and reply with only JSON:
+{"changes":[{"id":"element id","text":"new text (text elements only)","x":0,"y":0,"w":0,"h":0,"props":{"size":0,"weight":400,"color":"swatch key","align":"left|center|right","upper":false}}],"skipped":[{"n":1,"reason":"short reason"}]}
+Rules: change only the elements a request is about (a whole-page request may touch any). Include only the fields you change. Colours must be one of: ${SWATCHES.map(([k, , n]) => `${k} (${n})`).join(', ')}. Weight is 400 or 500. Keep everything inside the page. Never change locked elements. Never invent facts, figures, names, quotes or claims: if a request needs information you weren't given, skip it and say what's missing. ${R.english}, sentence case, no em dashes. Keep [placeholders] unless asked.
+Requests:
+${mine.map((f, i) => `${i + 1}. ${f.elId ? `Element ${f.elId}` : 'Whole page'}: ${f.note}`).join('\n')}
+Elements on the page:
+${JSON.stringify(live.map(brief))}`;
+  try {
+    const out = await sampler.json(prompt, { modelTier: 'default', cache: false });
+    const okColor = new Set(SWATCHES.map(([k]) => k)), num = (v) => (Number.isFinite(+v) ? +v : undefined);
+    let n = 0;
+    snapshot();
+    mutate((d) => {
+      const P = d.pages.find((x) => x.id === page.id);
+      for (const c of out?.changes || []) {
+        const e = P?.els.find((x) => x.id === c.id && !x.del); if (!e || lockedFor(e)) continue;
+        for (const k of ['x', 'y', 'w', 'h']) { const v = num(c[k]); if (v !== undefined) e[k] = Math.max(0, Math.min(k === 'x' || k === 'w' ? W : H, v)); }
+        const pr = {};
+        if (e.type === 'text' && typeof c.text === 'string' && c.text.trim()) pr.text = c.text.slice(0, 2000);
+        const cp = c.props || {};
+        if (num(cp.size) !== undefined && cp.size >= 6 && cp.size <= 400) pr.size = +cp.size;
+        if ([400, 500].includes(+cp.weight)) pr.weight = +cp.weight;
+        if (typeof cp.color === 'string' && okColor.has(cp.color)) pr[e.type === 'text' ? 'color' : 'fill'] = cp.color;
+        if (['left', 'center', 'right'].includes(cp.align)) pr.align = cp.align;
+        if (typeof cp.upper === 'boolean') pr.upper = cp.upper;
+        e.props = { ...e.props, ...pr }; stamp(e); n += 1;
+      }
+    }, false);
+    const skipped = new Map((out?.skipped || []).map((x) => [+x.n, String(x.reason || 'skipped').slice(0, 160)]));
+    ed.fixes = ed.fixes.filter((f) => f.pageId !== page.id || skipped.has(mine.indexOf(f) + 1)).map((f) => (skipped.has(mine.indexOf(f) + 1) ? { ...f, skipped: skipped.get(mine.indexOf(f) + 1) } : f));
+    ed.fixMsg = `${n} change${n === 1 ? '' : 's'} made${skipped.size ? `, ${skipped.size} note${skipped.size === 1 ? '' : 's'} skipped` : ''}. Undo reverses them all.`;
+    logAi(`[AI Fixer] ${mine.length} notes`, 'applied', { type: st.draft.type });
+  } catch (e) { ed.fixMsg = e?.code === 'rate_limited' ? 'You’ve reached your Claude usage limit for now.' : 'The AI couldn’t apply those notes. Try rewording them.'; }
+  ed.fixBusy = false; paint(); paintFix();
+}
 function paintStage() {
   const stage = $('ed-stage'); if (!stage || !st.draft || ed.drag) return;
   if (ed.editing) return;   // never re-render under the text cursor
@@ -1924,7 +2003,7 @@ function paintStage() {
     n.addEventListener('pointerdown', (ev) => startDrag(ev, e, 'move'));
     if (e.type === 'text') n.addEventListener('dblclick', () => enterText(e.id));
   }
-  drawSelection();
+  drawSelection(); fixPins();
 }
 function drawSelection() {
   const root = $('pg-live'); if (!root) return;
@@ -1944,7 +2023,7 @@ function startDrag(ev, e, mode) {
   if (ed.editing === e.id) return;
   ev.stopPropagation();
   const ae = document.activeElement; if (ae && ae !== document.body && ($('ed-props')?.contains(ae) || ae.closest?.('.ed-head'))) ae.blur();
-  if (ed.sel !== e.id) { exitText(); ed.sel = e.id; paintProps(); drawSelection(); }
+  if (ed.sel !== e.id) { exitText(); ed.sel = e.id; paintProps(); drawSelection(); fixPins(); if (ed.fix) paintFix(); }
   if (!canEdit() || lockedFor(e)) return;
   ev.preventDefault();
   ed.drag = { mode, id: e.id, sx: ev.clientX, sy: ev.clientY, o: { x: e.x, y: e.y, w: e.w, h: e.h }, snap: JSON.stringify(st.draft), moved: false };
