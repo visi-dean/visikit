@@ -506,6 +506,19 @@ function mockRuntime({ uid, people }) {
   }
   await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("No changes to publish")');
   ok(store.get('library/tpl-test-proposal').version === 3, 'publishing again with no changes doesn’t make a new version');
+  {
+    // The library moves on while this working copy is open: Publish refuses to overwrite it, and Update pulls the newer page in.
+    const k = store.get('library/tpl-test-proposal').pages[0], r = JSON.parse(JSON.stringify(store.get(`library/${k}`)));
+    r.version = (r.version || 1) + 1; r.page.els.push({ type: 'text', x: 40, y: 40, w: 400, h: 40, z: 99, props: { text: 'NEWER IN LIBRARY', size: 20, color: 'charcoal', font: 'sans' } });
+    store.set(`library/${k}`, r);
+    await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("Update first")');
+    ok((await dean.textContent('#lib-refresh')).startsWith('1 page updated in the library') && store.get(`library/${k}`).version === r.version, 'Publish won’t overwrite a page that is newer in the library, and offers Update');
+    await dean.click('#lib-refresh'); await wait(300);
+    ok(!(await dean.$('#lib-refresh')) && (await dean.textContent('#ed-pages')).length >= 0 && JSON.stringify(await dean.evaluate(() => [...document.querySelectorAll('.thumb-pg')].map((n) => n.textContent).join('|'))).includes('NEWER IN LIBRARY'), 'Update brings the newer library page into the working copy');
+    await wait(3300);
+    await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("No changes to publish")');
+    ok(store.get(`library/${k}`).version === r.version, 'and publishing afterwards leaves the library page as it is');
+  }
   await dean.click('#back'); await menu(dean, 'tadmin');
   await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tcard2[data-key="prop-back"]');
   await wait(300); await dean.click('#pg-body .tcard2[data-key="prop-back"] .kebab'); await wait(150); await dean.click('#pg-body .tcard2[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
