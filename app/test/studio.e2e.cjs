@@ -113,7 +113,7 @@ function mockRuntime({ uid, people }) {
   const { u_alice: alice, u_bob: bob, u_dean: dean } = pages;
   const ok = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('  ok -', msg); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const menu = async (p, label) => { if (label === 'create') { await menu(p, 'library'); await p.click('#pg-body .tab:has-text("Proposals")'); await p.click('#pg-body .tcard >> nth=0'); await p.click('#c-scratch'); return; } if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } const sel = (await p.$(`#side [data-nav="${label}"]:not([data-tab])`)) ? `#side [data-nav="${label}"]:not([data-tab])` : `#side [data-nav="${label}"] >> nth=0`; if (!(await p.isVisible(sel))) await p.locator(sel).evaluate((el) => el.closest('.ngrp')?.querySelector('.ngh').click()); await p.click(sel); };
+  const menu = async (p, label) => { if (label === 'create') { const vs = p.viewportSize(); await p.setViewportSize({ width: 700, height: vs.height }); await p.click('#mark'); await p.click('#cards > .card[data-type="proposal"]'); await p.waitForSelector('#c-title'); await p.setViewportSize(vs); return; } if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } const sel = (await p.$(`#side [data-nav="${label}"]:not([data-tab])`)) ? `#side [data-nav="${label}"]:not([data-tab])` : `#side [data-nav="${label}"] >> nth=0`; if (!(await p.isVisible(sel))) await p.locator(sel).evaluate((el) => el.closest('.ngrp')?.querySelector('.ngh').click()); await p.click(sel); };
   const pickText = async (p, match) => { await p.click(`#pg-live .el[data-type="text"]:has-text("${match}")`); await p.waitForSelector('#p-text'); };
   const editText = async (p, match, text) => { await pickText(p, match); await p.fill('#p-text', text); };
   const liveText = (p) => p.evaluate(() => document.querySelector('#pg-live')?.textContent || '');
@@ -191,6 +191,7 @@ function mockRuntime({ uid, people }) {
     await alice.click('#side [data-nav="kb"][data-tab="personas"]'); await alice.waitForSelector('#pg-body .kb-src');
     const href = await alice.getAttribute('#pg-body .kb-src', 'href'), first = await alice.$eval('#pg-body', (b) => b.firstElementChild.className);
     ok(['Messaging framework', 'Tone of voice', 'Personas'].every((n) => kbItems.includes(n)) && href.startsWith('https://app.notion.com/') && first === 'kb-src' && (await alice.textContent('#pagev h1')) === 'Personas' && (await alice.$$('#pg-body .kb-sec')).length >= 2 && (await alice.getAttribute('#side [data-tab="personas"]', 'aria-current')) === 'page', 'brand knowledge pages are listed under Brand assets, each with its source link at the top and a summary below');
+    ok((await alice.textContent('#pg-body .kb-src .kb-where')) === 'From Notion › Personas' && !!(await alice.$('#pg-body .kb-src .kb-srcl svg')) && (await alice.textContent('#pg-body .kb-src .kb-go')) === '→', 'the source card shows the connector logo, where it comes from, and an arrow');
     await alice.click('#side [data-nav="kb"][data-tab="tone"]'); await alice.waitForSelector('#pg-body .kb-note');
     ok((await alice.textContent('#pg-body')).includes('empty'), 'an empty source page says so instead of inventing a summary');
   }
@@ -434,8 +435,19 @@ function mockRuntime({ uid, people }) {
   await alice.click('#pg-body .tab:has-text("Proposals")');
   await alice.waitForSelector('#pg-body .tcard:has-text("Client proposal")');
   ok((await alice.$$('#pg-body .dcard:not(.tcard)')).length === 3, 'Library page lists the template and its three pages with previews');
-  await alice.click('#pg-body .tcard:has-text("Client proposal")');
-  await alice.waitForSelector('#t-client');
+  await alice.click('#pg-body .tcard:has-text("Client proposal") .dinfo'); await wait(200);
+  ok(!(await alice.isVisible('#home')) && !(await alice.isVisible('#pg-live')) && (await alice.isVisible('#pg-body .tcard')), 'clicking a template card in the Library doesn’t create anything');
+  await alice.click('#pg-body .tcard:has-text("Client proposal") .lib-create');
+  await alice.waitForSelector('#tq'); await wait(400);
+  ok(await alice.isVisible('#home') && (await alice.getAttribute('#cards > .card[data-type="proposal"]', 'class')).includes('picked') && (await alice.getAttribute('#tlist .tpick[aria-pressed="true"]', 'data-tpl')) === 'tpl-test-proposal', 'Create takes you to Home with the type and template picked, straight to the questions');
+  await alice.keyboard.press('Escape'); await wait(300);
+  {
+    // On a narrow screen there's no room for the Home cards, so Create opens the create page with the template picked.
+    await menu(alice, 'library'); await alice.click('#pg-body .tab:has-text("Proposals")');
+    const vs = alice.viewportSize(); await alice.setViewportSize({ width: 700, height: vs.height }); await wait(200);
+    await alice.click('#pg-body .tcard:has-text("Client proposal") .lib-create'); await alice.waitForSelector('#t-client');
+    await alice.setViewportSize(vs); await wait(200);
+  }
   await alice.fill('#t-client', 'Lendlease'); await alice.fill('#t-project', 'Barangaroo South');
   await alice.click('#t-go'); await alice.waitForSelector('#pg-live');
   ok((await alice.$$('.thumb-pg')).length === 3, 'creating from the template copies all of its pages');
@@ -506,6 +518,7 @@ function mockRuntime({ uid, people }) {
   }
   await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("No changes to publish")');
   ok(store.get('library/tpl-test-proposal').version === 3, 'publishing again with no changes doesn’t make a new version');
+  ok([...store.entries()].some(([k, v]) => k.startsWith('changelog/') && v.auto && v.title === 'Client proposal updated'), 'publishing a template adds an entry to the changelog');
   {
     // The library moves on while this working copy is open: Publish refuses to overwrite it, and Update pulls the newer page in.
     const k = store.get('library/tpl-test-proposal').pages[0], r = JSON.parse(JSON.stringify(store.get(`library/${k}`)));
@@ -519,7 +532,15 @@ function mockRuntime({ uid, people }) {
     await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("No changes to publish")');
     ok(store.get(`library/${k}`).version === r.version, 'and publishing afterwards leaves the library page as it is');
   }
-  await dean.click('#back'); await menu(dean, 'tadmin');
+  await dean.click('#back'); await menu(dean, 'mine'); await wait(300);
+  ok(!(await dean.textContent('#pg-body')).includes('Library template:'), 'template working copies don’t show in My Files');
+  await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');
+  {
+    const n0 = [...store.keys()].filter((k) => k.startsWith('docs/')).length;
+    await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] .tc-body'); await dean.waitForSelector('#lib-publish-tpl'); await wait(300);
+    ok([...store.keys()].filter((k) => k.startsWith('docs/')).length === n0, 'opening the template again reuses its working copy instead of making another file');
+    await dean.click('#back'); await menu(dean, 'tadmin');
+  }
   await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tcard2[data-key="prop-back"]');
   await wait(300); await dean.click('#pg-body .tcard2[data-key="prop-back"] .kebab'); await wait(150); await dean.click('#pg-body .tcard2[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
   ok((await dean.inputValue('#f-title')) === 'Library page: Back cover', 'Edit design opens a working copy of the page in the editor');
