@@ -252,16 +252,28 @@ function mockRuntime({ uid, people }) {
   await alice.click('#redo');
   ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, textEl)) === after, 'redo reapplies it');
   await alice.click('#undo');
-  await alice.click('#fix-btn'); await alice.waitForSelector('#fixbar:not([hidden])');
-  await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.fill('#fix-note', 'Make this say Harbour Tower in capitals');
-  await alice.click('#fix-add'); await alice.waitForSelector('#pg-live .fixpin');
-  ok((await alice.$$('#fixbar .fix-list li')).length === 1, 'AI Fixer: a note can be left on an element, shown as a numbered pin');
+  {
+    const w0 = (await alice.locator('#ed-stage').boundingBox()).width;
+    await alice.click('#tog-left'); await alice.click('#tog-right'); await wait(350);
+    const w1 = (await alice.locator('#ed-stage').boundingBox()).width;
+    ok(w1 > w0 + 300 && (await alice.getAttribute('#tog-left', 'aria-expanded')) === 'false' && !(await alice.isVisible('#ed-pages')), 'both side panels hide from the arrow tabs, giving the canvas the room');
+    await alice.click('#tog-left'); await alice.click('#tog-right'); await wait(350);
+    ok(await alice.isVisible('#ed-pages') && Math.abs((await alice.locator('#ed-stage').boundingBox()).width - w0) < 2, 'and the arrows bring them back');
+  }
+  await alice.click('#fix-btn'); await alice.waitForSelector('#fix-dock');
+  ok((await alice.getAttribute('#fix-btn', 'aria-label')) === 'AI comments' && !(await alice.textContent('#fix-btn')).trim(), 'AI comments is an icon button');
+  await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.waitForSelector('.fix-compose #fix-note');
+  await alice.fill('#fix-note', 'Make this say Harbour Tower in capitals'); await alice.click('#fix-add'); await alice.waitForSelector('#pg-live .fixpin');
+  ok((await alice.$$('#pg-live .fixpin')).length === 1 && (await alice.textContent('#fix-dock')).includes('1 AI comment'), 'clicking the page opens a comment box; the comment becomes a numbered pin');
+  await alice.click('#pg-live .fixpin'); await alice.waitForSelector('.fix-pop');
+  ok((await alice.textContent('.fix-pop')).includes('Harbour Tower in capitals'), 'clicking a pin shows the comment');
+  await alice.click('.fix-pop button:has-text("Close")');
   await alice.evaluate((id) => { window.__fixTarget = id; }, textEl);
   if (process.env.SHOTS) await alice.screenshot({ path: `${process.env.SHOTS}/fixer.png` });
   await alice.click('#fix-apply'); await alice.waitForSelector('#fix-msg');
   ok((await alice.textContent('#fix-msg')).startsWith('1 change made') && (await liveText(alice)).includes('HARBOUR TOWER'), 'Apply asks AI and makes the change on the page');
   await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER'), 'one undo reverses the AI changes');
-  await alice.click('#fix-btn');
+  await alice.click('#fix-done'); ok(!(await alice.$('#fix-dock')), 'Done leaves comment mode');
   await alice.click('#pg-add'); await wait(200);
   ok((await alice.$$('.thumb-pg')).length === 2, 'add a page');
   await alice.hover('.thumb-pg[aria-current="true"]'); await alice.click('.thumb-pg[aria-current="true"] button[title="Delete page"]'); await wait(200);
@@ -492,7 +504,7 @@ function mockRuntime({ uid, people }) {
   ok(store.get('library/tpl-test-proposal').version === 3, 'publishing again with no changes doesn’t make a new version');
   await dean.click('#back'); await menu(dean, 'tadmin');
   await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tcard2[data-key="prop-back"]');
-  await dean.click('#pg-body .tcard2[data-key="prop-back"] .kebab'); await dean.click('#pg-body .tcard2[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
+  await wait(300); await dean.click('#pg-body .tcard2[data-key="prop-back"] .kebab'); await wait(150); await dean.click('#pg-body .tcard2[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
   ok((await dean.inputValue('#f-title')) === 'Library page: Back cover', 'Edit design opens a working copy of the page in the editor');
   await dean.click('#lib-publish'); await dean.waitForSelector('#lib-publish:has-text("Published, version 2")');
   ok(store.get('library/prop-back').version === 2 && !!store.get('libhist/prop-back~v1'), 'Publish to library saves the page as a new version');

@@ -420,17 +420,16 @@ body.doc-mode .tb-center{display:none}
 .kmenu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink)}.kmenu button:hover{background:var(--navhover)}
 .tc-body{padding:12px 14px 14px;display:grid;gap:8px}.tc-body .t{font-size:15px}
 .tc-tags{display:flex;gap:6px;flex-wrap:wrap}
-.tb.fixer{font-weight:600;color:var(--midgreen)}:root[data-vcs-theme=dark] .tb.fixer{color:var(--green)}
+.tb.fixer{color:var(--midgreen);padding:6px 9px}:root[data-vcs-theme=dark] .tb.fixer{color:var(--green)}
 .tb.fixer[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
-.fixbar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 16px;padding:10px var(--gut,20px);border-bottom:1px solid var(--line);background:var(--card);align-items:start;max-height:42vh;overflow:auto}
-.fixbar[hidden]{display:none}
-.fix-add{display:grid;gap:6px}.fix-add .btn{justify-self:start}.fix-target{font-size:12.5px;color:var(--soft)}
-.fix-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}.fix-list li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start}
-.fix-list em{color:var(--bad);font-style:normal}
-.fixnum,.fixpin{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font:700 12px/22px "Funnel Sans",sans-serif;text-align:center;flex:none}
-.fixpin{position:absolute;z-index:50;pointer-events:none;box-shadow:0 0 0 2px #fff;transform-origin:0 0}
-.fix-go{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
-@media(max-width:900px){.fixbar{grid-template-columns:1fr}}
+.ed-stage.commenting,.ed-stage.commenting .el{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h8A2.5 2.5 0 0 1 17 5.5V11a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5A2.5 2.5 0 0 1 4 11Z' fill='%23FF7A00' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 4 20,crosshair}
+.fix-compose,.fix-pop{position:fixed;z-index:60;width:300px;background:var(--canvas);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(31,41,51,.5);padding:10px;display:grid;gap:8px}
+.fix-compose .field{width:100%;resize:vertical}.fix-target{font-size:12.5px;color:var(--soft)}.fix-row{display:flex;gap:8px;justify-content:flex-end}
+.fix-pop p{margin:0;font-size:14px}.fix-pop .skip{color:var(--bad);font-size:13px}
+.fixpin{position:absolute;z-index:50;width:26px;height:26px;border-radius:50% 50% 50% 4px;border:2px solid #fff;background:var(--orange);color:#fff;font:700 12px/22px "Funnel Sans",sans-serif;text-align:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);transform-origin:0 0}
+.fixpin.skipped{background:var(--bad)}
+.fix-dock{position:fixed;z-index:55;display:flex;gap:8px;align-items:center;padding:6px 6px 6px 14px;border-radius:99px;background:var(--canvas);border:1px solid var(--line);box-shadow:0 14px 30px -18px rgba(31,41,51,.5);font-size:13.5px;max-width:min(640px,90vw)}
+.fix-hint{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acc{display:grid;gap:10px;margin-bottom:14px}.acc h3{margin:0}
 .acc-steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
 .acc-team{display:flex;flex-wrap:wrap;gap:6px}
@@ -469,7 +468,11 @@ body.doc-mode .tb-center{display:none}
 /* editor */
 .docv:has(.ed){padding:0;display:block;justify-items:stretch}
 .docv>.ed{width:100%;justify-self:stretch}
-.ed{display:grid;grid-template-columns:calc(170px + 2 * var(--gut,20px)) minmax(0,1fr) calc(244px + 2 * var(--gut,20px));height:calc(100svh - var(--topbar) - 1px)}
+.ed{--lw:calc(170px + 2 * var(--gut,20px));--rw:calc(244px + 2 * var(--gut,20px));display:grid;grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);height:calc(100svh - var(--topbar) - 1px);transition:grid-template-columns .2s ease}
+.ed.hide-left{--lw:0px}.ed.hide-right{--rw:0px}
+.ed.hide-left .ed-left,.ed.hide-right .ed-right{visibility:hidden;overflow:hidden;border:0;padding-inline:0}
+.ptog{position:absolute;top:50%;z-index:6;width:18px;height:48px;margin-top:-24px;border:1px solid var(--line);background:var(--canvas);color:var(--soft);display:grid;place-items:center;padding:0;font-size:14px;line-height:1;box-shadow:0 2px 8px -4px rgba(31,41,51,.35)}
+.ptog:hover{color:var(--ink);background:var(--card)}.ptog.l{left:0;border-left:0;border-radius:0 10px 10px 0}.ptog.r{right:0;border-right:0;border-radius:10px 0 0 10px}
 .ed-left{border-right:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
 .ed-lh{display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut,20px) 12px}
 .ed-pages{overflow:auto;padding:2px var(--gut,20px) 96px;display:grid;gap:12px;align-content:start}
@@ -483,7 +486,7 @@ body.doc-mode .tb-center{display:none}
 .pg-box{position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(31,41,51,.18);flex:none}
 .pg-root{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
 .el{position:absolute;white-space:pre-wrap;overflow-wrap:break-word;user-select:none;-webkit-user-select:none;box-sizing:border-box}
-.ed-main{display:grid;grid-template-rows:auto auto 1fr;min-height:0;min-width:0}
+.ed-main{position:relative;display:grid;grid-template-rows:auto auto 1fr;min-height:0;min-width:0}
 .ed-head{display:flex;align-items:center;gap:12px;padding:8px var(--gut,20px) 10px;flex-wrap:wrap}
 .ed-title{font:600 20px/1.2 Inter,sans-serif;border:0;background:none;outline:none;min-width:120px;flex:1 1 200px;color:var(--ink)}
 .ed-tools{display:flex;align-items:center;gap:2px;padding:4px calc(var(--gut,20px) - 10px);border-block:1px solid var(--line);flex-wrap:wrap}
@@ -1885,6 +1888,20 @@ function movePage(pid, beforeId) {
 }
 
 // ---------- shell ----------
+// Side panels can be hidden from the arrow tabs on the canvas edges; the choice is remembered on this device.
+try { const v = JSON.parse(localStorage.getItem('vk-ed-panels') || '{}'); ed.hideL = !!v.l; ed.hideR = !!v.r; } catch {}
+function applyPanels() {
+  const E = document.querySelector('.ed'); if (!E) return;
+  E.classList.toggle('hide-left', !!ed.hideL); E.classList.toggle('hide-right', !!ed.hideR);
+  const l = $('tog-left'), r = $('tog-right');
+  if (l) { l.textContent = ed.hideL ? '›' : '‹'; l.title = l.ariaLabel = ed.hideL ? 'Show pages' : 'Hide pages'; l.setAttribute('aria-expanded', String(!ed.hideL)); }
+  if (r) { r.textContent = ed.hideR ? '‹' : '›'; r.title = r.ariaLabel = ed.hideR ? 'Show properties' : 'Hide properties'; r.setAttribute('aria-expanded', String(!ed.hideR)); }
+}
+function togglePanel(side) {
+  if (side === 'left') ed.hideL = !ed.hideL; else ed.hideR = !ed.hideR;
+  try { localStorage.setItem('vk-ed-panels', JSON.stringify({ l: ed.hideL, r: ed.hideR })); } catch {}
+  applyPanels(); setTimeout(() => { paintStage(); if (ed.fix) paintFix(); }, 220);   // re-fit the page once the panel has moved
+}
 function buildEditor() {
   const ro = !canEdit(), t = st.draft.type;
   const tool = (label, kind, icon) => h('button', { class: 'tb', title: `Add ${label.toLowerCase()}`, 'data-add': kind, onclick: () => addEl(kind), disabled: ro }, icon, h('span', { text: label }));
@@ -1895,6 +1912,8 @@ function buildEditor() {
         ro ? null : h('button', { class: 'pill', id: 'pg-add', title: 'Add a blank page', onclick: () => pageOp('add', curPage().id) }, '+')),
       h('div', { class: 'ed-pages', id: 'ed-pages' }), h('div', { class: 'ed-pages', id: 'ed-lib', hidden: true })),
     h('section', { class: 'ed-main' },
+      h('button', { class: 'ptog l', id: 'tog-left', onclick: () => togglePanel('left') }),
+      h('button', { class: 'ptog r', id: 'tog-right', onclick: () => togglePanel('right') }),
       h('div', { class: 'ed-head' },
         h('input', { class: 'ed-title', id: 'f-title', value: st.draft.meta.title, disabled: ro, 'aria-label': 'Title', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.title = e.target.value || 'Untitled'; stamp(d.meta); }, false) }),
         h('span', { class: 'pill', id: 'f-type', 'data-type': t, text: `${TYPES[t]} · ${DIMS[t].join(' × ')}` }),
@@ -1903,16 +1922,16 @@ function buildEditor() {
           ? h('span', { class: 'libbar' }, h('span', { class: 'pill', text: `Library template · version ${st.draft.meta.libEdit.version || 1}` }), h('button', { class: 'btn dark sm', id: 'lib-publish-tpl', onclick: (e) => publishLibTemplate(e.currentTarget) }, 'Publish template'))
           : h('span', { class: 'libbar' }, h('span', { class: 'pill', text: st.draft.meta.libEdit.key ? `Library page · version ${st.draft.meta.libEdit.version || 1}` : 'New library page' }), h('button', { class: 'btn dark sm', id: 'lib-publish', onclick: (e) => publishLibPage(e.currentTarget) }, 'Publish to library'))) : null),
       h('div', { class: 'ed-tools' },
-        h('button', { class: 'tb fixer', id: 'fix-btn', 'aria-pressed': String(!!ed.fix), disabled: ro, title: 'AI Fixer: leave notes on the page, then let AI make the changes', onclick: () => { ed.fix = !ed.fix; paintFix(); paintStage(); } }, svgI('<path d="M12 3c.5 4.2 2.3 6 6.5 6.5-4.2.5-6 2.3-6.5 6.5-.5-4.2-2.3-6-6.5-6.5C9.7 9 11.5 7.2 12 3Z" fill="currentColor"/><path d="M19 15c.2 1.8 1 2.6 2.8 2.8-1.8.2-2.6 1-2.8 2.8-.2-1.8-1-2.6-2.8-2.8 1.8-.2 2.6-1 2.8-2.8Z" fill="currentColor" opacity=".6"/>'), h('span', { text: 'AI Fixer' })),
+        h('button', { class: 'tb fixer', id: 'fix-btn', 'aria-pressed': String(!!ed.fix), 'aria-label': 'AI comments', disabled: ro, title: 'AI comments: click the page to leave a note, then let AI make the changes', onclick: () => { ed.fix = !ed.fix; ed.compose = null; ed.openPin = null; ed.sel = null; paintFix(); paintStage(); } }, svgI('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h8A2.5 2.5 0 0 1 17 5.5V11a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5A2.5 2.5 0 0 1 4 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.5 12c.3 2.2 1.3 3.2 3.5 3.5-2.2.3-3.2 1.3-3.5 3.5-.3-2.2-1.3-3.2-3.5-3.5 2.2-.3 3.2-1.3 3.5-3.5Z" fill="currentColor"/>')),
         h('span', { class: 'sp' }),
         h('button', { class: 'tb', id: 'undo', title: 'Undo (Ctrl/Cmd+Z)', onclick: undo, disabled: ro }, svgI('<path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -3)"/>')),
         h('button', { class: 'tb', id: 'redo', title: 'Redo (Ctrl/Cmd+Shift+Z)', onclick: redo, disabled: ro }, svgI('<path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -3)"/>')),
         h('button', { class: 'tb', title: 'Zoom out', onclick: () => { ed.zoom = Math.max(0.25, ed.zoom / 1.25); paint(); } }, '−'),
         h('span', { class: 'zoom', id: 'zoom' }),
         h('button', { class: 'tb', title: 'Zoom in', onclick: () => { ed.zoom = Math.min(4, ed.zoom * 1.25); paint(); } }, '+')),
-      h('div', { class: 'fixbar', id: 'fixbar', hidden: true }),
-      h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { ed.sel = null; exitText(); paint(); if (ed.fix) paintFix(); } } })),
+      h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { if (ed.fix) { ed.compose = null; ed.openPin = null; return paintFix(); } ed.sel = null; exitText(); paint(); } } })),
     h('aside', { class: 'ed-right', id: 'ed-props' })));
+  applyPanels();
   new ResizeObserver(() => paintStage()).observe($('ed-stage'));
 }
 
@@ -1963,32 +1982,60 @@ function paintLeft() {
 // colours. Nothing is invented: a note that needs facts it wasn't given is skipped with a reason. One undo reverses it all.
 ed.fixes = ed.fixes || [];
 const elLabel = (e) => (e ? (e.type === 'text' ? `“${String(e.props?.text || '').replace(/\s+/g, ' ').slice(0, 40)}”` : { shape: 'Shape', image: 'Image', logo: 'Logo' }[e.type] || e.type) : 'Whole page');
+// Works like comments on Claude artifacts: with the comment tool on, click any element (or an empty spot) to open a small
+// box, write the change, press Comment. Numbered pins mark each note; click one to read or remove it. Apply sends them all.
 function paintFix() {
-  const bar = $('fixbar'), btn = $('fix-btn'); if (!bar) return;
-  btn?.setAttribute('aria-pressed', String(!!ed.fix)); bar.hidden = !ed.fix;
-  if (!ed.fix) return;
-  const page = curPage(), mine = ed.fixes.filter((f) => f.pageId === page?.id), sel = selEl();
-  const ta = h('textarea', { class: 'field', id: 'fix-note', rows: 2, placeholder: sel ? 'What should change here? e.g. “make this shorter and punchier”' : 'Describe a change for this page, or click an element first', value: ed.fixDraft || '', oninput: (e) => { ed.fixDraft = e.target.value; } });
-  bar.replaceChildren(
-    h('div', { class: 'fix-add' }, h('span', { class: 'fix-target' }, h('b', { text: 'Note on: ' }), elLabel(sel)), ta,
-      h('button', { class: 'btn sm', id: 'fix-add', onclick: () => { const note = (ed.fixDraft || '').trim(); if (!note) return ta.focus(); ed.fixes.push({ id: nid(), pageId: page.id, elId: sel?.id || null, note }); ed.fixDraft = ''; paintFix(); paintStage(); } }, 'Add note')),
-    mine.length ? h('ol', { class: 'fix-list' }, ...mine.map((f, i) => h('li', {}, h('span', { class: 'fixnum', text: String(i + 1) }), h('span', {}, h('b', { text: `${elLabel(page.els.find((x) => x.id === f.elId && !x.del))}: ` }), f.note, f.skipped ? h('em', { text: ` Skipped: ${f.skipped}` }) : null),
-      h('button', { class: 'iconbtn', 'aria-label': 'Remove note', onclick: () => { ed.fixes = ed.fixes.filter((x) => x !== f); paintFix(); paintStage(); } }, '×')))) : h('p', { class: 'status', text: 'No notes on this page yet.' }),
-    h('div', { class: 'fix-go' }, ed.fixMsg ? h('span', { class: 'status', id: 'fix-msg', text: ed.fixMsg }) : h('span'),
-      h('button', { class: 'btn dark sm', id: 'fix-apply', disabled: !mine.length || ed.fixBusy, onclick: () => applyFixes() }, ed.fixBusy ? 'Applying…' : `Apply ${mine.length || ''} fix${mine.length === 1 ? '' : 'es'}`)));
+  $('fix-btn')?.setAttribute('aria-pressed', String(!!ed.fix));
+  $('ed-stage')?.classList.toggle('commenting', !!ed.fix);
+  document.querySelectorAll('.fix-compose,.fix-dock,.fix-pop').forEach((n) => n.remove());
+  if (!ed.fix || !$('ed-stage')) return;
+  const page = curPage(), mine = ed.fixes.filter((f) => f.pageId === page?.id), stage = $('ed-stage').getBoundingClientRect();
+  const place = (el, x, y) => { document.body.append(el); const r = el.getBoundingClientRect(); el.style.left = `${Math.max(8, Math.min(innerWidth - r.width - 8, x))}px`; el.style.top = `${Math.max(8, Math.min(innerHeight - r.height - 8, y))}px`; };
+  if (ed.compose) {
+    const c = ed.compose, target = c.elId ? page.els.find((x) => x.id === c.elId) : null;
+    const ta = h('textarea', { class: 'field', id: 'fix-note', rows: 3, placeholder: 'What should change? e.g. “shorter and punchier”, “make this Mid Green”', value: c.text || '', oninput: (e) => { c.text = e.target.value; },
+      onkeydown: (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); add(); } if (e.key === 'Escape') { e.stopPropagation(); ed.compose = null; paintFix(); } } });
+    const add = () => { const note = (c.text || '').trim(); if (!note) return ta.focus(); ed.fixes.push({ id: nid(), pageId: page.id, elId: c.elId, at: c.at, note }); ed.compose = null; ed.fixMsg = null; paintStage(); paintFix(); };
+    const box = h('div', { class: 'fix-compose', role: 'dialog', 'aria-label': 'AI comment' }, h('div', { class: 'fix-target' }, 'Comment on ', h('b', {}, elLabel(target))), ta,
+      h('div', { class: 'fix-row' }, h('button', { class: 'pill', onclick: () => { ed.compose = null; paintFix(); } }, 'Cancel'), h('button', { class: 'btn dark sm', id: 'fix-add', onclick: add }, 'Comment')));
+    place(box, c.x + 12, c.y + 12); setTimeout(() => ta.focus(), 0);
+  }
+  if (ed.openPin) {
+    const f = ed.fixes.find((x) => x.id === ed.openPin);
+    if (f) { const pin = document.querySelector(`.fixpin[data-fix="${f.id}"]`)?.getBoundingClientRect();
+      const pop = h('div', { class: 'fix-pop', role: 'dialog' }, h('div', { class: 'fix-target' }, h('b', {}, elLabel(page.els.find((x) => x.id === f.elId && !x.del)))), h('p', { text: f.note }), f.skipped ? h('p', { class: 'skip', text: `Skipped: ${f.skipped}` }) : null,
+        h('div', { class: 'fix-row' }, h('button', { class: 'pill', onclick: () => { ed.fixes = ed.fixes.filter((x) => x !== f); ed.openPin = null; paintStage(); paintFix(); } }, 'Remove'), h('button', { class: 'pill', onclick: () => { ed.openPin = null; paintFix(); } }, 'Close')));
+      if (pin) place(pop, pin.right + 8, pin.top); }
+  }
+  const dock = h('div', { class: 'fix-dock', id: 'fix-dock' },
+    h('span', { class: 'fix-hint', text: ed.fixMsg || (mine.length ? `${mine.length} AI comment${mine.length === 1 ? '' : 's'} on this page` : 'Click anywhere on the page to leave an AI comment') , id: ed.fixMsg ? 'fix-msg' : null }),
+    h('button', { class: 'btn dark sm', id: 'fix-apply', disabled: !mine.length || ed.fixBusy, onclick: () => applyFixes() }, ed.fixBusy ? 'Applying…' : 'Apply'),
+    h('button', { class: 'pill', id: 'fix-done', onclick: () => { ed.fix = false; ed.compose = null; ed.openPin = null; paintFix(); paintStage(); } }, 'Done'));
+  document.body.append(dock); const dr = dock.getBoundingClientRect();
+  dock.style.left = `${stage.left + (stage.width - dr.width) / 2}px`; dock.style.top = `${stage.top + 12}px`;
 }
 function fixPins() {
   if (!ed.fix) return;
   const root = $('pg-live'), page = curPage(); if (!root || !page) return;
   ed.fixes.filter((f) => f.pageId === page.id).forEach((f, i) => {
-    const e = page.els.find((x) => x.id === f.elId && !x.del), pin = h('span', { class: 'fixpin', text: String(i + 1) });
-    Object.assign(pin.style, { left: `${e ? e.x : 8}px`, top: `${e ? e.y : 8}px`, transform: `scale(${1 / ed.scale}) translate(-50%,-50%)` });
+    const e = page.els.find((x) => x.id === f.elId && !x.del), at = e ? { x: e.x, y: e.y } : f.at || { x: 12, y: 12 };
+    const pin = h('button', { class: `fixpin${f.skipped ? ' skipped' : ''}`, 'data-fix': f.id, text: String(i + 1), 'aria-label': `AI comment ${i + 1}`, onpointerdown: (ev) => ev.stopPropagation(), onclick: (ev) => { ev.stopPropagation(); ed.openPin = ed.openPin === f.id ? null : f.id; ed.compose = null; paintFix(); } });
+    Object.assign(pin.style, { left: `${at.x}px`, top: `${at.y}px`, transform: `scale(${1 / ed.scale}) translate(-50%,-50%)` });
     root.append(pin);
   });
+}
+// In comment mode a click on the page opens the composer instead of selecting or dragging.
+window.addEventListener('resize', () => { if (ed.fix) paintFix(); });
+function fixClick(ev, e) {
+  ev.preventDefault(); ev.stopPropagation();
+  const root = $('pg-live'), r = root.getBoundingClientRect(), sc = ed.scale || 1;
+  ed.openPin = null; ed.compose = { elId: e?.id || null, x: ev.clientX, y: ev.clientY, at: { x: Math.round((ev.clientX - r.left) / sc), y: Math.round((ev.clientY - r.top) / sc) }, text: '' };
+  paintFix();
 }
 async function applyFixes() {
   const page = curPage(), mine = ed.fixes.filter((f) => f.pageId === page.id); if (!mine.length) return;
   if (!sampler) { ed.fixMsg = 'AI isn’t available in this view. Open VisiKit in the Claude app.'; return paintFix(); }
+  ed.compose = null; ed.openPin = null;
   ed.fixBusy = true; ed.fixMsg = null; paintFix();
   const [W, H] = DIMS[st.draft.type], live = page.els.filter((e) => !e.del);
   const brief = (e) => ({ id: e.id, type: e.type, ...(e.type === 'text' ? { text: e.props?.text, size: e.props?.size, weight: e.props?.weight, color: e.props?.color, align: e.props?.align, upper: !!e.props?.upper } : { fill: e.props?.fill }), x: Math.round(e.x), y: Math.round(e.y), w: Math.round(e.w), h: Math.round(e.h), locked: !!e.locked && !admin });
@@ -2042,10 +2089,11 @@ function paintStage() {
   for (const n of root.querySelectorAll('.el')) {
     const e = page.els.find((x) => x.id === n.dataset.id);
     if (e?.locked) n.classList.add('locked');
-    n.addEventListener('pointerdown', (ev) => startDrag(ev, e, 'move'));
-    if (e.type === 'text') n.addEventListener('dblclick', () => enterText(e.id));
+    n.addEventListener('pointerdown', (ev) => (ed.fix ? fixClick(ev, e) : startDrag(ev, e, 'move')));
+    if (e.type === 'text') n.addEventListener('dblclick', () => { if (!ed.fix) enterText(e.id); });
   }
-  drawSelection(); fixPins();
+  root.addEventListener('pointerdown', (ev) => { if (ed.fix && ev.target === root) fixClick(ev, null); });
+  if (!ed.fix) drawSelection(); fixPins(); paintFix();
 }
 function drawSelection() {
   const root = $('pg-live'); if (!root) return;
@@ -2065,7 +2113,7 @@ function startDrag(ev, e, mode) {
   if (ed.editing === e.id) return;
   ev.stopPropagation();
   const ae = document.activeElement; if (ae && ae !== document.body && ($('ed-props')?.contains(ae) || ae.closest?.('.ed-head'))) ae.blur();
-  if (ed.sel !== e.id) { exitText(); ed.sel = e.id; paintProps(); drawSelection(); fixPins(); if (ed.fix) paintFix(); }
+  if (ed.sel !== e.id) { exitText(); ed.sel = e.id; paintProps(); drawSelection(); }
   if (!canEdit() || lockedFor(e)) return;
   ev.preventDefault();
   ed.drag = { mode, id: e.id, sx: ev.clientX, sy: ev.clientY, o: { x: e.x, y: e.y, w: e.w, h: e.h }, snap: JSON.stringify(st.draft), moved: false };
@@ -2363,6 +2411,7 @@ function showDoc() {
   renderDoc();
 }
 function closeDocState() {
+  ed.fix = false; ed.compose = null; ed.openPin = null; document.querySelectorAll('.fix-compose,.fix-dock,.fix-pop').forEach((n) => n.remove());
   document.body.classList.remove('doc-mode');
   for (const k of [...subs.keys()]) if (k.startsWith('open:')) unsub(k);
   if (st.pending) save();
