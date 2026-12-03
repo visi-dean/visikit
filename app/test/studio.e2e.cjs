@@ -152,7 +152,7 @@ function mockRuntime({ uid, people }) {
   {
     const sel = await alice.locator('.card[data-type="pitch_deck"]').boundingBox(), opts = await alice.$$eval('#choice .card', (e) => e.map((x) => { const r = x.getBoundingClientRect(); return { k: x.dataset.choice, x: r.x, y: r.y, w: r.width } }));
     const ask = await alice.locator('#ask').boundingBox(), vh = alice.viewportSize().height;
-    ok(opts.length === 2 && opts[0].k === 'scratch' && opts[1].k === 'template' && Math.abs(opts[0].x - (sel.x + sel.width + 16)) < 4 && sel.width === 150 && Math.abs(opts[1].x - (opts[0].x + opts[0].w + 16)) < 3 && Math.abs(opts[0].y - sel.y) < 4, 'clicking Pitch deck brings Scratch and Template cards in to its right');
+    ok(opts.length === 2 && opts[0].k === 'scratch' && opts[1].k === 'template' && Math.abs(opts[0].x - (sel.x + sel.width + 16)) < 4 && sel.width === 175 && Math.abs(opts[1].x - (opts[0].x + opts[0].w + 16)) < 3 && Math.abs(opts[0].y - sel.y) < 4, 'clicking Pitch deck brings Scratch and Template cards in to its right');
     ok(ask.y > vh && (await alice.$eval('#home-recent', (e) => e.hidden || e.getBoundingClientRect().y > innerHeight)) && (await alice.$eval('#home-aud', (e) => e.getBoundingClientRect().y)) > vh, 'the toggle, AI prompt and recent files drop off the bottom of the screen');
     ok((await alice.$$eval('#cards > .card.away', (e) => e.map((x) => getComputedStyle(x).opacity))).every((o) => +o < .1), 'the other collateral cards are covered');
   }
@@ -179,10 +179,11 @@ function mockRuntime({ uid, people }) {
     ok((await alice.textContent('#side')).includes('Client assets') && !!(await alice.$('#side [data-nav="clients"][data-tab="imagery"]')) && !(await alice.$('#side [data-nav="clients"][data-tab="resources"]')), 'the sidebar has a Client assets section: Client logos and Client imagery');
     {
       const secOpen = (k) => alice.evaluate((k) => !document.querySelector(`.nsec[data-sec="${k}"] .nsecb`).hidden, k);
-      await alice.click('.nsec[data-sec="clients"] .nsh'); const closed = !(await secOpen('clients')) && !(await alice.isVisible('#side [data-nav="clients"][data-tab="logos"]'));
-      await alice.click('.nsec[data-sec="brand"] .nsh'); const bclosed = !(await secOpen('brand'));
+      await alice.evaluate(() => { try { localStorage.removeItem('vcs.sec2.clients'); localStorage.removeItem('vcs.sec2.brand'); } catch {} history.replaceState(null, '', location.pathname); }); await alice.reload(); await alice.waitForSelector('#side .nsh'); await alice.waitForSelector('#chip-name:has-text("Alice")');
+      const startClosed = !(await secOpen('clients')) && !(await secOpen('brand')) && !(await alice.isVisible('#side [data-nav="clients"][data-tab="logos"]'));
+      await alice.click('.nsec[data-sec="brand"] .nsh'); const bopen = await secOpen('brand');
       await alice.click('.nsec[data-sec="brand"] .nsh'); await alice.click('.nsec[data-sec="clients"] .nsh');
-      ok(closed && bclosed && await secOpen('clients') && await secOpen('brand') && !(await alice.$('#side .nsh:has-text("My Files")')), 'Brand assets and Client assets collapse and expand; My Files and above do not');
+      ok(startClosed && bopen && !(await secOpen('brand')) && await secOpen('clients') && !(await alice.$('#side .nsh:has-text("My Files")')), 'Brand assets and Client assets start collapsed and expand on click; My Files and above do not');
     }
     await alice.click('#side [data-nav="clients"][data-tab="logos"]'); await alice.waitForSelector('#ca-list .bcard');
     const n = async () => (await alice.$$('#ca-list .bcard')).length;
@@ -212,7 +213,7 @@ function mockRuntime({ uid, people }) {
     await alice.waitForSelector('#ca-list .ca-photo img');
     ok(!(await alice.textContent('#pg-body')).includes('null'), 'no stray text under the list');
     ok(!violations.length, 'client assets stay inside the access rules');
-    await menu(dean, 'mine'); await dean.click('#side [data-nav="clients"][data-tab="imagery"]'); await dean.waitForSelector('#ca-list .ca-photo');
+    await menu(dean, 'mine'); if (!(await dean.isVisible('#side [data-nav="clients"][data-tab="imagery"]'))) await dean.click('.nsec[data-sec="clients"] .nsh'); await dean.click('#side [data-nav="clients"][data-tab="imagery"]'); await dean.waitForSelector('#ca-list .ca-photo');
     ok(!!(await dean.$('#ca-list [data-act="rm"]')), 'administrators can remove what anyone has added');
     await dean.click('#side [data-nav="clients"][data-tab="logos"]'); await dean.waitForSelector('#ca-list .bcard');
     ok(!(await dean.$('#ca-list [data-act="rm"]')) && !!(await dean.$('#ca-list [data-act="dl"]')), 'logos can only be downloaded, never removed, even by administrators');
@@ -346,7 +347,7 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector('#pg-body .dcard');
   ok((await alice.$$('#pg-body .dcard')).length === 1, 'back from a new document lands on the My collateral page');
   await menu(alice, 'home');
-  ok(!(await alice.$('#mine-count')) && (await alice.getAttribute('#req-card', 'href')).includes('4070b0c8ad0a8133a496dbe0e1f5684b') && (await alice.getAttribute('#req-card', 'target')) === '_blank' && (await alice.textContent('#req-card')).includes('Make a request') && !(await alice.$('.continue')), 'the fourth home card is Make a request, opening the Notion request page');
+  ok(!(await alice.$('#mine-count')) && (await alice.getAttribute('#req-card', 'href')).includes('4070b0c8ad0a8133a496dbe0e1f5684b') && (await alice.getAttribute('#req-card', 'target')) === '_blank' && (await alice.textContent('#req-card .req-l')) === 'Make a request' && (await alice.$eval('#req-card', (e) => e.offsetWidth)) < 100 && await (async () => { await alice.hover('#req-card'); await wait(450); const w = await alice.$eval('#req-card', (e) => e.offsetWidth); await alice.mouse.move(5, 5); return w >= 140; })() && !!(await alice.$('#req-card .req-ico')) && !(await alice.$('.continue')), 'the fourth home card is Make a request, opening the Notion request page');
   const askBox = await alice.locator('#ask').boundingBox(), cardsBox = await alice.locator('#cards').boundingBox();
   ok(Math.abs(askBox.width - cardsBox.width) < 2 && askBox.y > cardsBox.y + cardsBox.height, 'AI prompt sits under the cards at their full width');
 
