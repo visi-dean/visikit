@@ -515,7 +515,9 @@ body.doc-mode .tb-center{display:none}
 .hd{position:absolute;background:#fff;border:1.5px solid var(--focus);border-radius:2px;pointer-events:auto;transform:translate(-50%,-50%)}
 .hd.nw{left:0;top:0;cursor:nwse-resize}.hd.n{left:50%;top:0;cursor:ns-resize}.hd.ne{left:100%;top:0;cursor:nesw-resize}.hd.e{left:100%;top:50%;cursor:ew-resize}.hd.se{left:100%;top:100%;cursor:nwse-resize}.hd.s{left:50%;top:100%;cursor:ns-resize}.hd.sw{left:0;top:100%;cursor:nesw-resize}.hd.w{left:0;top:50%;cursor:ew-resize}
 .guide{position:absolute;background:var(--orange);pointer-events:none}
-.ed-right{border-left:1px solid var(--line);overflow:auto;padding:6px var(--gut,20px) 96px}
+.ed-right{border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
+.ed-rh{display:flex;align-items:center;padding:14px var(--gut,20px) 12px;border-bottom:1px solid var(--line)}
+.ed-rbody{overflow:auto;padding:6px var(--gut,20px) 96px;min-height:0}#ed-lib.ed-rbody{display:grid;gap:12px;align-content:start;padding-top:14px}#ed-lib .libpg{justify-items:stretch}#ed-lib .pg-box{justify-self:center}
 .psec{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .ph{font-size:12px;font-weight:600;color:var(--soft)}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2055,9 +2057,9 @@ try { const v = JSON.parse(localStorage.getItem('vk-ed-panels') || '{}'); ed.hid
 function applyPanels() {
   const E = document.querySelector('.ed'); if (!E) return;
   E.classList.toggle('hide-left', !!ed.hideL); E.classList.toggle('hide-right', !!ed.hideR);
-  const l = $('tog-left'), r = $('tog-right');
+  const l = $('tog-left'), r = $('tog-right');   // the right panel holds Properties and the Library
   if (l) { l.textContent = ed.hideL ? '›' : '‹'; l.title = l.ariaLabel = ed.hideL ? 'Show pages' : 'Hide pages'; l.setAttribute('aria-expanded', String(!ed.hideL)); }
-  if (r) { r.textContent = ed.hideR ? '‹' : '›'; r.title = r.ariaLabel = ed.hideR ? 'Show properties' : 'Hide properties'; r.setAttribute('aria-expanded', String(!ed.hideR)); }
+  if (r) { r.textContent = ed.hideR ? '‹' : '›'; r.title = r.ariaLabel = ed.hideR ? 'Show properties and library' : 'Hide properties and library'; r.setAttribute('aria-expanded', String(!ed.hideR)); }
 }
 function togglePanel(side) {
   if (side === 'left') ed.hideL = !ed.hideL; else ed.hideR = !ed.hideR;
@@ -2070,9 +2072,9 @@ function buildEditor() {
   const svgI = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '18'); s.setAttribute('height', '18'); s.innerHTML = d; return s; };
   $('docv').replaceChildren(h('div', { class: 'ed' },
     h('aside', { class: 'ed-left' },
-      h('div', { class: 'ed-lh' }, h('div', { class: 'seg', role: 'tablist' }, h('button', { id: 'tab-pages', 'aria-pressed': String(ed.left !== 'lib'), onclick: () => { ed.left = 'pages'; paintLeft(); } }, 'Pages'), ro ? null : h('button', { id: 'tab-lib', 'aria-pressed': String(ed.left === 'lib'), onclick: () => { ed.left = 'lib'; paintLeft(); } }, 'Library')),
+      h('div', { class: 'ed-lh' }, h('div', { class: 'ph', style: 'font-size:13px;color:var(--ink)', text: 'Pages' }),
         ro ? null : h('button', { class: 'pill', id: 'pg-add', title: 'Add a blank page', onclick: () => pageOp('add', curPage().id) }, '+')),
-      h('div', { class: 'ed-pages', id: 'ed-pages' }), h('div', { class: 'ed-pages', id: 'ed-lib', hidden: true })),
+      h('div', { class: 'ed-pages', id: 'ed-pages' })),
     h('section', { class: 'ed-main' },
       h('button', { class: 'ptog l', id: 'tog-left', onclick: () => togglePanel('left') }),
       h('button', { class: 'ptog r', id: 'tog-right', onclick: () => togglePanel('right') }),
@@ -2092,7 +2094,10 @@ function buildEditor() {
         h('span', { class: 'zoom', id: 'zoom' }),
         h('button', { class: 'tb', title: 'Zoom in', onclick: () => { ed.zoom = Math.min(4, ed.zoom * 1.25); paint(); } }, '+')),
       h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { if (ed.fix) { ed.compose = null; ed.openPin = null; return paintFix(); } ed.sel = null; exitText(); paint(); } } })),
-    h('aside', { class: 'ed-right', id: 'ed-props' })));
+    // Right panel: Properties of the page or selected element, and the Library of pages to insert or drag into the page list.
+    h('aside', { class: 'ed-right' },
+      h('div', { class: 'ed-rh' }, h('div', { class: 'seg', role: 'tablist' }, h('button', { id: 'tab-props', 'aria-pressed': String(ed.right !== 'lib'), onclick: () => { ed.right = 'props'; paintLib(); } }, 'Properties'), ro ? null : h('button', { id: 'tab-lib', 'aria-pressed': String(ed.right === 'lib'), onclick: () => { ed.right = 'lib'; paintLib(); } }, 'Library'))),
+      h('div', { class: 'ed-rbody', id: 'ed-props' }), h('div', { class: 'ed-rbody', id: 'ed-lib', hidden: true }))));
   applyPanels();
   if (st.draft.meta.libEdit && admin && !ed.synced?.has(st.open?.id)) { (ed.synced ||= new Set()).add(st.open?.id); loadLib(true).then(syncLibCopy).catch(() => {}); }
   new ResizeObserver(() => paintStage()).observe($('ed-stage'));
@@ -2110,7 +2115,7 @@ function paint() {
   if (document.activeElement !== ti) ti.value = st.draft.meta.title;
   $('undo') && ($('undo').disabled = ro || !ed.undo.length); $('redo') && ($('redo').disabled = ro || !ed.redo.length);
   if ($('pg-add')) { $('pg-add').disabled = !!(max && ps.length >= max); $('pg-add').title = max && ps.length >= max ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page` : 'Add a page after this one'; }
-  paintLeft();
+  paintLib();
   // pages panel
   $('ed-pages').replaceChildren(...ps.map((p, i) => h('div', { class: 'thumb-pg', 'data-page': p.id, 'aria-current': String(p.id === ed.pageId), draggable: String(!ro), tabindex: 0,
     onclick: () => { ed.pageId = p.id; ed.sel = null; exitText(); paint(); },
@@ -2125,19 +2130,21 @@ function paint() {
   paintStage(); paintProps();
 }
 
-function paintLeft() {
-  const lib = ed.left === 'lib' && canEdit();
-  $('ed-pages').hidden = lib; $('ed-lib').hidden = !lib;
-  $('tab-pages')?.setAttribute('aria-pressed', String(!lib)); $('tab-lib')?.setAttribute('aria-pressed', String(lib));
+function paintLib() {
+  // Selecting something on the page brings Properties back to the front.
+  const sel = ed.sel || null; if (sel && sel !== ed.libSel && ed.right === 'lib') ed.right = 'props'; ed.libSel = sel;
+  const lib = ed.right === 'lib' && canEdit();
+  $('ed-props').hidden = lib; $('ed-lib').hidden = !lib;
+  $('tab-props')?.setAttribute('aria-pressed', String(!lib)); $('tab-lib')?.setAttribute('aria-pressed', String(lib));
   if (!lib) return;
-  if (!st.lib) { $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'Loading the library…' })); loadLib().then(paintLeft).catch(() => $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'The library could not be loaded.' }))); return; }
+  if (!st.lib) { $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'Loading the library…' })); loadLib().then(paintLib).catch(() => $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'The library could not be loaded.' }))); return; }
   const pgs = libPages(st.draft.type), max = MAX_PAGES[st.draft.type], full = !!(max && livePages(st.draft).length >= max);
   if (!pgs.length) return $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'No library pages for this type yet.' }));
   const cats = [...new Set(pgs.map((r) => r.category))];
   $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : 'Click Insert, or drag a page into the page list.' }),
     ...cats.flatMap((c) => [h('div', { class: 'ph', text: c }), ...pgs.filter((r) => r.category === c).map((r) => h('div', { class: 'libpg', 'data-lib': r.key, draggable: String(!full),
-      ondragstart: (e) => { e.dataTransfer.setData('application/x-vcs-lib', r.key); ed.left = 'pages'; setTimeout(paintLeft, 0); } },
-      libThumb(r, 150, 110), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))))]));
+      ondragstart: (e) => { e.dataTransfer.setData('application/x-vcs-lib', r.key); } },
+      libThumb(r, 220, 150), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))))]));
 }
 // ======================= AI FIXER =======================
 // Turn it on, click something on the page (or nothing, for the whole page), write what should change, and add the note.

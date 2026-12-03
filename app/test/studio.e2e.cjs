@@ -480,8 +480,11 @@ function mockRuntime({ uid, people }) {
   ok(coverText.includes('Barangaroo South') && !/\[Proposed project\]/i.test(coverText), 'template placeholders are filled from the details step');
   ok((await alice.inputValue('#f-title')).includes('Lendlease'), 'title defaults to the template name for the client');
   await alice.click('#tab-lib'); await alice.waitForSelector('#ed-lib .libpg');
+  ok(await alice.$('.ed-right #tab-lib') && !(await alice.$('.ed-left #ed-lib')) && await alice.isVisible('#ed-pages') && !(await alice.isVisible('#ed-props')), 'the Library sits on the right panel beside Properties, and the page list stays on the left');
   await alice.click('#ed-lib .libpg:has-text("What is Visibuild") button:has-text("Insert")');
   await wait(200);
+  await alice.click('#pg-live .el >> nth=0'); await wait(200);
+  ok(await alice.isVisible('#ed-props') && (await alice.getAttribute('#tab-props', 'aria-pressed')) === 'true', 'selecting something on the page brings Properties back to the front');
   ok((await alice.$$('.thumb-pg')).length === 4, 'a library page can be inserted into the document from the editor');
   const libStore = JSON.stringify(store.get('library/prop-intro'));
   ok(libStore === JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'library.json'), 'utf8'))['prop-intro']), 'using library pages never changes the originals');
