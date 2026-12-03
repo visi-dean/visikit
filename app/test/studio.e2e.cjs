@@ -445,21 +445,23 @@ function mockRuntime({ uid, people }) {
 
   // Library: browse templates, create from one with details filled in, insert a library page.
   await menu(alice, 'library');
-  await alice.waitForSelector('#pg-body .tab:has-text("Proposals")');
-  await alice.click('#pg-body .tab:has-text("Proposals")');
-  await alice.waitForSelector('#pg-body .tcard:has-text("Client proposal")');
-  ok((await alice.$$('#pg-body .dcard:not(.tcard)')).length === 3, 'Library page lists the template and its three pages with previews');
-  await alice.click('#pg-body .tcard:has-text("Client proposal") .dinfo'); await wait(200);
-  ok(!(await alice.isVisible('#home')) && !(await alice.isVisible('#pg-live')) && (await alice.isVisible('#pg-body .tcard')), 'clicking a template card in the Library doesn’t create anything');
-  await alice.click('#pg-body .tcard:has-text("Client proposal") .lib-create');
+  await alice.waitForSelector('#pg-body .tcard2:has-text("Client proposal")');
+  ok(!!(await alice.$('#pg-body details.tgroup[data-type="proposal"][open] .tcard2[data-key="tpl-test-proposal"]')) && !(await alice.$('#pg-body .tcard2 .kebab')), 'Library shows templates like Administration, Templates: large cards under open type headings');
+  await alice.click('#pg-body .tab:has-text("Pages")'); await alice.waitForSelector('#pg-body .libsecs');
+  ok((await alice.$$('#pg-body .libsecs .tcard2')).length >= 3 && (await alice.$$('#pg-body .libsecs details[open]')).length === 0, 'the Pages tab lists every page, with its sections collapsed by default');
+  await alice.click('#pg-body .libsecs details summary >> nth=0'); ok((await alice.$$('#pg-body .libsecs details[open]')).length === 1, 'and a section opens when you click its heading');
+  await alice.click('#pg-body .tab:has-text("Templates")'); await alice.waitForSelector('#pg-body .tcard2:has-text("Client proposal")');
+  await alice.click('#pg-body .tcard2:has-text("Client proposal") .tc-prev'); await wait(200);
+  ok(!(await alice.isVisible('#home')) && !(await alice.isVisible('#pg-live')) && (await alice.isVisible('#pg-body .tcard2')), 'clicking a template card in the Library doesn’t create anything');
+  await alice.click('#pg-body .tcard2:has-text("Client proposal") .lib-create');
   await alice.waitForSelector('#tq'); await wait(400);
   ok(await alice.isVisible('#home') && (await alice.getAttribute('#cards > .card[data-type="proposal"]', 'class')).includes('picked') && (await alice.getAttribute('#tlist .tpick[aria-pressed="true"]', 'data-tpl')) === 'tpl-test-proposal', 'Create takes you to Home with the type and template picked, straight to the questions');
   await alice.keyboard.press('Escape'); await wait(300);
   {
     // On a narrow screen there's no room for the Home cards, so Create opens the create page with the template picked.
-    await menu(alice, 'library'); await alice.click('#pg-body .tab:has-text("Proposals")');
+    await menu(alice, 'library'); await alice.waitForSelector('#pg-body .tcard2:has-text("Client proposal")');
     const vs = alice.viewportSize(); await alice.setViewportSize({ width: 700, height: vs.height }); await wait(200);
-    await alice.click('#pg-body .tcard:has-text("Client proposal") .lib-create'); await alice.waitForSelector('#t-client');
+    await alice.click('#pg-body .tcard2:has-text("Client proposal") .lib-create'); await alice.waitForSelector('#t-client');
     await alice.setViewportSize(vs); await wait(200);
   }
   await alice.fill('#t-client', 'Lendlease'); await alice.fill('#t-project', 'Barangaroo South');

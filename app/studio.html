@@ -1175,24 +1175,7 @@ function refreshPage() {
     if (list.length) return showDocs(body, list, (x) => h('span', { class: 'pill', text: PERMS[x.perm] }));
     body.replaceChildren(...([h('div', { class: 'empty' }, h('strong', { text: 'Nothing shared with you yet' }), 'When a colleague shares collateral with you, it appears here with their name and your access.')]));
   } else if (P === 'create') body.replaceChildren(...createView());
-  else if (P === 'library') {
-    if (!st.lib) { body.replaceChildren(h('div', { class: 'empty', text: 'Loading the company library…' })); loadLib().then(refreshPage).catch(() => body.replaceChildren(h('div', { class: 'empty', text: 'The library could not be loaded. Check your connection and try again.' }))); return; }
-    if (!TYPES[st.tab]) st.tab = 'pitch_deck';
-    const tabsEl = h('div', { class: 'tabs', style: 'padding:0 0 14px' }, ...Object.entries(TYPES_PL).map(([k, v]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; refreshPage(); } }, `${v} ${libTemplates(k).length + libPages(k).length ? '' : ''}`)));
-    const tpls = libTemplates(st.tab), pgs = libPages(st.tab);
-    const cats = [...new Set(pgs.map((r) => r.category))];
-    body.replaceChildren(tabsEl,
-      h('div', { class: 'sec', style: 'padding:0 0 8px', text: `Templates (${tpls.length})` }),
-      tpls.length ? h('div', { class: 'grid' }, ...tpls.map((t) => h('div', { class: 'dcard tcard', 'data-key': t.key },
-        h('div', { class: 'prev' }, libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 186, 136) : null),
-        h('div', { class: 'dinfo' }, h('span', { class: 't', text: t.name }), h('span', { class: 'pill', text: `${t.pages.length} page${t.pages.length > 1 ? 's' : ''}` }), h('span', { class: 'm', text: [t.description, t.updatedAt ? `Updated ${when(t.updatedAt)}` : null].filter(Boolean).join(' · ') })),
-        h('div', { class: 'tad-tags', style: 'padding-bottom:12px;align-items:center' }, ...tplAud(t).map((x) => h('span', { class: 'pill', text: x === 'internal' ? 'Internal' : 'External' })),
-          h('button', { class: 'btn dark sm lib-create', style: 'margin-left:auto', 'data-tpl': t.key, onclick: () => startFromTemplate(t) }, 'Create'))))) : h('div', { class: 'empty', text: 'No templates published for this type yet.' }),
-      h('div', { class: 'sec', style: 'padding:22px 0 8px', text: `Pages (${pgs.length})` }),
-      ...(pgs.length ? cats.flatMap((c) => [h('div', { class: 'ph', style: 'padding:10px 0 8px', text: c }), h('div', { class: 'grid' }, ...pgs.filter((r) => r.category === c).map((r) => h('div', { class: 'dcard' },
-        h('div', { class: 'prev' }, libThumb(r, 186, 136)), h('div', { class: 'dinfo' }, h('span', { class: 't', text: r.name }), h('span'), h('span', { class: 'm', text: `Version ${r.version || 1}${r.updatedAt ? ` · updated ${when(r.updatedAt)}` : ''}` })))))]) : [h('div', { class: 'empty', text: 'No library pages for this type yet.' })]),
-      h('p', { class: 'status', style: 'padding-top:18px', text: admin ? 'This is what your team sees: published templates and pages only. Add, edit and retire them under Administration, Templates.' : 'Everything your administrator has published for you to build from. Press Create on a template to start it from Home, or add pages from the Library tab in the editor. Using them never changes the originals.' }));
-  }
+  else if (P === 'library') body.replaceChildren(...libraryView());
   else if (P === 'account') body.replaceChildren(...accountView());
   else if (P === 'connectors') body.replaceChildren(...connectorsView());
   else if (P === 'brand') body.replaceChildren(...brandView());
@@ -1428,10 +1411,36 @@ function tadCard({ key, prev, title, status, tags = [], actions, open }) {
   return h('div', { class: `tcard2${open ? ' clickable' : ''}`, 'data-key': key, ...(open ? { role: 'button', tabindex: 0, title: 'Open in the editor', onclick: (e) => { if (!e.target.closest('.kebab, .kmenu')) open(e); }, onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } } : {}) },
     h('div', { class: 'tc-prev' }, prev,
       status ? h('span', { class: `tc-status ${status.tone || ''}`, text: status.text }) : null,
-      h('button', { class: 'kebab', 'aria-label': `Actions for ${title}`, 'aria-haspopup': 'menu', onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; } }, '⋯'), menu),
+      actions.length ? h('button', { class: 'kebab', 'aria-label': `Actions for ${title}`, 'aria-haspopup': 'menu', onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; } }, '⋯') : null, actions.length ? menu : null),
     h('div', { class: 'tc-body' }, h('strong', { class: 't', text: title }), tags.length ? h('div', { class: 'tc-tags' }, ...tags) : null));
 }
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.kmenu, .kebab')) for (const m of document.querySelectorAll('.kmenu')) m.hidden = true; });
+// Library: what staff can build from, laid out like Administration, Templates: Templates and Pages tabs, large cards grouped
+// under collapsible headings by collateral type. Template groups start open; page groups start collapsed.
+// Browsing never creates anything: Create on a template starts it on Home.
+function libraryView() {
+  if (!st.lib) { loadLib().then(refreshPage).catch(() => { const b = $('pg-body'); if (b) b.replaceChildren(h('div', { class: 'empty', text: 'The library could not be loaded. Check your connection and try again.' })); }); return [h('div', { class: 'empty', text: 'Loading the company library…' })]; }
+  if (!['tpl', 'pages'].includes(st.tab)) st.tab = 'tpl';
+  const tpls = libTemplates().sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
+  const pages = Object.keys(TYPES).flatMap((t) => libPages(t)).sort((a, b) => a.type.localeCompare(b.type) || String(a.category).localeCompare(String(b.category)) || a.name.localeCompare(b.name));
+  st.libOpen ||= new Set();
+  const grouped = (list, card, openDefault) => h('div', { class: 'tgroups' }, ...Object.entries(TYPES_PL).filter(([k]) => list.some((r) => r.type === k)).map(([k, l]) => {
+    const id = `${st.tab}:${k}`, n = list.filter((r) => r.type === k).length, isOpen = openDefault ? !st.libOpen.has(`x:${id}`) : st.libOpen.has(id);
+    return h('details', { class: 'tgroup', 'data-type': k, open: isOpen, ontoggle: (e) => { const o = e.currentTarget.open; if (openDefault) { if (o) st.libOpen.delete(`x:${id}`); else st.libOpen.add(`x:${id}`); } else if (o) st.libOpen.add(id); else st.libOpen.delete(id); } },
+      h('summary', {}, h('span', { text: l }), h('span', { class: 'gcount', text: String(n) })), h('div', { class: 'tgrid2' }, ...list.filter((r) => r.type === k).map(card)));
+  }));
+  const aud = (t) => tplAud(t).map((x) => h('span', { class: 'pill', text: x === 'internal' ? 'Internal' : 'External' }));
+  const tabsEl = h('div', { class: 'tad-bar' }, h('div', { class: 'tabs' }, ...[['tpl', `Templates ${tpls.length}`], ['pages', `Pages ${pages.length}`]].map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; refreshPage(); } }, l))));
+  const out = [tabsEl];
+  if (st.tab === 'tpl') out.push(tpls.length ? grouped(tpls, (t) => tadCard({ key: t.key, title: t.name, prev: libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 320, 200) : null,
+    status: { text: `${t.pages.length} pages`, tone: 'ok' },
+    tags: [...aud(t), h('button', { class: 'btn dark sm lib-create', 'data-tpl': t.key, onclick: (e) => { e.stopPropagation(); startFromTemplate(t); } }, 'Create')],
+    actions: [] }), true) : h('div', { class: 'empty', text: 'No templates published yet.' }));
+  if (st.tab === 'pages') out.push(pages.length ? h('div', { class: 'libsecs' }, grouped(pages, (r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), status: { text: r.category || 'Page' },
+    tags: [h('span', { class: 'pill', text: `Version ${r.version || 1}${r.updatedAt ? ` · updated ${when(r.updatedAt)}` : ''}` })], actions: [] }), false)) : h('div', { class: 'empty', text: 'No pages published yet.' }));
+  out.push(h('p', { class: 'status', style: 'padding-top:16px', text: admin ? 'This is what your team sees: published templates and pages only. Add, edit and retire them under Administration, Templates.' : 'Everything published for you to build from. Press Create on a template to start it from Home, or add pages from the Library tab in the editor. Using them never changes the originals.' }));
+  return out;
+}
 function tadminView() {
   if (!st.lib) { loadLib().then(refreshPage).catch(() => {}); return [h('div', { class: 'empty', text: 'Loading the library…' })]; }
   if (!['tpl', 'pages', 'retired'].includes(st.tab)) st.tab = 'tpl';
