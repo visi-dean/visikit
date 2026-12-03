@@ -429,7 +429,7 @@ body.doc-mode .tb-center{display:none}
 .fixpin{position:absolute;z-index:50;width:26px;height:26px;border-radius:50% 50% 50% 4px;border:2px solid #fff;background:var(--orange);color:#fff;font:700 12px/22px "Funnel Sans",sans-serif;text-align:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);transform-origin:0 0}
 .fixpin.skipped{background:var(--bad)}
 .fix-dock{position:fixed;z-index:55;display:flex;gap:8px;align-items:center;padding:6px 6px 6px 14px;border-radius:99px;background:var(--canvas);border:1px solid var(--line);box-shadow:0 14px 30px -18px rgba(31,41,51,.5);font-size:13.5px;max-width:min(640px,90vw)}
-.fix-hint{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fix-hint{color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .acc{display:grid;gap:10px;margin-bottom:14px}.acc h3{margin:0}
 .acc-steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
 .acc-team{display:flex;flex-wrap:wrap;gap:6px}
@@ -2040,39 +2040,60 @@ async function applyFixes() {
   const [W, H] = DIMS[st.draft.type], live = page.els.filter((e) => !e.del);
   const brief = (e) => ({ id: e.id, type: e.type, ...(e.type === 'text' ? { text: e.props?.text, size: e.props?.size, weight: e.props?.weight, color: e.props?.color, align: e.props?.align, upper: !!e.props?.upper } : { fill: e.props?.fill }), x: Math.round(e.x), y: Math.round(e.y), w: Math.round(e.w), h: Math.round(e.h), locked: !!e.locked && !admin });
   const R = REGIONS[st.region];
-  const prompt = `You edit one page of a Visibuild ${TYPES[st.draft.type].toLowerCase()} (${W}×${H}px). Apply the change requests below and reply with only JSON:
-{"changes":[{"id":"element id","text":"new text (text elements only)","x":0,"y":0,"w":0,"h":0,"props":{"size":0,"weight":400,"color":"swatch key","align":"left|center|right","upper":false}}],"skipped":[{"n":1,"reason":"short reason"}]}
-Rules: change only the elements a request is about (a whole-page request may touch any). Include only the fields you change. Colours must be one of: ${SWATCHES.map(([k, , n]) => `${k} (${n})`).join(', ')}. Weight is 400 or 500. Keep everything inside the page. Never change locked elements. Never invent facts, figures, names, quotes or claims: if a request needs information you weren't given, skip it and say what's missing. ${R.english}, sentence case, no em dashes. Keep [placeholders] unless asked.
+  const prompt = `You are the design assistant inside VisiKit, editing one page of a Visibuild ${TYPES[st.draft.type].toLowerCase()} (${W}×${H}px, origin top left). Carry out every request below as fully as you can, then reply with only JSON:
+{"changes":[{"id":"element id","text":"new text","x":0,"y":0,"w":0,"h":0,"props":{"size":0,"weight":400,"font":"display|sans","lh":1.2,"color":"swatch key","fill":"swatch key","align":"left|center|right","upper":false,"radius":0,"opacity":1}}],
+ "add":[{"type":"text|shape","x":0,"y":0,"w":0,"h":0,"text":"for text","props":{...same keys}}],
+ "remove":["element id"],
+ "skipped":[{"n":1,"reason":"what was missing, in a few words"}],
+ "summary":"one short line on what you did"}
+You can rewrite, shorten, expand or restructure wording; move, resize, align and restyle anything; add new text or shapes; remove elements. Interpret requests generously and make sensible design decisions. Include only the fields you change.
+Only skip (or partly do) a request when it needs facts you weren't given (statistics, client details, names, quotes, prices) or asks to change a picture or a locked element; then say exactly what's missing. Never invent facts, figures, names, quotes or claims; keep [placeholders] for anything you don't know.
+Colours: ${SWATCHES.map(([k, , n]) => `${k} (${n})`).join(', ')}. Fonts: display (Karelia, headings, regular weight only) and sans (Funnel Sans, weight 400 or 500). Keep everything inside the page. ${R.english}, sentence case, no em dashes.
 Requests:
-${mine.map((f, i) => `${i + 1}. ${f.elId ? `Element ${f.elId}` : 'Whole page'}: ${f.note}`).join('\n')}
-Elements on the page:
+${mine.map((f, i) => `${i + 1}. ${f.elId ? `About element ${f.elId}` : `About the whole page${f.at ? ` (clicked near x ${f.at.x}, y ${f.at.y})` : ''}`}: ${f.note}`).join('\n')}
+Elements on the page (back to front):
 ${JSON.stringify(live.map(brief))}`;
   try {
-    const out = await sampler.json(prompt, { modelTier: 'default', cache: false });
+    const out = await sampler.json(prompt, { modelTier: 'complex', cache: false });
     const okColor = new Set(SWATCHES.map(([k]) => k)), num = (v) => (Number.isFinite(+v) ? +v : undefined);
-    let n = 0;
+    const clampBox = (e, c) => { for (const k of ['x', 'y', 'w', 'h']) { const v = num(c[k]); if (v !== undefined) e[k] = Math.max(0, Math.min(k === 'x' || k === 'w' ? W : H, v)); } };
+    const styleProps = (e, cp = {}, text) => {
+      const pr = {};
+      if (e.type === 'text' && typeof text === 'string' && text.trim()) pr.text = text.slice(0, 2000);
+      if (num(cp.size) !== undefined && cp.size >= 6 && cp.size <= 400) pr.size = +cp.size;
+      if (['display', 'sans'].includes(cp.font)) pr.font = cp.font;
+      if ([400, 500].includes(+cp.weight)) pr.weight = (pr.font || e.props?.font) === 'display' ? 400 : +cp.weight;
+      if (num(cp.lh) !== undefined && cp.lh >= 0.8 && cp.lh <= 3) pr.lh = +cp.lh;
+      if (typeof cp.color === 'string' && okColor.has(cp.color)) pr[e.type === 'text' ? 'color' : 'fill'] = cp.color;
+      if (typeof cp.fill === 'string' && okColor.has(cp.fill) && e.type !== 'text') pr.fill = cp.fill;
+      if (['left', 'center', 'right'].includes(cp.align)) pr.align = cp.align;
+      if (typeof cp.upper === 'boolean') pr.upper = cp.upper;
+      if (num(cp.radius) !== undefined && e.type === 'shape') pr.radius = Math.max(0, Math.min(200, +cp.radius));
+      if (num(cp.opacity) !== undefined && e.type === 'shape') pr.opacity = Math.max(0, Math.min(1, +cp.opacity));
+      return pr;
+    };
+    let n = 0, added = 0, removed = 0;
     snapshot();
     mutate((d) => {
-      const P = d.pages.find((x) => x.id === page.id);
+      const P = d.pages.find((x) => x.id === page.id); if (!P) return;
       for (const c of out?.changes || []) {
-        const e = P?.els.find((x) => x.id === c.id && !x.del); if (!e || lockedFor(e)) continue;
-        for (const k of ['x', 'y', 'w', 'h']) { const v = num(c[k]); if (v !== undefined) e[k] = Math.max(0, Math.min(k === 'x' || k === 'w' ? W : H, v)); }
-        const pr = {};
-        if (e.type === 'text' && typeof c.text === 'string' && c.text.trim()) pr.text = c.text.slice(0, 2000);
-        const cp = c.props || {};
-        if (num(cp.size) !== undefined && cp.size >= 6 && cp.size <= 400) pr.size = +cp.size;
-        if ([400, 500].includes(+cp.weight)) pr.weight = +cp.weight;
-        if (typeof cp.color === 'string' && okColor.has(cp.color)) pr[e.type === 'text' ? 'color' : 'fill'] = cp.color;
-        if (['left', 'center', 'right'].includes(cp.align)) pr.align = cp.align;
-        if (typeof cp.upper === 'boolean') pr.upper = cp.upper;
-        e.props = { ...e.props, ...pr }; stamp(e); n += 1;
+        const e = P.els.find((x) => x.id === c.id && !x.del); if (!e || lockedFor(e)) continue;
+        clampBox(e, c); e.props = { ...e.props, ...styleProps(e, c.props, c.text) }; stamp(e); n += 1;
+      }
+      for (const id of out?.remove || []) { const e = P.els.find((x) => x.id === id && !x.del); if (e && !lockedFor(e)) { e.del = true; stamp(e); removed += 1; } }
+      let z = Math.max(0, ...P.els.map((x) => x.z ?? 0));
+      for (const a of (out?.add || []).slice(0, 12)) {
+        const kind = a.type === 'shape' ? 'shape' : 'text';
+        const e = kind === 'text' ? textEl(st.draft.type, 'body', 0, 0, 100, 40, String(a.text || '').slice(0, 2000) || '[Text]', 'charcoal') : shapeEl(0, 0, 100, 100, 'c10', {});
+        clampBox(e, a); e.props = { ...e.props, ...styleProps(e, a.props, a.text) }; e.z = ++z; P.els.push(stamp(e)); added += 1;
       }
     }, false);
-    const skipped = new Map((out?.skipped || []).map((x) => [+x.n, String(x.reason || 'skipped').slice(0, 160)]));
+    const skipped = new Map((out?.skipped || []).map((x) => [+x.n, String(x.reason || 'skipped').slice(0, 200)]));
     ed.fixes = ed.fixes.filter((f) => f.pageId !== page.id || skipped.has(mine.indexOf(f) + 1)).map((f) => (skipped.has(mine.indexOf(f) + 1) ? { ...f, skipped: skipped.get(mine.indexOf(f) + 1) } : f));
-    ed.fixMsg = `${n} change${n === 1 ? '' : 's'} made${skipped.size ? `, ${skipped.size} note${skipped.size === 1 ? '' : 's'} skipped` : ''}. Undo reverses them all.`;
-    logAi(`[AI Fixer] ${mine.length} notes`, 'applied', { type: st.draft.type });
-  } catch (e) { ed.fixMsg = e?.code === 'rate_limited' ? 'You’ve reached your Claude usage limit for now.' : 'The AI couldn’t apply those notes. Try rewording them.'; }
+    const done = [n && `${n} changed`, added && `${added} added`, removed && `${removed} removed`].filter(Boolean).join(', ');
+    ed.fixMsg = `${done || 'Nothing changed'}${out?.summary ? `: ${String(out.summary).slice(0, 140)}` : ''}${skipped.size ? `. Couldn’t do ${skipped.size}: ${[...skipped.values()][0]}` : ''}${done ? '. Undo reverses it.' : ''}`;
+    logAi(`[AI comments] ${mine.length} notes`, 'applied', { type: st.draft.type });
+  } catch (e) { ed.fixMsg = e?.code === 'rate_limited' ? 'You’ve reached your Claude usage limit for now.' : e?.code === 'not_granted' ? 'AI isn’t allowed for VisiKit. Allow it when Claude asks, then try again.' : 'The AI couldn’t apply those comments. Try again in a moment.'; }
   ed.fixBusy = false; paint(); paintFix();
 }
 function paintStage() {

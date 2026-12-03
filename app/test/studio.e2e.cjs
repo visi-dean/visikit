@@ -82,7 +82,7 @@ function mockRuntime({ uid, people }) {
     search: async (s) => Object.keys(people).filter((i) => people[i].name.toLowerCase().includes(s.toLowerCase())).map(prof),
   };
   const db = { doc, collection: (p) => q(p) };
-  const sample = { json: async (prompt) => prompt.startsWith('You edit one page of a Visibuild') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], skipped: [] }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample = { json: async (prompt) => prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
   // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
   const granted = new Set();
   const mcp = { callTool: async (server, tool) => {
@@ -271,8 +271,8 @@ function mockRuntime({ uid, people }) {
   await alice.evaluate((id) => { window.__fixTarget = id; }, textEl);
   if (process.env.SHOTS) await alice.screenshot({ path: `${process.env.SHOTS}/fixer.png` });
   await alice.click('#fix-apply'); await alice.waitForSelector('#fix-msg');
-  ok((await alice.textContent('#fix-msg')).startsWith('1 change made') && (await liveText(alice)).includes('HARBOUR TOWER'), 'Apply asks AI and makes the change on the page');
-  await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER'), 'one undo reverses the AI changes');
+  ok((await alice.textContent('#fix-msg')).startsWith('1 changed, 1 added: Set the heading in capitals') && (await liveText(alice)).includes('HARBOUR TOWER') && (await liveText(alice)).includes('Added by AI'), 'Apply sends the comments to AI, which changes and adds elements on the page');
+  await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER') && !(await liveText(alice)).includes('Added by AI'), 'one undo reverses the AI changes');
   await alice.click('#fix-done'); ok(!(await alice.$('#fix-dock')), 'Done leaves comment mode');
   await alice.click('#pg-add'); await wait(200);
   ok((await alice.$$('.thumb-pg')).length === 2, 'add a page');
