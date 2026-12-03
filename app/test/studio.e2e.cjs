@@ -542,6 +542,14 @@ function mockRuntime({ uid, people }) {
     const n0 = [...store.keys()].filter((k) => k.startsWith('docs/')).length;
     await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] .tc-body'); await dean.waitForSelector('#lib-publish-tpl'); await wait(300);
     ok([...store.keys()].filter((k) => k.startsWith('docs/')).length === n0, 'opening the template again reuses its working copy instead of making another file');
+    // If the open copy disappears (say, tidied up from another tab), the next save makes a new copy from the screen.
+    const before = new Map([...store.entries()].filter(([k]) => k.startsWith('docs/')).map(([k, v]) => [k, v.updatedAt]));
+    await dean.click('#pg-add'); await dean.waitForSelector('#save:has-text("Saved")', { timeout: 6000 });
+    const mineKey = [...store.entries()].find(([k, v]) => before.has(k) && before.get(k) !== v.updatedAt)?.[0];
+    store.delete(mineKey);
+    const n1 = [...store.keys()].filter((k) => k.startsWith('docs/')).length;
+    await dean.click('#pg-add'); await wait(2500);
+    ok(!!mineKey && [...store.keys()].filter((k) => k.startsWith('docs/')).length === n1 + 1 && (await dean.textContent('#save')) !== 'Not saved. Check your connection; your text is still here.', 'a template copy removed while open is re-made on the next save, keeping your work');
     await dean.click('#back'); await menu(dean, 'tadmin');
   }
   await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tcard2[data-key="prop-back"]');

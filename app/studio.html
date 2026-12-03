@@ -760,7 +760,7 @@ async function onMine(q) {
   const items = await Promise.all(q.docs.map((d) => decode(me.id, d)));
   st.mine = new Map(items.filter((i) => !isLibCopy(i)).map((i) => [i.id, i]));
   st.libCopies = new Map(items.filter(isLibCopy).map((i) => [i.id, i]));
-  if (admin && !st.libCleaned) { st.libCleaned = true; cleanLibCopies().catch(() => {}); }
+  if (admin && !st.libCleaned) { st.libCleaned = true; st.libCleaning = cleanLibCopies().catch(() => {}); }
   render();
 }
 async function dropDoc(owner, id) {
@@ -777,7 +777,7 @@ async function cleanLibCopies() {
   for (const x of all) {
     const k = libCopyKey(x), keep = st.open?.id === x.id || (!firstRun && k && !x.rec.deletedAt && !seen.has(k));
     if (keep && k) seen.add(k);
-    if (!keep) await dropDoc(me.id, x.id).catch(() => {});
+    if (!keep) { st.libCopies.delete(x.id); await dropDoc(me.id, x.id).catch(() => {}); }
   }
   try { localStorage.setItem(`vk-libclean-v1-${me.id}`, '1'); } catch {}
 }
@@ -859,7 +859,13 @@ async function save() {
   try {
     await write(path, () => a === 'edit' ? db.doc(path).set({ ...sealed, updatedAt: now, updatedBy: me.id }) : db.doc(path).update({ ...sealed, updatedAt: now, updatedBy: me.id }));
     st.pending = false; setSave('Saved', 'ok');
-  } catch (e) { setSave(e.code === 'quota_exceeded' ? 'Storage is full. Tell the administrator.' : 'Not saved. Check your connection; your text is still here.', 'bad'); }
+  } catch (e) {
+    if (a === 'owner' && st.draft?.meta?.libEdit && !(await db.doc(path).get().catch(() => null))?.exists) {
+      // This template copy was removed while open (for example by a tidy-up in another tab). Make a new one from the screen.
+      const d = structuredClone(st.draft); setSave('Saving…');
+      try { await createDoc({ type: d.type, title: d.meta.title, pages: d.pages, audience: d.meta.audience || 'internal', extra: { libEdit: d.meta.libEdit } }); return; } catch {}
+    }
+    setSave(e.code === 'quota_exceeded' ? 'Storage is full. Tell the administrator.' : 'Not saved. Check your connection; your text is still here.', 'bad'); }
 }
 function setSave(t, cls = '') { const el = $('save'); if (el) { el.textContent = t; el.className = `status ${cls}`; } }
 
@@ -1472,13 +1478,14 @@ function tplEditor() {
     h('div', { class: 'btns' }, h('button', { class: 'btn dark', id: 'te-publish', onclick: () => save('published') }, 'Publish'), h('button', { class: 'btn', id: 'te-draft', onclick: () => save('draft') }, 'Save as draft')));
 }
 // Page design is edited in the normal editor: VisiKit opens a working copy in your files, and "Publish to library" writes it back as a new version.
-function openLibCopy(match) {
+async function openLibCopy(match) {
+  await st.libCleaning;
   const c = [...(st.libCopies?.values() || [])].filter((x) => !x.rec.deletedAt && match(x.content.meta.libEdit)).sort((a, b) => (b.rec.updatedAt || 0) - (a.rec.updatedAt || 0))[0];
-  if (!c) return false;
+  if (!c || !(await db.doc(`docs/${me.id}/d/${c.id}`).get()).exists) return false;
   closePop(); openDoc(me.id, c.id); return true;
 }
 async function editLibPage(r) {
-  if (openLibCopy((m) => m.key === r.key && !m.tplKey)) return;
+  if (await openLibCopy((m) => m.key === r.key && !m.tplKey)) return;
   await createDoc({ type: r.type, title: `Library page: ${r.name}`, pages: [copyLibPage(r, 1, {})], audience: 'internal', extra: { libEdit: { key: r.key, name: r.name, category: r.category || '', version: r.version || 1 } } });
 }
 async function newLibPage() {
@@ -1491,7 +1498,7 @@ async function newLibPage() {
 // adds new pages to the library, and saves the template with the pages in their new order (a new template version).
 async function editLibTemplate(t) {
   await loadLib();
-  if (openLibCopy((m) => m.tplKey === t.key)) return;
+  if (await openLibCopy((m) => m.tplKey === t.key)) return;
   const pages = t.pages.map((k, i) => libPage(k) && copyLibPage(libPage(k), i + 1, {})).filter(Boolean);
   await createDoc({ type: t.type, title: `Library template: ${t.name}`, pages, audience: 'internal', extra: { libEdit: { tplKey: t.key, name: t.name, version: t.version || 1 } } });
 }
