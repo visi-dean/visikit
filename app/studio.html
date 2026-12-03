@@ -422,6 +422,8 @@ body.doc-mode .tb-center{display:none}
 .tc-prev>.mini,.tc-prev>div:first-child{max-width:100%;max-height:100%}
 .tc-status{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--canvas);color:var(--soft);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tc-status.ok{color:var(--ok)}.tc-status.off{color:var(--bad)}
+.tc-status.lamp{display:flex;align-items:center;gap:6px}.tc-status.lamp::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.tc-status.lamp.warn{color:#A86400}.tc-status.lamp.warn::before{background:#E5A000;box-shadow:0 0 0 3px rgba(229,160,0,.25)}.tc-status.lamp.wait::before{background:var(--soft);box-shadow:none}
 .kebab{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:10px;border:0;background:var(--canvas);color:var(--ink);font-size:18px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .kebab:hover{background:var(--navhover)}
 .kmenu{position:absolute;top:44px;right:8px;z-index:5;background:var(--canvas);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 32px -18px rgba(31,41,51,.5);padding:4px;display:grid;min-width:150px}
@@ -1419,7 +1421,7 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.kmenu,
 // Library: what staff can build from, laid out like Administration, Templates: Templates and Pages tabs, large cards grouped
 // under collapsible headings by collateral type. Template groups start open; page groups start collapsed.
 // Browsing never creates anything: Create on a template starts it on Home.
-const CAP_URL = null;   // the Capability Statement's Notion page (to be added)
+const CAP_URL = 'https://app.notion.com/p/4090b0c8ad0a8162a119dfd191c71b95?v=6240b0c8ad0a836f86b288743f350714&source=copy_link';   // the Capability Statement in Notion
 function libraryView() {
   if (!st.lib) { loadLib().then(refreshPage).catch(() => { const b = $('pg-body'); if (b) b.replaceChildren(h('div', { class: 'empty', text: 'The library could not be loaded. Check your connection and try again.' })); }); return [h('div', { class: 'empty', text: 'Loading the company library…' })]; }
   if (!['tpl', 'pages'].includes(st.tab)) st.tab = 'tpl';
@@ -1439,7 +1441,8 @@ function libraryView() {
     h('summary', {}, h('span', { text: 'Capability Statement' }), h('span', { class: 'gcount', text: '1' })),
     h('div', { class: 'tgrid2' }, tadCard({ key: 'capability-statement', title: 'Capability Statement',
       prev: h('div', { class: 'cap-prev' }, svgLogo('notion', 'currentColor'), h('span', { text: 'Notion page' })),
-      status: { text: CAP_URL ? 'In Notion' : 'Link coming soon', tone: CAP_URL ? 'ok' : '' },
+      // Light: green when the link is live and your Notion is connected (so you can open it), amber when Notion isn't connected yet.
+      status: !CAP_URL ? { text: 'Link coming soon' } : st.conn.Notion?.state === 'online' ? { text: 'Live · you can open it', tone: 'ok lamp' } : st.conn.Notion?.state === 'checking' || !st.conn.Notion ? { text: 'Live · checking Notion…', tone: 'lamp wait' } : { text: 'Live · connect Notion to open', tone: 'lamp warn' },
       tags: [h('span', { class: 'pill', text: 'External' }), CAP_URL ? h('a', { class: 'btn dark sm', id: 'cap-open', href: CAP_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Notion →') : h('button', { class: 'btn sm', id: 'cap-open', disabled: true, title: 'The Notion link hasn’t been added yet' }, 'Open in Notion →')],
       actions: [] })));
   if (st.tab === 'tpl') out.push(tpls.length ? grouped(tpls, (t) => tadCard({ key: t.key, title: t.name, prev: libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 320, 200) : null,
