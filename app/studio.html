@@ -107,6 +107,7 @@ body.templating .stage{align-items:start;padding-top:48px}
 @media(max-width:700px){.proj{grid-template-columns:1fr 1fr}.proj>.field{grid-column:1/-1}}
 .choice .card.picked{box-shadow:0 0 0 2px var(--ink),0 18px 34px -20px rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:reduce){.cards,.choice .card,.hero>*{transition:none!important}}
+a.card{color:inherit;text-decoration:none}
 .card{border:1px solid var(--line);background:var(--card);border-radius:20px;height:188px;padding:0 0 18px;display:grid;grid-template-rows:1fr auto;justify-items:center;font-weight:500;font-size:15px;transition:transform .25s,box-shadow .25s}
 .card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35);outline:none}
 .card:focus-visible{box-shadow:0 0 0 2px var(--focus)}
@@ -262,6 +263,7 @@ body{padding:0;background:var(--shell)}
 .ngh[aria-expanded=true] .chev{transform:rotate(90deg)}
 .ngi{display:grid;gap:2px;padding:2px 0 4px}
 .nh{font-size:13px;color:var(--soft);padding:16px 10px 6px}
+.nsh{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.nsh:hover{color:var(--ink)}.nsh .chev{flex:none;color:var(--icon);transition:transform .15s;margin-right:2px}.nsh[aria-expanded=true] .chev{transform:rotate(90deg)}
 .nhl{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.nhl:hover{color:var(--ink)}.nhl[aria-current=page]{color:var(--ink);font-weight:600}
 .shell>.canvas{grid-column:2;min-height:0;height:auto;border-radius:18px 0 0 0;overflow:auto;display:block;border:1px solid var(--line);border-width:1px 0 0 1px}
 .scrim{position:fixed;inset:var(--topbar) 0 0 0;background:rgba(18,24,30,.35);z-index:29}
@@ -590,12 +592,12 @@ body.doc-mode .tb-center{display:none}
   <button class="nv" data-nav="mine" data-tab="pitch_deck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><span>Pitch decks</span></button>
   <button class="nv" data-nav="mine" data-tab="proposal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg><span>Proposals</span></button>
   <button class="nv" data-nav="mine" data-tab="one_pager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 9h12"/></svg><span>One-pagers</span></button>
-  <div class="nh">Brand assets</div>
+  <div class="nsec" data-sec="brand"><button class="nh nsh" aria-expanded="true" aria-controls="sec-brand"><span>Brand assets</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="nsecb" id="sec-brand">
   <div class="ngrp" data-grp="identity"><button class="nv ngh" aria-expanded="false" aria-controls="grp-identity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.3-4-7.7-9-7.7Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Visual identity</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-identity" hidden><button class="nv sub" data-nav="brand" data-tab="logo"><span>Logo</span></button><button class="nv sub" data-nav="brand" data-tab="colour"><span>Colour</span></button><button class="nv sub" data-nav="brand" data-tab="type"><span>Typography</span></button><button class="nv sub" data-nav="brand" data-tab="imagery"><span>Imagery and icons</span></button><button class="nv sub" data-nav="brand" data-tab="layout"><span>Layout</span></button></div></div>
   <div class="ngrp" data-grp="messaging"><button class="nv ngh" aria-expanded="false" aria-controls="grp-messaging"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Messaging</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-messaging" hidden><button class="nv sub" data-nav="kb" data-tab="messaging"><span>Messaging framework</span></button><button class="nv sub" data-nav="kb" data-tab="tone"><span>Tone of voice</span></button><button class="nv sub" data-nav="kb" data-tab="personas"><span>Personas</span></button><button class="nv sub" data-nav="kb" data-tab="sectors"><span>Sectors</span></button><button class="nv sub" data-nav="kb" data-tab="glossary"><span>Glossary</span></button></div></div>
   <div class="ngrp" data-grp="sales"><button class="nv ngh" aria-expanded="false" aria-controls="grp-sales"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Sales and proof</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-sales" hidden><button class="nv sub" data-nav="kb" data-tab="pricing"><span>Core product pricing</span></button><button class="nv sub" data-nav="kb" data-tab="cases"><span>Case studies</span></button><button class="nv sub" data-nav="kb" data-tab="quotes"><span>Global quotes</span></button><button class="nv sub" data-nav="kb" data-tab="projects"><span>Client projects</span></button></div></div>
-  <div class="ngrp" data-grp="web"><button class="nv ngh" aria-expanded="false" aria-controls="grp-web"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span>Websites</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-web" hidden><button class="nv sub" data-nav="kb" data-tab="website"><span>Visibuild website</span></button><button class="nv sub" data-nav="kb" data-tab="helpcentre"><span>Help centre</span></button></div></div>
-  <div class="nh">Client assets</div><button class="nv" data-nav="clients" data-tab="logos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8M8 9h5"/></svg><span>Client logos</span></button><button class="nv" data-nav="clients" data-tab="imagery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span>Client imagery</span></button><button class="nv" data-nav="clients" data-tab="resources"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>Other resources</span></button>
+  <div class="ngrp" data-grp="web"><button class="nv ngh" aria-expanded="false" aria-controls="grp-web"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span>Websites</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-web" hidden><button class="nv sub" data-nav="kb" data-tab="website"><span>Visibuild website</span></button><button class="nv sub" data-nav="kb" data-tab="helpcentre"><span>Help centre</span></button></div></div></div></div>
+  <div class="nsec" data-sec="clients"><button class="nh nsh" aria-expanded="true" aria-controls="sec-clients"><span>Client assets</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="nsecb" id="sec-clients"><button class="nv" data-nav="clients" data-tab="logos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8M8 9h5"/></svg><span>Client logos</span></button><button class="nv" data-nav="clients" data-tab="imagery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span>Client imagery</span></button></div></div>
   <div id="nav-admin" hidden><div class="nh">Administration</div><button class="nv" data-nav="access"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 7l3 3M14 9l2 2"/></svg><span>Access</span></button><button class="nv" data-nav="tadmin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span>Templates</span></button><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Company Collateral</span></button><button class="nv" data-nav="reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></button></div>
 </nav>
 <main class="canvas" id="canvas">
@@ -606,7 +608,7 @@ body.doc-mode .tb-center{display:none}
         <button class="card" data-type="pitch_deck"><div class="art"><div class="pg dk a"></div><div class="pg dk b"></div><div class="pg dk c"><b>Built for quality</b><i style="width:60%"></i><i style="width:40%"></i></div></div>Pitch deck</button>
         <button class="card" data-type="proposal"><div class="art"><div class="pg pr a"></div><div class="pg pr b"><b>Project proposal</b><i></i><i style="width:80%"></i><i style="width:60%"></i><i></i></div><div class="pg pr c"></div></div>Proposal</button>
         <button class="card" data-type="one_pager"><div class="art"><div class="pg op2"></div><div class="pg op"><div class="blk"></div><i style="width:70%"></i><div class="row"><span></span><span></span><span></span></div><i style="width:50%"></i></div></div>One-pager</button>
-        <button class="card" data-pop="mine"><div class="art"><div class="pg rc a"></div><div class="pg rc b"></div><div class="pg rc c"><b>Your work</b><i></i><i style="width:70%"></i></div><span class="count" id="mine-count" hidden></span></div>My Files</button>
+        <a class="card" id="req-card" href="https://app.notion.com/p/4070b0c8ad0a8133a496dbe0e1f5684b" target="_blank" rel="noopener noreferrer" title="Request a change or something new in VisiKit (opens Notion)"><div class="art"><div class="pg rc a"></div><div class="pg rc b"></div><div class="pg rc c"><b>New request</b><i></i><i style="width:70%"></i></div><span class="count req-plus" aria-hidden="true">+</span></div>Make a request ↗</a>
       </div>
       <div id="home-aud" class="home-aud"></div>
       <form class="ask home-ask" id="ask" autocomplete="off">
@@ -1015,6 +1017,9 @@ const setGrp = (g, open) => {
 };
 if (navOpen) setGrp(navOpen, true);
 for (const el of document.querySelectorAll('.ngrp')) el.querySelector('.ngh').addEventListener('click', () => setGrp(el.dataset.grp, el.querySelector('.ngi').hidden));
+// Brand assets and Client assets collapse; each section remembers whether it was open.
+const setSec = (k, open, save = true) => { const el = document.querySelector(`.nsec[data-sec="${k}"]`); if (!el) return; el.querySelector('.nsh').setAttribute('aria-expanded', String(open)); el.querySelector('.nsecb').hidden = !open; if (save) try { localStorage.setItem(`vcs.sec.${k}`, open ? '1' : '0'); } catch {} };
+for (const el of document.querySelectorAll('.nsec')) { let v = null; try { v = localStorage.getItem(`vcs.sec.${el.dataset.sec}`); } catch {} if (v === '0') setSec(el.dataset.sec, false, false); el.querySelector('.nsh').addEventListener('click', () => setSec(el.dataset.sec, el.querySelector('.nsecb').hidden)); }
 for (const b of document.querySelectorAll('#side [data-nav]')) b.addEventListener('click', () => { setSide(false); go(b.dataset.nav, b.dataset.tab ? { tab: b.dataset.tab } : undefined); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && st.pop) { closePop(); return; }
@@ -1022,7 +1027,7 @@ document.addEventListener('keydown', (e) => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
   if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); if (st.page !== 'home') go('home'); setTimeout(() => $('prompt').focus(), 0); }
 });
-for (const c of document.querySelectorAll('#cards > .card')) c.addEventListener('click', () => c.dataset.type ? toggleChoice(c) : go(c.dataset.pop));
+for (const c of document.querySelectorAll('#cards > .card')) if (c.dataset.type || c.dataset.pop) c.addEventListener('click', () => c.dataset.type ? toggleChoice(c) : go(c.dataset.pop));
 $('mark').onclick = () => go('home');
 $('chip').onclick = () => go('account');
 $('back').onclick = () => go(st.prevPage || 'home');
@@ -1062,7 +1067,7 @@ const POPS = {
   create: { title: 'New collateral', sub: 'Choose a type, then how to start' },
   mine: { title: 'My Files', sub: '' },
   brand: { title: 'Brand guidelines', sub: 'The Visibuild brand: logos, colour, type, imagery and layout' },
-  clients: { title: 'Client assets', sub: 'Logos, imagery and other resources our clients have given us to use' },
+  clients: { title: 'Client assets', sub: 'Logos and imagery our clients have given us to use' },
   access: { title: 'Access', sub: 'Who can use the Administration area, and how to change it' },
   tadmin: { title: 'Templates', sub: 'Add and edit the templates and pages everyone builds from' },
   reports: { title: 'Reports', sub: 'How VisiKit is being used across the company' },
@@ -1077,7 +1082,7 @@ const POPS = {
 // Menu destinations are full pages; only Share and Ask/search are pop-outs.
 st.audience = 'external';
 const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand', 'clients', 'kb', 'reports', 'tadmin', 'access'];
-function markDock() { $('ai-form').hidden = true; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) { b.setAttribute('aria-current', 'page'); const g = b.closest('.ngrp'); if (g) setGrp(g.dataset.grp, true); } else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
+function markDock() { $('ai-form').hidden = true; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) { b.setAttribute('aria-current', 'page'); const g = b.closest('.ngrp'); if (g) setGrp(g.dataset.grp, true); const sc = b.closest('.nsec'); if (sc && sc.querySelector('.nsecb').hidden) setSec(sc.dataset.sec, true, false); } else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
 function go(page, opts = {}) {
   if (!me) return;
   closeChoice(true);
@@ -1312,7 +1317,7 @@ function brandView() {
 //   clientlib/{key}  the shared set, written by administrators (seeded from the design system's Marketing - Client Logos);
 //   clientup/{uid}   what each person has added: one record per person holding their items (only they and administrators write it).
 // Files live in the artifact's asset store; records keep the /_blob/ url.
-const TABS_C = [['logos', 'Client logos'], ['imagery', 'Client imagery'], ['resources', 'Other resources']];
+const TABS_C = [['logos', 'Client logos'], ['imagery', 'Client imagery']];
 const CA_KIND = { logos: 'logo', imagery: 'image', resources: 'file' };
 const CA_REGIONS = [['', 'All regions'], ['AU', 'Australia'], ['UK', 'United Kingdom'], ['US', 'United States']];
 const CA_ACCEPT = { logo: 'image/png,image/svg+xml,image/jpeg,image/webp', image: 'image/png,image/jpeg,image/webp,image/gif', file: '.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp4,.mov,.webm,.csv,.txt,.md,.json' };
@@ -1398,7 +1403,7 @@ function clientsView() {
   const mine = (it) => admin || (it.by && it.by === me.id);
   const meta = (it) => it.shared ? (it.source || 'Shared') : `Added by ${nameOf(it.by)} · ${when(it.at)}`;
   const acts = (it) => h('span', { class: 'bdl' }, h('button', { class: 'pill', 'data-act': 'dl', onclick: (e) => caDownload(it, e.currentTarget) }, 'Download'),
-    mine(it) && (!it.shared || admin) ? h('button', { class: 'pill', 'data-act': 'rm', onclick: () => caRemove(it) }, 'Remove') : null);
+    it.kind !== 'logo' && mine(it) && (!it.shared || admin) ? h('button', { class: 'pill', 'data-act': 'rm', onclick: () => caRemove(it) }, 'Remove') : null);
   function caList() {
     if (!st.ca || st.ca.loading && !st.ca.items) return h('div', { class: 'empty', id: 'ca-list', text: 'Loading client assets…' });
     if (st.ca.error) return h('div', { class: 'empty', id: 'ca-list', text: 'Client assets couldn’t be loaded. Reload and try again.' });
@@ -2839,7 +2844,7 @@ function renderSide() {
 function render() {
   renderSide();
   const mineLive = [...st.mine.values()].filter((x) => !x.rec.deletedAt);
-  $('mine-count').hidden = !mineLive.length; $('mine-count').textContent = mineLive.length;
+
   const recent = [...mineLive, ...[...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt)].filter((x) => x.content).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt)[0];
   $('resume').replaceChildren(st.homeNote ? h('span', { class: 'status', text: st.homeNote }) : '');
   if (st.pop === 'share') refreshPop();

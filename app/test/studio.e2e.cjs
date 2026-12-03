@@ -176,7 +176,14 @@ function mockRuntime({ uid, people }) {
   ok((await alice.textContent('#pg-body a.kb-src')).includes('Global Quotes & Proof') && (await alice.getAttribute('#pg-body a.kb-src', 'href')).includes('a9977f5fe79a4995824edff8a7ab2d45') && (await alice.textContent('#pg-body')).includes('Only rows marked Approved'), 'Sales and proof has a Global quotes tab linked to the Notion database, with a summary');
   {
     // Client assets: a new sidebar section with logos (seeded from the design system), imagery and other resources.
-    ok((await alice.textContent('#side')).includes('Client assets') && !!(await alice.$('#side [data-nav="clients"][data-tab="imagery"]')) && !!(await alice.$('#side [data-nav="clients"][data-tab="resources"]')), 'the sidebar has a Client assets section: Client logos, Client imagery and Other resources');
+    ok((await alice.textContent('#side')).includes('Client assets') && !!(await alice.$('#side [data-nav="clients"][data-tab="imagery"]')) && !(await alice.$('#side [data-nav="clients"][data-tab="resources"]')), 'the sidebar has a Client assets section: Client logos and Client imagery');
+    {
+      const secOpen = (k) => alice.evaluate((k) => !document.querySelector(`.nsec[data-sec="${k}"] .nsecb`).hidden, k);
+      await alice.click('.nsec[data-sec="clients"] .nsh'); const closed = !(await secOpen('clients')) && !(await alice.isVisible('#side [data-nav="clients"][data-tab="logos"]'));
+      await alice.click('.nsec[data-sec="brand"] .nsh'); const bclosed = !(await secOpen('brand'));
+      await alice.click('.nsec[data-sec="brand"] .nsh'); await alice.click('.nsec[data-sec="clients"] .nsh');
+      ok(closed && bclosed && await secOpen('clients') && await secOpen('brand') && !(await alice.$('#side .nsh:has-text("My Files")')), 'Brand assets and Client assets collapse and expand; My Files and above do not');
+    }
     await alice.click('#side [data-nav="clients"][data-tab="logos"]'); await alice.waitForSelector('#ca-list .bcard');
     const n = async () => (await alice.$$('#ca-list .bcard')).length;
     ok((await alice.textContent('#pagev h1')) === 'Client assets' && await n() === 39 && (await alice.textContent('#ca-list')).includes('BESIX Watpac') && (await alice.textContent('#ca-list')).includes('Design system'), 'Client logos starts with the 39 client logos from the design system');
@@ -199,15 +206,16 @@ function mockRuntime({ uid, people }) {
     alice.once('dialog', (d) => d.accept());
     await alice.click('#ca-list [data-act="rm"]'); await alice.waitForSelector('#ca-list.empty');
     ok(store.get('clientup/u_alice').items.length === 0, 'the person who added an image can remove it');
-    await alice.click('#side [data-nav="clients"][data-tab="resources"]'); await alice.waitForSelector('#ca-list.empty');
+    ok(!(await alice.$('#pg-body .tab:has-text("Other resources")')), 'there is no Other resources tab');
     await alice.fill('#ca-client', 'Mirvac');
-    await alice.setInputFiles('#ca-file', { name: 'Brand guide.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
-    await alice.waitForSelector('#ca-list .ca-file');
-    ok((await alice.textContent('#ca-list .ca-file')).includes('Brand guide.pdf') && (await alice.textContent('#ca-list .ca-ext')) === 'PDF', 'Other resources takes files such as a client’s PDF brand guide');
+    await alice.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await alice.waitForSelector('#ca-list .ca-photo img');
     ok(!(await alice.textContent('#pg-body')).includes('null'), 'no stray text under the list');
     ok(!violations.length, 'client assets stay inside the access rules');
-    await menu(dean, 'mine'); await dean.click('#side [data-nav="clients"][data-tab="resources"]'); await dean.waitForSelector('#ca-list .ca-file');
+    await menu(dean, 'mine'); await dean.click('#side [data-nav="clients"][data-tab="imagery"]'); await dean.waitForSelector('#ca-list .ca-photo');
     ok(!!(await dean.$('#ca-list [data-act="rm"]')), 'administrators can remove what anyone has added');
+    await dean.click('#side [data-nav="clients"][data-tab="logos"]'); await dean.waitForSelector('#ca-list .bcard');
+    ok(!(await dean.$('#ca-list [data-act="rm"]')) && !!(await dean.$('#ca-list [data-act="dl"]')), 'logos can only be downloaded, never removed, even by administrators');
     await dean.click('#mark'); await dean.waitForSelector('.card');
     alice.once('dialog', (d) => d.accept()); await alice.click('#ca-list [data-act="rm"]'); await alice.waitForSelector('#ca-list.empty');
   }
@@ -338,8 +346,7 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector('#pg-body .dcard');
   ok((await alice.$$('#pg-body .dcard')).length === 1, 'back from a new document lands on the My collateral page');
   await menu(alice, 'home');
-  await alice.waitForSelector('#mine-count:not([hidden])');
-  ok((await alice.textContent('#mine-count')) === '1' && !(await alice.$('.continue')), 'home shows the document count and no Continue button');
+  ok(!(await alice.$('#mine-count')) && (await alice.getAttribute('#req-card', 'href')).includes('4070b0c8ad0a8133a496dbe0e1f5684b') && (await alice.getAttribute('#req-card', 'target')) === '_blank' && (await alice.textContent('#req-card')).includes('Make a request') && !(await alice.$('.continue')), 'the fourth home card is Make a request, opening the Notion request page');
   const askBox = await alice.locator('#ask').boundingBox(), cardsBox = await alice.locator('#cards').boundingBox();
   ok(Math.abs(askBox.width - cardsBox.width) < 2 && askBox.y > cardsBox.y + cardsBox.height, 'AI prompt sits under the cards at their full width');
 
