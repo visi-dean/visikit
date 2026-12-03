@@ -274,6 +274,10 @@ function mockRuntime({ uid, people }) {
   ok((await alice.textContent('#fix-msg')).startsWith('1 changed, 1 added: Set the heading in capitals') && (await liveText(alice)).includes('HARBOUR TOWER') && (await liveText(alice)).includes('Added by AI'), 'Apply sends the comments to AI, which changes and adds elements on the page');
   await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER') && !(await liveText(alice)).includes('Added by AI'), 'one undo reverses the AI changes');
   await alice.click('#fix-done'); ok(!(await alice.$('#fix-dock')), 'Done leaves comment mode');
+  await alice.fill('#p-text', '[page number]').catch(() => {});
+  await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.fill('#p-text', '[page number]'); await wait(150);
+  ok((await alice.$eval(`#pg-live .el[data-id="${textEl}"]`, (n) => [n.textContent, n.classList.contains('pgnum')].join())) === '01,true', '[page number] shows the page number as a brand chip');
+  await alice.click('#undo');
   await alice.click('#pg-add'); await wait(200);
   ok((await alice.$$('.thumb-pg')).length === 2, 'add a page');
   await alice.hover('.thumb-pg[aria-current="true"]'); await alice.click('.thumb-pg[aria-current="true"] button[title="Delete page"]'); await wait(200);

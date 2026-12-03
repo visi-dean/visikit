@@ -433,6 +433,7 @@ body.doc-mode .tb-center{display:none}
 .acc{display:grid;gap:10px;margin-bottom:14px}.acc h3{margin:0}
 .acc-steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
 .acc-team{display:flex;flex-wrap:wrap;gap:6px}
+.el.pgnum{background:#E9EAEB;color:#1F2933!important;display:grid!important;place-items:center;text-align:center!important;font-family:"Funnel Sans",sans-serif!important;font-weight:500!important;letter-spacing:.02em;border-radius:0}
 /* full pages */
 .pagev{--pad:clamp(16px,3vw,36px);padding:var(--pad) var(--pad) 110px;display:grid;justify-items:start}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
@@ -1774,6 +1775,8 @@ function elNode(e) {
   if (e.type === 'text') {
     Object.assign(n.style, { fontFamily: FAMILY[p.font] || FAMILY.sans, fontWeight: p.font === 'display' ? 400 : p.weight, fontStyle: p.italic ? 'italic' : 'normal', fontSize: `${p.size}px`, lineHeight: p.lh, letterSpacing: `${p.ls || 0}em`, color: col(p.color, HEX.charcoal), textAlign: p.align || 'left', textTransform: p.upper ? 'uppercase' : 'none' });
     n.textContent = p.text || '';
+    if (PGNUM.test(p.text || '')) { PGNUM.lastIndex = 0; n.classList.add('pgnum'); if (pgNumNow) n.textContent = (p.text || '').replace(PGNUM, pgNumNow); }
+    PGNUM.lastIndex = 0;
   } else if (e.type === 'shape') {
     Object.assign(n.style, { background: p.fill === 'none' ? 'transparent' : col(p.fill, HEX.c10), backgroundImage: safeGrad(p.gradient) || 'none', borderRadius: p.shape === 'ellipse' ? '50%' : `${p.radius || 0}px`, opacity: p.opacity ?? 1,
       border: p.stroke ? `${p.strokeWidth || 1}px ${p.dashed ? 'dashed' : 'solid'} ${col(p.stroke, HEX.c20)}` : 'none' });
@@ -1795,8 +1798,14 @@ function elNode(e) {
   }
   return n;
 }
+// Automatic page numbers: a text element reading [page number] shows its page's number (01, 02 …), styled as the brand's
+// square page-number chip. It updates by itself when pages are added, removed or reordered.
+const PGNUM = /\[(page number|page no\.?|page #|page)\]/gi;
+let pgNumNow = null;
 function pageNode(page, type) {
   const [W, H] = DIMS[type];
+  const doc = st.draft && st.draft.pages.includes(page) ? st.draft : null, idx = doc ? livePages(doc).indexOf(page) : -1;
+  pgNumNow = idx >= 0 ? String(idx + 1).padStart(2, '0') : null;
   const root = h('div', { class: 'pg-root' });
   Object.assign(root.style, { width: `${W}px`, height: `${H}px`, background: col(page.bg, '#fff') });
   for (const e of liveEls(page)) root.append(elNode(e));
@@ -2187,6 +2196,7 @@ function enterText(id) {
   const e = selEl(); if (!e || e.id !== id || !canEdit() || lockedFor(e)) return;
   const n = $('pg-live')?.querySelector(`.el[data-id="${id}"]`); if (!n) return;
   snapshot(); ed.editing = id;
+  if (n.classList.contains('pgnum')) n.textContent = e.props?.text || '';   // edit the token, not the number it shows
   n.contentEditable = 'plaintext-only'; if (n.contentEditable !== 'plaintext-only') n.contentEditable = 'true';
   n.classList.add('editing'); n.focus();
   const r = document.createRange(); r.selectNodeContents(n); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
