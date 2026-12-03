@@ -29,6 +29,9 @@ body.doc-mode{--gut:clamp(16px,1.6vw,28px)}
 .mark{grid-column:2;width:44px;height:44px;background:none;display:grid;place-items:center;border:0;padding:0}
 .chip{justify-self:end;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--canvas);border-radius:99px;padding:3px 12px 3px 3px;font-size:13px;font-weight:500}
 .chip img{width:26px;height:26px;border-radius:50%}
+.tvbtn[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
+.tvbar{position:fixed;left:50%;top:calc(var(--topbar) + 10px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:99px;background:var(--ink);color:var(--canvas);font-size:13px;box-shadow:0 8px 24px -12px rgba(0,0,0,.45);max-width:calc(100vw - 32px)}
+.tvbar .pill{background:var(--canvas);color:var(--ink);border:0}
 .chip[aria-current=page]{border-color:var(--ink)}
 .back{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:none;font-weight:500;color:var(--soft);padding:6px 8px;border-radius:10px}
 .back:hover{color:var(--ink);background:var(--card)}
@@ -254,6 +257,7 @@ body{padding:0;background:var(--shell)}
 .ngh[aria-expanded=true] .chev{transform:rotate(90deg)}
 .ngi{display:grid;gap:2px;padding:2px 0 4px}
 .nh{font-size:13px;color:var(--soft);padding:16px 10px 6px}
+.nhl{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.nhl:hover{color:var(--ink)}.nhl[aria-current=page]{color:var(--ink);font-weight:600}
 .shell>.canvas{grid-column:2;min-height:0;height:auto;border-radius:18px 0 0 0;overflow:auto;display:block;border:1px solid var(--line);border-width:1px 0 0 1px}
 .scrim{position:fixed;inset:var(--topbar) 0 0 0;background:rgba(18,24,30,.35);z-index:29}
 body.doc-mode .shell{grid-template-columns:minmax(0,1fr)}
@@ -553,16 +557,17 @@ body.doc-mode .tb-center{display:none}
   <div class="topact" id="topact"></div>
   <span class="clwrap"><button class="iconbtn" id="cl-btn" aria-label="What’s new" title="What’s new" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/></svg><i class="cl-dot" id="cl-dot" hidden></i></button><div class="clpop" id="cl-pop" hidden role="dialog" aria-label="What’s new"></div></span>
   <button class="iconbtn" id="theme-btn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <button class="iconbtn tvbtn" id="tv-btn" hidden aria-pressed="false" aria-label="Team member view" title="Team member view: see VisiKit as your team does"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.4.1 4.1 1.7 4.7 4.8"/></svg></button>
   <button class="chip" id="chip" hidden><img id="chip-av" alt=""><span id="chip-name"></span></button>
 </header>
+<div class="tvbar" id="tv-bar" role="status" hidden><span>Team member view: this is VisiKit as your team sees it. Administration is hidden.</span><button class="pill" id="tv-exit">Back to admin view</button></div>
 <nav class="side" id="side" aria-label="Main menu">
   <button class="nv" data-nav="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.6 2.9a2.2 2.2 0 0 1 2.8 0l6.9 5.6c.5.4.8 1 .8 1.7v8.6a2.4 2.4 0 0 1-2.4 2.4H5.3a2.4 2.4 0 0 1-2.4-2.4v-8.6c0-.7.3-1.3.8-1.7Z"/></svg><span>Home</span></button>
   <button class="nv" data-nav="mine"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="2.5" width="13" height="16" rx="3" opacity=".45"/><rect x="4" y="5.5" width="13" height="16" rx="3"/></svg><span>My files</span><b class="badge" id="nav-mine" hidden></b></button>
   <button class="nv" data-nav="shared"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2.5 19.2c0-3.3 2.9-5.7 6.5-5.7s6.5 2.4 6.5 5.7c0 .9-.7 1.3-1.5 1.3H4c-.8 0-1.5-.4-1.5-1.3Z"/><circle cx="17" cy="8.5" r="2.8" opacity=".45"/></svg><span>Shared with me</span><b class="badge" id="nav-shared" hidden></b></button>
   <button class="nv" data-nav="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4" opacity=".45"/><rect x="3" y="13" width="8" height="8" rx="2.4" opacity=".45"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg><span>Library</span></button>
   <button class="nv" data-nav="connectors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><span>Connectors</span><i class="cdot checking" id="conn-dot" role="img" aria-label="Checking connectors"></i></button>
-  <div class="nh">Collateral</div>
-  <button class="nv" data-nav="mine" data-tab="all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>All files</span></button>
+  <button class="nh nhl" data-nav="mine" data-tab="all" title="All your files">My Files</button>
   <button class="nv" data-nav="mine" data-tab="pitch_deck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><span>Pitch decks</span></button>
   <button class="nv" data-nav="mine" data-tab="proposal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg><span>Proposals</span></button>
   <button class="nv" data-nav="mine" data-tab="one_pager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 9h12"/></svg><span>One-pagers</span></button>
@@ -581,7 +586,7 @@ body.doc-mode .tb-center{display:none}
         <button class="card" data-type="pitch_deck"><div class="art"><div class="pg dk a"></div><div class="pg dk b"></div><div class="pg dk c"><b>Built for quality</b><i style="width:60%"></i><i style="width:40%"></i></div></div>Pitch deck</button>
         <button class="card" data-type="proposal"><div class="art"><div class="pg pr a"></div><div class="pg pr b"><b>Project proposal</b><i></i><i style="width:80%"></i><i style="width:60%"></i><i></i></div><div class="pg pr c"></div></div>Proposal</button>
         <button class="card" data-type="one_pager"><div class="art"><div class="pg op2"></div><div class="pg op"><div class="blk"></div><i style="width:70%"></i><div class="row"><span></span><span></span><span></span></div><i style="width:50%"></i></div></div>One-pager</button>
-        <button class="card" data-pop="mine"><div class="art"><div class="pg rc a"></div><div class="pg rc b"></div><div class="pg rc c"><b>Your work</b><i></i><i style="width:70%"></i></div><span class="count" id="mine-count" hidden></span></div>My collateral</button>
+        <button class="card" data-pop="mine"><div class="art"><div class="pg rc a"></div><div class="pg rc b"></div><div class="pg rc c"><b>Your work</b><i></i><i style="width:70%"></i></div><span class="count" id="mine-count" hidden></span></div>My Files</button>
       </div>
       <div id="home-aud" class="home-aud"></div>
       <form class="ask home-ask" id="ask" autocomplete="off">
@@ -656,7 +661,7 @@ async function newDocKey() { const k = await S.generateKey({ name: 'AES-GCM', le
 async function wrapFor(pubJwk, rawB64) { const pub = await S.importKey('jwk', pubJwk, RSA, false, ['encrypt']); return b64(await S.encrypt(RSA, pub, unb64(rawB64))); }
 
 const st = { pop: null, open: null, mine: new Map(), shared: new Map(), company: null, keys: new Map(), names: {}, grants: new Map(), pending: false, q: '', tab: 'all', ctype: 'pitch_deck', ai: null, page: 'home', layout: (() => { try { return localStorage.getItem('vcs.layout') || 'grid'; } catch { return 'grid'; } })() };
-let db, user, me, priv, admin = false, canWrite = true, sampler = null, install = null, mcp = null;
+let db, user, me, priv, admin = false, realAdmin = false, canWrite = true, sampler = null, install = null, mcp = null;
 const subs = new Map();
 function sub(key, ref, fn) { if (subs.has(key)) return; subs.set(key, ref.onSnapshot(fn, (e) => console.warn(key, e.code))); }
 function unsub(key) { subs.get(key)?.(); subs.delete(key); }
@@ -673,11 +678,12 @@ async function boot() {
   if (!user || !db) return gate('Sign in to Claude to use VisiKit', 'Open it in the Claude desktop app or at claude.ai while signed in to your Visibuild account.');
   me = await user.me();
   if (!me.id) return gate('Sign in to Claude to use VisiKit', 'Your Claude account could not be identified here.');
-  admin = me.canEdit;
+  realAdmin = me.canEdit;
+  admin = realAdmin && !teamViewSaved();
   canWrite = (await user.can('data.write')) !== false;
   $('chip-av').src = me.avatarUrl; $('chip-name').textContent = me.name || 'You'; $('chip').hidden = false;
-  $('nav-admin').hidden = !admin;
-  if (admin) db.doc(`admins/${me.id}`).set({ lastSeen: Date.now(), owner: !!me.isOwner }).catch(() => {});
+  applyTeamView();
+  if (realAdmin) db.doc(`admins/${me.id}`).set({ lastSeen: Date.now(), owner: !!me.isOwner }).catch(() => {});
   if (!canWrite) return gate('You can look around but not create collateral yet', 'Ask the administrator to share VisiKit with the company at Contributor level.');
   await ensureKeys();
   ungate();
@@ -693,6 +699,29 @@ async function boot() {
   const desk = await claude.use('desktop');
   if ((await desk?.install?.state().catch(() => 'unavailable')) === 'available') install = desk.install;
 }
+// Team member view: an administrator can see VisiKit exactly as their team does (no Administration, published templates only),
+// then switch back. It only changes what this screen shows; it never changes anyone's access.
+function teamViewSaved() { try { return sessionStorage.getItem('vk-teamview') === '1'; } catch { return false; } }
+function applyTeamView() {
+  const on = realAdmin && !admin;
+  $('tv-btn').hidden = !realAdmin; $('tv-btn').setAttribute('aria-pressed', String(on));
+  $('tv-btn').title = on ? 'Back to admin view' : 'Team member view: see VisiKit as your team does';
+  $('tv-bar').hidden = !on; $('nav-admin').hidden = !admin;
+  document.body.classList.toggle('teamview', on);
+}
+function setTeamView(on) {
+  if (!realAdmin) return;
+  admin = !on;
+  try { on ? sessionStorage.setItem('vk-teamview', '1') : sessionStorage.removeItem('vk-teamview'); } catch {}
+  applyTeamView();
+  st.company = null; st.rep = null; st.acc = null; st.tedit = null;
+  loadLib(true).then(() => { if (st.page !== 'home') refreshPage(); }).catch(() => {});
+  if (st.open) return goHome(on ? 'Team member view: this is what your team sees.' : null);
+  if (['company', 'reports', 'tadmin', 'access'].includes(st.page)) return go('home');
+  st.page === 'home' ? render() : go(st.page);
+}
+$('tv-btn').addEventListener('click', () => setTeamView(admin));
+$('tv-exit').addEventListener('click', () => setTeamView(false));
 function gate(title, msg) {
   $('headline').replaceChildren(title, h('span', { text: msg }));
   $('cards').hidden = true; $('ask').hidden = true;
@@ -909,7 +938,7 @@ function shareMsg(t, cls) { st.shareMsg = { t, cls }; if (st.pop === 'share') re
 async function archive(on, item = st.open) {
   const now = Date.now();
   await db.doc(`docs/${item.owner}/d/${item.id}`).update({ deletedAt: on ? now : null, purgeAfter: on ? now + RETAIN : null });
-  if (on && st.open?.id === item.id) goHome('Moved to the archive. You can restore it for 7 days from My collateral.');
+  if (on && st.open?.id === item.id) goHome('Moved to the archive. You can restore it for 7 days from My Files.');
   if (st.company) loadCompany();
 }
 async function purgeExpired(owner) {
@@ -1789,7 +1818,7 @@ function askView() {
         h('p', { class: 'status', text: 'AI writing the pages themselves arrives in Stage 6. For now it sets up the right document with your brief.' })));
     }
   } else if (q) out.push(h('button', { class: 'row', onclick: () => runAi(q) }, h('span', { class: 'thumb' }, h('i', { style: 'width:14px;height:14px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--green) 40%,#fff),var(--green))' })), h('span', {}, h('span', { class: 't', text: `Ask AI: “${q}”` }), h('span', { class: 'm', text: 'AI picks the right collateral type and sets it up' })), h('span', { class: 'pill', text: 'Enter' })));
-  const actions = [...Object.entries(TYPES).map(([k, v]) => [`New ${v.toLowerCase()}`, () => { st.ctype = k; openPop('create'); }]), ['My collateral', () => openPop('mine')], ['Shared with you', () => openPop('shared')], ['Library', () => openPop('library')], ['Account', () => openPop('account')], ...(admin ? [['Company Collateral', () => openPop('company')]] : [])]
+  const actions = [...Object.entries(TYPES).map(([k, v]) => [`New ${v.toLowerCase()}`, () => { st.ctype = k; openPop('create'); }]), ['My Files', () => openPop('mine')], ['Shared with you', () => openPop('shared')], ['Library', () => openPop('library')], ['Account', () => openPop('account')], ...(admin ? [['Company Collateral', () => openPop('company')]] : [])]
     .filter(([l]) => ql && l.toLowerCase().includes(ql));
   const docs = [...st.mine.values(), ...st.shared.values()].filter((x) => x.rec && !x.rec.deletedAt && ql && `${x.content?.title} ${x.content?.client}`.toLowerCase().includes(ql)).slice(0, 5);
   if (docs.length) out.push(h('div', { class: 'sec', text: 'Collateral' }), ...docs.map((x) => docRow(x)));
@@ -2028,7 +2057,7 @@ function buildEditor() {
       h('div', { class: 'ed-head' },
         h('input', { class: 'ed-title', id: 'f-title', value: st.draft.meta.title, disabled: ro, 'aria-label': 'Title', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.title = e.target.value || 'Untitled'; stamp(d.meta); }, false) }),
         h('span', { class: 'pill', id: 'f-type', 'data-type': t, text: `${TYPES[t]} · ${DIMS[t].join(' × ')}` }),
-        h('span', { id: 'save', class: 'status', text: ro ? (st.open.deleted ? 'In the archive. Restore it from My collateral to edit.' : 'View only') : 'Changes save automatically' }),
+        h('span', { id: 'save', class: 'status', text: ro ? (st.open.deleted ? 'In the archive. Restore it from My Files to edit.' : 'View only') : 'Changes save automatically' }),
         st.draft.meta.libEdit && admin ? (st.draft.meta.libEdit.tplKey
           ? h('span', { class: 'libbar' }, h('span', { class: 'pill', text: `Template · version ${st.draft.meta.libEdit.version || 1}` }), h('button', { class: 'btn dark sm', id: 'lib-publish-tpl', onclick: (e) => publishLibTemplate(e.currentTarget) }, 'Publish template'))
           : h('span', { class: 'libbar' }, h('span', { class: 'pill', text: st.draft.meta.libEdit.key ? `Page · version ${st.draft.meta.libEdit.version || 1}` : 'New library page' }), h('button', { class: 'btn dark sm', id: 'lib-publish', onclick: (e) => publishLibPage(e.currentTarget) }, 'Publish to library'))) : null),

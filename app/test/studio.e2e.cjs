@@ -207,7 +207,7 @@ function mockRuntime({ uid, people }) {
   await alice.click('#pg-body .conn:has-text("HubSpot") button:has-text("Connect HubSpot")'); await alice.waitForSelector('#pg-body .conn:has-text("HubSpot") a:has-text("Open Claude settings")');
   ok((await alice.getAttribute('#pg-body .conn:has-text("HubSpot") a', 'href')) === 'https://claude.ai/settings/connectors' && (await alice.textContent('#pg-body .conn:has-text("HubSpot") .cstate')) === 'Not connected', 'a connector not added in Claude says so and links to Claude’s connector settings');
   await alice.click('#side [data-nav="mine"][data-tab="all"]'); await alice.waitForSelector('#pagev h1:has-text("My Files")');
-  ok((await alice.getAttribute('#pg-tabs .tab[aria-pressed="true"]', 'aria-pressed')) === 'true' && (await alice.textContent('#pg-tabs .tab[aria-pressed="true"]')).startsWith('All') && (await alice.getAttribute('#side [data-tab="all"]', 'aria-current')) === 'page', 'All files (under Collateral) opens every file you have made');
+  ok((await alice.getAttribute('#pg-tabs .tab[aria-pressed="true"]', 'aria-pressed')) === 'true' && (await alice.textContent('#pg-tabs .tab[aria-pressed="true"]')).startsWith('All') && (await alice.getAttribute('#side [data-tab="all"]', 'aria-current')) === 'page', 'pressing the My Files heading opens every file you have made');
   await menu(alice, 'home');
   ok((await alice.getAttribute('#side [data-nav="home"]', 'aria-current')) === 'page', 'sidebar shows where you are');
   const shellBg = await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor);
@@ -576,6 +576,11 @@ function mockRuntime({ uid, people }) {
   // Access: administrators are listed; the page explains how to give or remove access through Share.
   ok(!(await alice.isVisible('#side [data-nav="access"]')), 'members don’t see Access');
   ok((await dean.$$eval('#nav-admin [data-nav]', (b) => b.map((x) => x.textContent))).join() === 'Access,Templates,Company Collateral,Reports', 'Administration reads Access, Templates, Company Collateral, Reports');
+  ok(!(await alice.isVisible('#tv-btn')), 'team members don’t get the Team member view button');
+  await dean.click('#tv-btn'); await wait(300);
+  ok(!(await dean.isVisible('#nav-admin')) && await dean.isVisible('#tv-bar') && (await dean.getAttribute('#tv-btn', 'aria-pressed')) === 'true', 'an administrator can switch to Team member view: Administration is hidden and a bar says so');
+  await dean.click('#tv-exit'); await wait(300);
+  ok(await dean.isVisible('#nav-admin') && !(await dean.isVisible('#tv-bar')), 'and switch back to the admin view');
   await menu(dean, 'access'); await dean.waitForSelector('#pg-body .acc');
   {
     const txt = await dean.textContent('#pg-body');
