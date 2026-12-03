@@ -116,6 +116,7 @@ function mockRuntime({ uid, people }) {
   const ok = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('  ok -', msg); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const menu = async (p, label) => { if (label === 'create') { const vs = p.viewportSize(); await p.setViewportSize({ width: 700, height: vs.height }); await p.click('#mark'); await p.click('#cards > .card[data-type="proposal"]'); await p.waitForSelector('#c-title'); await p.setViewportSize(vs); return; } if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } const sel = (await p.$(`#side [data-nav="${label}"]:not([data-tab])`)) ? `#side [data-nav="${label}"]:not([data-tab])` : `#side [data-nav="${label}"] >> nth=0`; if (!(await p.isVisible(sel))) await p.locator(sel).evaluate((el) => el.closest('.ngrp')?.querySelector('.ngh').click()); await p.click(sel); };
+  const libRegionCheck = (s) => { const inRegion = (r, reg) => !reg || !(r.regions || []).length || r.regions.includes(reg); const r = s.get('library/prop-back'); return inRegion(r, 'UK') && !inRegion(r, 'AU') && inRegion(s.get('library/prop-intro'), 'AU'); };
   const pickText = async (p, match) => { await p.click(`#pg-live .el[data-type="text"]:has-text("${match}")`); await p.waitForSelector('#p-text'); };
   const editText = async (p, match, text) => { await pickText(p, match); await p.fill('#p-text', text); };
   const liveText = (p) => p.evaluate(() => document.querySelector('#pg-live')?.textContent || '');
@@ -523,6 +524,20 @@ function mockRuntime({ uid, people }) {
   ok(!(await alice.isVisible('#side [data-nav="tadmin"]')), 'members don’t see Templates');
   await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');
   ok((await dean.textContent('#pg-body .tcard2[data-key="tpl-test-proposal"] .tc-status')) === 'Published', 'template cards show their status top left');
+  {
+    const card = '#pg-body .tcard2[data-key="prop-back"]';
+    ok(await dean.$('#tad-region [data-region=""]') && await dean.$('#tad-region [data-region="AU"]') && await dean.$('#tad-region [data-region="UK"]') && await dean.$('#tad-region [data-region="US"]'), 'Templates has a region toggle: All regions, Australia, United Kingdom, United States');
+    await dean.click('#tad-region [data-region=""]'); await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector(card);
+    await dean.click(`${card} .rg[data-rg="UK"]`); await dean.waitForSelector(`${card} .rg[data-rg="UK"][aria-pressed="true"]`);
+    ok(JSON.stringify(store.get('library/prop-back').regions) === '["UK"]' && store.get('library/prop-back').version === 1, 'a page can be tagged for a region from its card, without a new version');
+    await dean.click('#tad-region [data-region="AU"]'); await wait(200);
+    const auHides = !(await dean.$(card)) && !!(await dean.$('#pg-body .tcard2[data-key="prop-intro"]'));
+    await dean.click('#tad-region [data-region="UK"]'); await dean.waitForSelector(card);
+    ok(auHides && (await dean.textContent('#tad-regnote')).includes('United Kingdom'), 'the region toggle shows only what that region gets: its own pages plus untagged ones');
+    ok(libRegionCheck(store), 'library pages and templates offered to staff follow the region');
+    await dean.click(`${card} .rg[data-rg="UK"]`); await dean.waitForSelector(`${card} .rg[data-rg="UK"][aria-pressed="false"]`);
+    await dean.click('#tad-region [data-region=""]'); await dean.click('#pg-body .tab:has-text("Templates")'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');
+  }
   ok((await dean.$$('#pg-body details.tgroup')).length >= 1 && (await dean.textContent('#pg-body details.tgroup[data-type="proposal"] summary')).startsWith('Proposals'), 'templates are grouped under collapsible headings by type');
   await dean.click('#pg-body details.tgroup[data-type="proposal"] summary'); ok(!(await dean.isVisible('#pg-body .tcard2[data-key="tpl-test-proposal"]')), 'a heading collapses its group');
   await dean.click('#pg-body details.tgroup[data-type="proposal"] summary');

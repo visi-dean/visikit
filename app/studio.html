@@ -394,6 +394,7 @@ body.doc-mode .tb-center{display:none}
 @keyframes cdot{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.cdot.checking{animation:none}}
 .tad-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.rg-tags{display:inline-flex;align-items:center;gap:3px;padding:2px;border:1px solid var(--line);border-radius:99px}.rg-tags .rg{border:0;background:none;border-radius:99px;font-size:11px;font-weight:600;padding:3px 7px;color:var(--soft);min-height:0}.rg-tags .rg[aria-pressed=true]{background:var(--ink);color:var(--canvas)}.rg-tags .rg:hover{color:var(--ink)}.rg-tags .rg[aria-pressed=true]:hover{color:var(--canvas)}.rg-all{font-size:11px;color:var(--soft);padding:0 6px 0 2px}
 .tad-card{display:grid;gap:8px;padding-bottom:12px;align-content:start}
 .tad-card .dinfo{grid-template-columns:1fr auto;align-items:start}.tad-card .dinfo .t{white-space:normal;overflow:visible}.tad-card .dinfo .m{grid-column:1/-1;white-space:normal}.tad-tags,.tad-act{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px}
 .pill.warnp{color:var(--ink);border-color:var(--orange)}
@@ -1471,7 +1472,8 @@ function tadminView() {
   if (!st.lib) { loadLib().then(refreshPage).catch(() => {}); return [h('div', { class: 'empty', text: 'Loading the library…' })]; }
   if (!['tpl', 'pages', 'retired'].includes(st.tab)) st.tab = 'tpl';
   const tf = '', all = [...st.lib.values()];
-  const byType = () => true;
+  if (st.tregion === undefined) st.tregion = LIB_REGIONS.includes(st.region) ? st.region : '';
+  const byType = (r) => inRegion(r, st.tregion);
   st.tclosed ||= new Set();
   // One collapsible heading per collateral type; open or closed is remembered while you're here.
   const grouped = (list, card) => h('div', { class: 'tgroups' }, ...Object.entries(TYPES_PL).filter(([k]) => list.some((r) => r.type === k)).map(([k, l]) => {
@@ -1484,11 +1486,16 @@ function tadminView() {
   const pages = all.filter((r) => r.kind === 'page' && live(r) && byType(r)).sort((a, b) => a.type.localeCompare(b.type) || String(a.category).localeCompare(String(b.category)) || a.name.localeCompare(b.name));
   const retired = all.filter((r) => !live(r) && byType(r));
   const tabsEl = h('div', { class: 'tabs' }, ...[['tpl', `Templates ${tpls.length}`], ['pages', `Pages ${pages.length}`], ['retired', `Retired ${retired.length}`]].map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; st.tedit = null; refreshPage(); } }, l)));
-  const filt = h('div', { class: 'tad-bar' }, tabsEl,
+  const regSeg = h('div', { class: 'seg', id: 'tad-region', role: 'group', 'aria-label': 'Region' }, ...[['', 'All regions'], ...LIB_REGIONS.map((k) => [k, REGIONS[k].label])].map(([k, l]) => h('button', { 'data-region': k, 'aria-pressed': String(st.tregion === k), onclick: () => { st.tregion = k; refreshPage(); } }, l)));
+  const filt = h('div', { class: 'tad-bar' }, tabsEl, regSeg,
     h('span', { class: 'tb-sp' }),
     h('button', { class: 'btn sm', id: 'tad-newpage', onclick: () => newLibPage() }, '+ New page'),
     h('button', { class: 'btn dark sm', id: 'tad-newtpl', onclick: () => { st.tab = 'tpl'; st.tedit = { key: null, d: { name: '', description: '', type: 'pitch_deck', audience: ['external'], pages: [], status: 'draft' } }; refreshPage(); } }, '+ New template'));
   const audPills = (r) => tplAud(r).map((x) => h('span', { class: 'pill', text: x === 'internal' ? 'Internal' : 'External' }));
+  const regTags = (r) => h('span', { class: 'rg-tags', title: 'Regions this is for. None ticked means every region.' }, ...LIB_REGIONS.map((k) => h('button', { class: 'rg', 'data-rg': k, 'aria-pressed': String((r.regions || []).includes(k)), title: REGIONS[k].label,
+    onclick: async (e) => { e.stopPropagation(); const cur = new Set(r.regions || []); if (cur.has(k)) cur.delete(k); else cur.add(k); const regions = LIB_REGIONS.filter((x) => cur.has(x));
+      await db.doc(`library/${r.key}`).set({ ...r, regions, updatedAt: Date.now(), updatedBy: me.id }); await loadLib(true); st.tmsg = `${r.name}: ${regions.length ? regions.map((x) => REGIONS[x].label).join(', ') : 'all regions'}.`; refreshPage(); } }, k)),
+    !(r.regions || []).length ? h('span', { class: 'rg-all', text: 'All' }) : null);
   const out = [filt];
   if (st.tmsg) out.push(h('p', { class: 'qfee', id: 'tad-msg', text: st.tmsg }));
   if (st.tab === 'tpl') {
@@ -1497,7 +1504,7 @@ function tadminView() {
       const missing = t.pages.filter((k) => !libPage(k)).length, gone = t.pages.filter((k) => libPage(k)?.status === 'retired').length;
       return tadCard({ key: t.key, title: t.name, prev: libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 320, 200) : null,
         status: t.status === 'published' ? { text: 'Published', tone: 'ok' } : { text: 'Draft' },
-        tags: [...audPills(t), h('span', { class: 'pill', text: `${TYPES[t.type]} · ${t.pages.length} pages · v${t.version || 1}` }), gone || missing ? h('span', { class: 'pill warnp', text: `${gone + missing} retired or missing` }) : null].filter(Boolean),
+        tags: [...audPills(t), regTags(t), h('span', { class: 'pill', text: `${TYPES[t.type]} · ${t.pages.length} pages · v${t.version || 1}` }), gone || missing ? h('span', { class: 'pill warnp', text: `${gone + missing} retired or missing` }) : null].filter(Boolean),
         open: (e) => { e.currentTarget?.classList.add('busy'); editLibTemplate(t); },
         actions: [
           ['Open in editor', () => editLibTemplate(t), 'open'],
@@ -1508,7 +1515,7 @@ function tadminView() {
   }
   if (st.tab === 'pages') out.push(pages.length ? grouped(pages, (r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), open: () => editLibPage(r),
     status: { text: r.category || 'Page' },
-    tags: [h('span', { class: 'pill', text: `${TYPES[r.type]} · v${r.version || 1} · in ${all.filter((t) => t.kind === 'template' && t.status !== 'retired' && t.pages.includes(r.key)).length} template(s)` })],
+    tags: [regTags(r), h('span', { class: 'pill', text: `${TYPES[r.type]} · v${r.version || 1} · in ${all.filter((t) => t.kind === 'template' && t.status !== 'retired' && t.pages.includes(r.key)).length} template(s)` })],
     actions: [
       ['Edit design', () => editLibPage(r), 'design'],
       ['Rename', async () => { const name = prompt('Page name', r.name); if (name == null) return; const category = prompt('Section (for example Cover, Pricing, Closing)', r.category || '') ?? r.category; await libSave(r.key, { ...r, name: name.trim() || r.name, category: (category || '').trim() || r.category }, 'Renamed'); refreshPage(); }],
@@ -1518,6 +1525,7 @@ function tadminView() {
     prev: r.kind === 'page' ? libThumb(r, 320, 200) : libPage(r.pages?.[0]) ? libThumb(libPage(r.pages[0]), 320, 200) : null,
     status: { text: 'Retired', tone: 'off' }, tags: [h('span', { class: 'pill', text: `${r.kind === 'page' ? 'Page' : 'Template'} · ${TYPES[r.type]} · v${r.version || 1}` })],
     actions: [['Restore', async () => { await libSave(r.key, { ...r, status: r.kind === 'page' ? 'published' : 'draft' }, 'Restored'); refreshPage(); }, 'restore']] })) : h('div', { class: 'empty', text: 'Nothing retired.' }));
+  if (st.tregion) out.push(h('p', { class: 'status', id: 'tad-regnote', style: 'padding-top:16px;margin:0', text: `Showing what staff in ${REGIONS[st.tregion].label} get: items tagged ${st.tregion} and items with no region (for everyone).` }));
   out.push(h('p', { class: 'status', style: 'padding-top:16px', text: 'Retired and draft items are hidden from the team. Every save keeps the previous version; documents already made are never changed.' }));
   return out;
 }
@@ -2155,20 +2163,20 @@ function paintLib() {
   $('tab-props')?.setAttribute('aria-pressed', String(!lib)); $('tab-lib')?.setAttribute('aria-pressed', String(lib));
   if (!lib) return;
   if (!st.lib) { $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'Loading the library…' })); loadLib().then(paintLib).catch(() => $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'The library could not be loaded.' }))); return; }
-  const pgs = libPages(st.draft.type), max = MAX_PAGES[st.draft.type], full = !!(max && livePages(st.draft).length >= max);
+  const reg = st.draft.meta.region || st.region, pgs = libPages(st.draft.type, reg), max = MAX_PAGES[st.draft.type], full = !!(max && livePages(st.draft).length >= max);
   if (!pgs.length) return $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'No library pages for this type yet.' }));
   // Grouped by section, all collapsed until opened (open state kept while you work). Pages already in the document move
   // out of their section into an "In use" group at the bottom, greyed out; a section with nothing left disappears.
   const used = new Set(livePages(st.draft).map((p) => p.source?.key).filter(Boolean)), free = pgs.filter((r) => !used.has(r.key)), inUse = pgs.filter((r) => used.has(r.key));
   const cats = [...new Set(free.map((r) => r.category))];
   ed.libOpen = ed.libOpen || new Set();
-  const word = st.draft.type === 'pitch' ? 'deck' : 'document';
+  const word = st.draft.type === 'pitch_deck' ? 'deck' : 'document';
   const card = (r) => { const on = used.has(r.key); return h('div', { class: `libpg${on ? ' used' : ''}`, 'data-lib': r.key, draggable: String(!full), title: on ? `Already in this ${word}` : '',
     ondragstart: (e) => { e.dataTransfer.setData('application/x-vcs-lib', r.key); } },
     libThumb(r, 220, 150), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))); };
   const group = (key, title, rows, extra = '') => h('details', { class: `lgroup${extra}`, 'data-cat': key, open: ed.libOpen.has(key) || undefined, ontoggle: (e) => { if (e.target.open) ed.libOpen.add(key); else ed.libOpen.delete(key); } },
     h('summary', {}, h('span', { text: title })), h('div', { class: 'lgroup-b' }, ...rows.map(card)));
-  $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : 'Open a section, then click Insert or drag a page into the page list.' }),
+  $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : `Pages for ${REGIONS[reg]?.label || reg}. Open a section, then click Insert or drag a page into the page list.` }),
     ...cats.map((c) => group(c, c, free.filter((r) => r.category === c))),
     inUse.length ? group('\u0000inuse', 'In use', inUse, ' inuse') : null);
 }
@@ -2583,8 +2591,11 @@ async function loadLib(force) {
   st.lib = new Map(q.docs.map((d) => [d.id, d.data()]).filter(([, r]) => r && (r.status === 'published' || admin)));
   return st.lib;
 }
-const libPages = (type) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'page' && r.type === type && r.status === 'published');
-const libTemplates = (type) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'template' && (!type || r.type === type) && r.status === 'published');
+// Regions: a template or page can be tagged for Australia, the United Kingdom and/or the United States; untagged means all.
+const LIB_REGIONS = ['AU', 'UK', 'US'];
+const inRegion = (r, reg) => !reg || !(r.regions || []).length || r.regions.includes(reg);
+const libPages = (type, reg = st.region) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'page' && r.type === type && r.status === 'published' && inRegion(r, reg));
+const libTemplates = (type, reg = st.region) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'template' && (!type || r.type === type) && r.status === 'published' && inRegion(r, reg));
 const libPage = (key) => { const r = st.lib?.get(key); return r?.kind === 'page' ? r : null; };
 function fillPlaceholders(t, v) {
   if (typeof t !== 'string') return t;
