@@ -211,6 +211,10 @@ body.templating .stage{align-items:start;padding-top:48px}
 .ai{margin:4px 8px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);display:grid;gap:8px}
 .ai p{margin:0}
 .libpg{display:grid;gap:6px;justify-items:center;padding:8px;border-radius:12px;background:var(--card);cursor:grab}
+.lgroup{border:1px solid var(--line);border-radius:12px;background:var(--canvas)}.lgroup>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 12px;font-size:13px;font-weight:600}.lgroup>summary::-webkit-details-marker{display:none}
+.lgroup>summary::before{content:'›';font-size:16px;line-height:1;color:var(--soft);transition:transform .15s}.lgroup[open]>summary::before{transform:rotate(90deg)}.lgroup>summary .lg-n{margin-left:auto;font-weight:500;font-size:12px;color:var(--soft)}
+.lgroup-b{display:grid;gap:10px;padding:0 10px 10px}
+.libpg.used>.pg-box{opacity:.38;filter:grayscale(1)}.libpg.used .libpg-b>span{color:var(--soft)}.libpg .lib-in{font-size:11px;font-weight:600;color:var(--ok)}
 .libpg-b{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;font-size:12px;font-weight:500}
 .ed-lh .seg button{padding:5px 10px}
 .tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 8px}
@@ -1195,7 +1199,6 @@ const B = {
   logos: [
     { form: 'lockup', file: 'lockup-electric-green-dark', name: 'Lockup, green and charcoal', src: '/_blob/3ef4173e80c925501bc7862b40b47e81', ground: 'white', use: 'Default on light grounds.' },
     { form: 'lockup', file: 'lockup-electric-green-light', name: 'Lockup, green and white', src: '/_blob/f584f4ba3e0bb83bff5a62477f49c404', ground: 'charcoal', use: 'Default on dark grounds.' },
-    { form: 'lockup', file: 'lockup-electric-green', name: 'Lockup, all green', src: '/_blob/919c67fd39d2df3ad287239a6f669506', ground: 'charcoal', use: 'On dark grounds.' },
     { form: 'wordmark', file: 'wordmark-blue-charcoal', name: 'Wordmark, Blue Charcoal', src: '/_blob/367236e90f22da15bac88f561d0c3444', ground: 'white', use: 'On light grounds, when the icon is already nearby.' },
     { form: 'wordmark', file: 'wordmark-electric-green', name: 'Wordmark, Electric Green', src: '/_blob/04a05c65faa2393c66b9754668661b3c', ground: 'charcoal', use: 'On dark grounds only.' },
     { form: 'wordmark', file: 'wordmark-white', name: 'Wordmark, white', src: '/_blob/53c1662270978a357dbe500367c1ca74', ground: 'charcoal', use: 'On dark grounds and photography.' },
@@ -2096,7 +2099,7 @@ function buildEditor() {
       h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { if (ed.fix) { ed.compose = null; ed.openPin = null; return paintFix(); } ed.sel = null; exitText(); paint(); } } })),
     // Right panel: Properties of the page or selected element, and the Library of pages to insert or drag into the page list.
     h('aside', { class: 'ed-right' },
-      h('div', { class: 'ed-rh' }, h('div', { class: 'seg', role: 'tablist' }, h('button', { id: 'tab-props', 'aria-pressed': String(ed.right !== 'lib'), onclick: () => { ed.right = 'props'; paintLib(); } }, 'Properties'), ro ? null : h('button', { id: 'tab-lib', 'aria-pressed': String(ed.right === 'lib'), onclick: () => { ed.right = 'lib'; paintLib(); } }, 'Library'))),
+      h('div', { class: 'ed-rh' }, h('div', { class: 'seg', role: 'tablist' }, h('button', { id: 'tab-props', 'aria-pressed': 'false', onclick: () => { ed.right = 'props'; ed.autoProps = false; paintLib(); } }, 'Properties'), ro ? null : h('button', { id: 'tab-lib', 'aria-pressed': 'true', onclick: () => { ed.right = 'lib'; ed.autoProps = false; paintLib(); } }, 'Library'))),
       h('div', { class: 'ed-rbody', id: 'ed-props' }), h('div', { class: 'ed-rbody', id: 'ed-lib', hidden: true }))));
   applyPanels();
   if (st.draft.meta.libEdit && admin && !ed.synced?.has(st.open?.id)) { (ed.synced ||= new Set()).add(st.open?.id); loadLib(true).then(syncLibCopy).catch(() => {}); }
@@ -2132,7 +2135,12 @@ function paint() {
 
 function paintLib() {
   // Selecting something on the page brings Properties back to the front.
-  const sel = ed.sel || null; if (sel && sel !== ed.libSel && ed.right === 'lib') ed.right = 'props'; ed.libSel = sel;
+  // The Library is the default; selecting something brings Properties forward, and clearing the selection goes back.
+  ed.right = ed.right || 'lib';
+  const sel = ed.sel || null;
+  if (sel && sel !== ed.libSel && ed.right === 'lib') { ed.right = 'props'; ed.autoProps = true; }
+  if (!sel && ed.libSel && ed.autoProps) { ed.right = 'lib'; ed.autoProps = false; }
+  ed.libSel = sel;
   const lib = ed.right === 'lib' && canEdit();
   $('ed-props').hidden = lib; $('ed-lib').hidden = !lib;
   $('tab-props')?.setAttribute('aria-pressed', String(!lib)); $('tab-lib')?.setAttribute('aria-pressed', String(lib));
@@ -2140,11 +2148,21 @@ function paintLib() {
   if (!st.lib) { $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'Loading the library…' })); loadLib().then(paintLib).catch(() => $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'The library could not be loaded.' }))); return; }
   const pgs = libPages(st.draft.type), max = MAX_PAGES[st.draft.type], full = !!(max && livePages(st.draft).length >= max);
   if (!pgs.length) return $('ed-lib').replaceChildren(h('div', { class: 'status', text: 'No library pages for this type yet.' }));
-  const cats = [...new Set(pgs.map((r) => r.category))];
-  $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : 'Click Insert, or drag a page into the page list.' }),
-    ...cats.flatMap((c) => [h('div', { class: 'ph', text: c }), ...pgs.filter((r) => r.category === c).map((r) => h('div', { class: 'libpg', 'data-lib': r.key, draggable: String(!full),
-      ondragstart: (e) => { e.dataTransfer.setData('application/x-vcs-lib', r.key); } },
-      libThumb(r, 220, 150), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))))]));
+  // Grouped by section, all collapsed until opened (open state kept while you work). Pages already in the document
+  // are greyed out and marked "In deck", so it's clear what's left to add.
+  const cats = [...new Set(pgs.map((r) => r.category))], used = new Set(livePages(st.draft).map((p) => p.source?.key).filter(Boolean));
+  ed.libOpen = ed.libOpen || new Set();
+  const word = st.draft.type === 'pitch' ? 'deck' : 'document';
+  $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : 'Open a section, then click Insert or drag a page into the page list. Greyed pages are already in.' }),
+    ...cats.map((c) => {
+      const rows = pgs.filter((r) => r.category === c), n = rows.filter((r) => used.has(r.key)).length;
+      const d = h('details', { class: 'lgroup', 'data-cat': c, open: ed.libOpen.has(c) || undefined, ontoggle: (e) => { if (e.target.open) ed.libOpen.add(c); else ed.libOpen.delete(c); } },
+        h('summary', {}, h('span', { text: c }), h('span', { class: 'lg-n', text: n ? `${n} of ${rows.length} in ${word}` : `${rows.length} page${rows.length === 1 ? '' : 's'}` })),
+        h('div', { class: 'lgroup-b' }, ...rows.map((r) => { const inDoc = used.has(r.key); return h('div', { class: `libpg${inDoc ? ' used' : ''}`, 'data-lib': r.key, draggable: String(!full), title: inDoc ? `Already in this ${word}` : '',
+          ondragstart: (e) => { e.dataTransfer.setData('application/x-vcs-lib', r.key); } },
+          libThumb(r, 220, 150), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), inDoc ? h('span', { class: 'lib-in', text: `In ${word}` }) : null, h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))); })));
+      return d;
+    }));
 }
 // ======================= AI FIXER =======================
 // Turn it on, click something on the page (or nothing, for the whole page), write what should change, and add the note.

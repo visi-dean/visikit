@@ -176,7 +176,7 @@ function mockRuntime({ uid, people }) {
   await alice.keyboard.press('Escape');
   await menu(alice, 'brand'); await alice.waitForSelector('#pg-body .bcard');
   const btabs = await alice.$$eval('#pg-body .tabs .tab', (e) => e.map((x) => x.textContent));
-  ok((await alice.$$('#pg-body .bcard .bdl')).length === 13 && (await alice.$$('#pg-body .bdl button')).length === 26, 'all 13 logo files are shown, each with SVG and PNG downloads');
+  ok((await alice.$$('#pg-body .bcard .bdl')).length === 12 && (await alice.$$('#pg-body .bdl button')).length === 24, 'all 12 logo files are shown, each with SVG and PNG downloads');
   await alice.click('#pg-body .tab:has-text("Colour")'); await alice.waitForSelector('#pg-body .bcard:has-text("#29FF7A")');
   await alice.evaluate(() => { window.__copied = null; navigator.clipboard.writeText = async (t) => { window.__copied = t; }; });
   await alice.click('#pg-body .bcard:has-text("Electric Green") .hexcopy');
@@ -479,9 +479,14 @@ function mockRuntime({ uid, people }) {
   const coverText = await liveText(alice);
   ok(coverText.includes('Barangaroo South') && !/\[Proposed project\]/i.test(coverText), 'template placeholders are filled from the details step');
   ok((await alice.inputValue('#f-title')).includes('Lendlease'), 'title defaults to the template name for the client');
-  await alice.click('#tab-lib'); await alice.waitForSelector('#ed-lib .libpg');
+  await alice.waitForSelector('#ed-lib details.lgroup');
+  ok((await alice.getAttribute('#tab-lib', 'aria-pressed')) === 'true', 'the right panel opens on the Library by default');
   ok(await alice.$('.ed-right #tab-lib') && !(await alice.$('.ed-left #ed-lib')) && await alice.isVisible('#ed-pages') && !(await alice.isVisible('#ed-props')), 'the Library sits on the right panel beside Properties, and the page list stays on the left');
+  ok((await alice.$$('#ed-lib details.lgroup')).length > 1 && !(await alice.$('#ed-lib details.lgroup[open]')) && !(await alice.isVisible('#ed-lib .libpg >> nth=0')), 'library pages are grouped by section, all collapsed to start');
+  await alice.click('#ed-lib details.lgroup:has(.libpg:has-text("What is Visibuild")) > summary');
   await alice.click('#ed-lib .libpg:has-text("What is Visibuild") button:has-text("Insert")');
+  await wait(300);
+  ok(await alice.$eval('#ed-lib .libpg:has-text("What is Visibuild")', (n) => n.classList.contains('used') && n.textContent.includes('In ')) && await alice.$('#ed-lib details.lgroup:has(.libpg:has-text("What is Visibuild"))[open]'), 'a page already in the document is greyed out and marked, and its section stays open');
   await wait(200);
   await alice.click('#pg-live .el >> nth=0'); await wait(200);
   ok(await alice.isVisible('#ed-props') && (await alice.getAttribute('#tab-props', 'aria-pressed')) === 'true', 'selecting something on the page brings Properties back to the front');
