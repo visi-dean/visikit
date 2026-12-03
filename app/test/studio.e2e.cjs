@@ -355,7 +355,7 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector('#ai-create');
   ok((await alice.textContent('#pop-body .ai')).includes('pitch deck'), 'AI picks the collateral type');
   await alice.click('#ai-create'); await alice.waitForSelector('#pg-live');
-  ok((await alice.inputValue('#f-client')) === 'Lendlease' && (await liveText(alice)).includes('Brief:') && (await alice.$$('.thumb-pg')).length === 2, 'AI creates one document: a two-page deck with the brief on the cover');
+  ok(!(await alice.$('#f-client')) && (await liveText(alice)).includes('Brief:') && (await alice.$$('.thumb-pg')).length === 2, 'AI creates one document: a two-page deck with the brief on the cover (no separate client box in the editor)');
   const deckDims = await alice.evaluate(() => document.querySelector('#pg-live').style.width);
   ok(deckDims === '1920px', 'pitch decks are 1920 × 1080');
   ok([...store.keys()].some((k) => k.startsWith('ailog/u_alice/e/')), 'AI request logged for administrators');

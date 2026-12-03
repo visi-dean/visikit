@@ -431,7 +431,6 @@ body.doc-mode .tb-center{display:none}
 .ed-main{display:grid;grid-template-rows:auto auto 1fr;min-height:0;min-width:0}
 .ed-head{display:flex;align-items:center;gap:12px;padding:8px var(--gut,20px) 10px;flex-wrap:wrap}
 .ed-title{font:600 20px/1.2 Inter,sans-serif;border:0;background:none;outline:none;min-width:120px;flex:1 1 200px;color:var(--ink)}
-.ed-client{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;width:170px}
 .ed-tools{display:flex;align-items:center;gap:2px;padding:4px calc(var(--gut,20px) - 10px);border-block:1px solid var(--line);flex-wrap:wrap}
 .tb{border:0;background:none;border-radius:10px;padding:6px 10px;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:500;color:var(--ink);min-height:36px}
 .tb:hover:not(:disabled){background:var(--card)}.tb:disabled{opacity:.35;cursor:default}
@@ -1629,7 +1628,6 @@ function buildEditor() {
     h('section', { class: 'ed-main' },
       h('div', { class: 'ed-head' },
         h('input', { class: 'ed-title', id: 'f-title', value: st.draft.meta.title, disabled: ro, 'aria-label': 'Title', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.title = e.target.value || 'Untitled'; stamp(d.meta); }, false) }),
-        h('input', { class: 'ed-client', id: 'f-client', value: st.draft.meta.client, placeholder: 'Client', disabled: ro, 'aria-label': 'Client', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.client = e.target.value; stamp(d.meta); }, false) }),
         h('span', { class: 'pill', id: 'f-type', 'data-type': t, text: `${TYPES[t]} · ${DIMS[t].join(' × ')}` }),
         h('span', { id: 'save', class: 'status', text: ro ? (st.open.deleted ? 'In the archive. Restore it from My collateral to edit.' : 'View only') : 'Changes save automatically' })),
       h('div', { class: 'ed-tools' },
@@ -1657,9 +1655,8 @@ function paint() {
   if (!ps.find((p) => p.id === ed.pageId)) ed.pageId = ps[0]?.id;
   if (ed.sel && !selEl()) ed.sel = null;
   const ro = !canEdit(), max = MAX_PAGES[st.draft.type];
-  const ti = $('f-title'), ci = $('f-client');
+  const ti = $('f-title');
   if (document.activeElement !== ti) ti.value = st.draft.meta.title;
-  if (document.activeElement !== ci) ci.value = st.draft.meta.client;
   $('undo') && ($('undo').disabled = ro || !ed.undo.length); $('redo') && ($('redo').disabled = ro || !ed.redo.length);
   if ($('pg-add')) { $('pg-add').disabled = !!(max && ps.length >= max); $('pg-add').title = max && ps.length >= max ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page` : 'Add a page after this one'; }
   paintLeft();
