@@ -460,8 +460,9 @@ function mockRuntime({ uid, people }) {
   }
   // Templates (admin): edit a template's audience and pages, publish a new version; edit a page's design and publish it back.
   ok(!(await alice.isVisible('#side [data-nav="tadmin"]')), 'members don’t see Templates');
-  await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tad-card[data-key="tpl-test-proposal"]');
-  await dean.click('#pg-body .tad-card[data-key="tpl-test-proposal"] [data-act="edit"]'); await dean.waitForSelector('#tad-edit');
+  await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');
+  ok((await dean.textContent('#pg-body .tcard2[data-key="tpl-test-proposal"] .tc-status')) === 'Published', 'template cards show their status top left');
+  await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] .kebab'); await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] [data-act="edit"]'); await dean.waitForSelector('#tad-edit');
   await dean.fill('#te-file', 'Proposal');
   await dean.click('#te-aud [data-aud="internal"]'); await dean.selectOption('#te-addsel', 'prop-intro'); await dean.click('#te-add');
   await dean.click('#te-publish'); await dean.waitForSelector('#tad-msg');
@@ -469,8 +470,8 @@ function mockRuntime({ uid, people }) {
     const rec = JSON.parse(JSON.stringify(store.get('library/tpl-test-proposal'))), hist = store.get('library/tpl-test-proposal') && store.get('libhist/tpl-test-proposal~v1');
     ok(rec.version === 2 && rec.fileName === 'Proposal' && rec.audience.includes('internal') && rec.pages.length === 4 && !!hist, 'saving a template publishes version 2 for External and Internal, and keeps version 1 in the history');
   }
-  await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tad-card[data-key="prop-back"]');
-  await dean.click('#pg-body .tad-card[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
+  await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tcard2[data-key="prop-back"]');
+  await dean.click('#pg-body .tcard2[data-key="prop-back"] .kebab'); await dean.click('#pg-body .tcard2[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
   ok((await dean.inputValue('#f-title')) === 'Library page: Back cover', 'Edit design opens a working copy of the page in the editor');
   await dean.click('#lib-publish'); await dean.waitForSelector('#lib-publish:has-text("Published, version 2")');
   ok(store.get('library/prop-back').version === 2 && !!store.get('libhist/prop-back~v1'), 'Publish to library saves the page as a new version');
@@ -504,6 +505,7 @@ function mockRuntime({ uid, people }) {
     await alice.keyboard.press('Escape'); await wait(600);
     if (!(await alice.isVisible('#side [data-nav="kb"][data-tab="messaging"]'))) await alice.click('.ngrp[data-grp="messaging"] .ngh'); await alice.click('#side [data-nav="kb"][data-tab="messaging"]'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/kb.png` });
     await menu(dean, 'reports'); await dean.waitForSelector('#pg-body .rtile'); await wait(300); await dean.screenshot({ path: `${process.env.SHOTS}/reports.png` });
+    await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2'); await wait(300); await dean.screenshot({ path: `${process.env.SHOTS}/tadmin.png` });
     await menu(alice, 'brand'); await alice.click('#pg-body .tab:has-text("Colour")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-colour.png` });
     await alice.click('#pg-body .tab:has-text("Typography")'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/brand-type.png` });
     await menu(alice, 'connectors'); await wait(300); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/connectors.png` }); await menu(alice, 'home');

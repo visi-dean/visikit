@@ -398,6 +398,20 @@ body.doc-mode .tb-center{display:none}
 .cl-list p{margin:0;font-size:13.5px;color:var(--soft)}.cl-meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--soft)}
 .cl-add{display:grid;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}.cl-add[open]{display:grid}.cl-add summary{cursor:pointer;font-size:13.5px;font-weight:500}
 .cl-add .field{width:100%;margin-top:6px}
+.tgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
+.tcard2{border:1px solid var(--line);border-radius:18px;overflow:visible;background:var(--canvas);display:grid;align-content:start;transition:box-shadow .2s}
+.tcard2:hover{box-shadow:0 14px 30px -20px rgba(31,41,51,.45)}
+.tc-prev{position:relative;aspect-ratio:16/10;background:var(--card);border-radius:17px 17px 0 0;display:grid;place-items:center;overflow:hidden;padding:6px}
+.tc-prev>.mini,.tc-prev>div:first-child{max-width:100%;max-height:100%}
+.tc-status{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--canvas);color:var(--soft);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tc-status.ok{color:var(--ok)}.tc-status.off{color:var(--bad)}
+.kebab{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:10px;border:0;background:var(--canvas);color:var(--ink);font-size:18px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.kebab:hover{background:var(--navhover)}
+.kmenu{position:absolute;top:44px;right:8px;z-index:5;background:var(--canvas);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 32px -18px rgba(31,41,51,.5);padding:4px;display:grid;min-width:150px}
+.kmenu[hidden]{display:none}
+.kmenu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink)}.kmenu button:hover{background:var(--navhover)}
+.tc-body{padding:12px 14px 14px;display:grid;gap:8px}.tc-body .t{font-size:15px}
+.tc-tags{display:flex;gap:6px;flex-wrap:wrap}
 /* full pages */
 .pagev{--pad:clamp(16px,3vw,36px);padding:var(--pad) var(--pad) 110px;display:grid;justify-items:start}
 .pagein{width:min(1120px,100%);display:grid;gap:18px;align-content:start}
@@ -1258,6 +1272,16 @@ async function libSave(key, rec, note) {
   st.tmsg = `${note || 'Saved'}: ${next.name}, version ${next.version}.`;
   return next;
 }
+// Admin card: large preview edge to edge, status top left, actions in a ⋯ menu top right, title and tags below.
+function tadCard({ key, prev, title, status, tags = [], actions }) {
+  const menu = h('div', { class: 'kmenu', hidden: true, role: 'menu' }, ...actions.map(([label, fn, act]) => h('button', { role: 'menuitem', 'data-act': act || label.toLowerCase().replace(/\s+/g, '-'), onclick: (e) => { e.stopPropagation(); menu.hidden = true; fn(e); } }, label)));
+  return h('div', { class: 'tcard2', 'data-key': key },
+    h('div', { class: 'tc-prev' }, prev,
+      status ? h('span', { class: `tc-status ${status.tone || ''}`, text: status.text }) : null,
+      h('button', { class: 'kebab', 'aria-label': `Actions for ${title}`, 'aria-haspopup': 'menu', onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; } }, '⋯'), menu),
+    h('div', { class: 'tc-body' }, h('strong', { class: 't', text: title }), tags.length ? h('div', { class: 'tc-tags' }, ...tags) : null));
+}
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.kmenu, .kebab')) for (const m of document.querySelectorAll('.kmenu')) m.hidden = true; });
 function tadminView() {
   if (!st.lib) { loadLib().then(refreshPage).catch(() => {}); return [h('div', { class: 'empty', text: 'Loading the library…' })]; }
   if (!['tpl', 'pages', 'retired'].includes(st.tab)) st.tab = 'tpl';
@@ -1278,31 +1302,29 @@ function tadminView() {
   if (st.tmsg) out.push(h('p', { class: 'qfee', id: 'tad-msg', text: st.tmsg }));
   if (st.tab === 'tpl') {
     if (st.tedit) out.push(tplEditor());
-    out.push(tpls.length ? h('div', { class: 'grid' }, ...tpls.map((t) => {
+    out.push(tpls.length ? h('div', { class: 'tgrid2' }, ...tpls.map((t) => {
       const missing = t.pages.filter((k) => !libPage(k)).length, gone = t.pages.filter((k) => libPage(k)?.status === 'retired').length;
-      return h('div', { class: 'dcard tad-card', 'data-key': t.key },
-        h('div', { class: 'prev' }, libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 186, 136) : null),
-        h('div', { class: 'dinfo' }, h('span', { class: 't', text: t.name }), h('span', { class: `pill ${t.status === 'published' ? 'done' : ''}`, text: t.status === 'published' ? 'Published' : 'Draft' }),
-          h('span', { class: 'm', text: `${TYPES[t.type]} · ${t.pages.length} page${t.pages.length === 1 ? '' : 's'} · version ${t.version || 1}` })),
-        h('div', { class: 'tad-tags' }, ...audPills(t), gone || missing ? h('span', { class: 'pill warnp', text: `${gone + missing} page${gone + missing === 1 ? '' : 's'} retired or missing` }) : null),
-        h('div', { class: 'tad-act' },
-          h('button', { class: 'pill', 'data-act': 'edit', onclick: () => { st.tedit = { key: t.key, d: structuredClone({ name: t.name, fileName: t.fileName || '', description: t.description || '', type: t.type, audience: tplAud(t), pages: t.pages, status: t.status }) }; refreshPage(); scrollTo?.({ top: 0 }); } }, 'Edit'),
-          h('button', { class: 'pill', onclick: async () => { const k = `${slug(t.name)}-copy-${Math.random().toString(36).slice(2, 6)}`; await libSave(k, { ...structuredClone(t), name: `${t.name} (copy)`, status: 'draft', source: 'VisiKit' }, 'Duplicated'); refreshPage(); } }, 'Duplicate'),
-          h('button', { class: 'pill', onclick: async () => { await libSave(t.key, { ...t, status: 'retired' }, 'Retired'); refreshPage(); } }, 'Retire')));
+      return tadCard({ key: t.key, title: t.name, prev: libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 320, 200) : null,
+        status: t.status === 'published' ? { text: 'Published', tone: 'ok' } : { text: 'Draft' },
+        tags: [...audPills(t), h('span', { class: 'pill', text: `${TYPES[t.type]} · ${t.pages.length} pages · v${t.version || 1}` }), gone || missing ? h('span', { class: 'pill warnp', text: `${gone + missing} retired or missing` }) : null].filter(Boolean),
+        actions: [
+          ['Edit', () => { st.tedit = { key: t.key, d: structuredClone({ name: t.name, fileName: t.fileName || '', description: t.description || '', type: t.type, audience: tplAud(t), pages: t.pages, status: t.status }) }; refreshPage(); }, 'edit'],
+          ['Duplicate', async () => { const k = `${slug(t.name)}-copy-${Math.random().toString(36).slice(2, 6)}`; await libSave(k, { ...structuredClone(t), name: `${t.name} (copy)`, status: 'draft', source: 'VisiKit' }, 'Duplicated'); refreshPage(); }],
+          ['Retire', async () => { await libSave(t.key, { ...t, status: 'retired' }, 'Retired'); refreshPage(); }]] });
     })) : h('div', { class: 'empty', text: 'No templates here yet. Press + New template.' }));
   }
-  if (st.tab === 'pages') out.push(pages.length ? h('div', { class: 'grid' }, ...pages.map((r) => h('div', { class: 'dcard tad-card', 'data-key': r.key },
-    h('div', { class: 'prev' }, libThumb(r, 186, 136)),
-    h('div', { class: 'dinfo' }, h('span', { class: 't', text: r.name }), h('span', { class: 'pill', text: r.category || 'Page' }), h('span', { class: 'm', text: `${TYPES[r.type]} · version ${r.version || 1} · used in ${all.filter((t) => t.kind === 'template' && t.pages.includes(r.key)).length} template(s)` })),
-    h('div', { class: 'tad-act' },
-      h('button', { class: 'pill', 'data-act': 'design', onclick: (e) => { e.currentTarget.disabled = true; editLibPage(r); } }, 'Edit design'),
-      h('button', { class: 'pill', onclick: async () => { const name = prompt('Page name', r.name); if (name == null) return; const category = prompt('Section (for example Cover, Pricing, Closing)', r.category || '') ?? r.category; await libSave(r.key, { ...r, name: name.trim() || r.name, category: (category || '').trim() || r.category }, 'Renamed'); refreshPage(); } }, 'Rename'),
-      h('button', { class: 'pill', onclick: async () => { await libSave(`${slug(r.name)}-copy-${Math.random().toString(36).slice(2, 6)}`, { ...structuredClone(r), name: `${r.name} (copy)`, source: 'VisiKit' }, 'Duplicated'); refreshPage(); } }, 'Duplicate'),
-      h('button', { class: 'pill', onclick: async () => { await libSave(r.key, { ...r, status: 'retired' }, 'Retired'); refreshPage(); } }, 'Retire'))))) : h('div', { class: 'empty', text: 'No pages here yet. Press + New page.' }));
-  if (st.tab === 'retired') out.push(retired.length ? h('div', { class: 'grid' }, ...retired.map((r) => h('div', { class: 'dcard tad-card' },
-    h('div', { class: 'prev' }, r.kind === 'page' ? libThumb(r, 186, 136) : libPage(r.pages?.[0]) ? libThumb(libPage(r.pages[0]), 186, 136) : null),
-    h('div', { class: 'dinfo' }, h('span', { class: 't', text: r.name }), h('span', { class: 'pill', text: r.kind === 'page' ? 'Page' : 'Template' }), h('span', { class: 'm', text: `${TYPES[r.type]} · version ${r.version || 1}` })),
-    h('div', { class: 'tad-act' }, h('button', { class: 'pill', onclick: async () => { await libSave(r.key, { ...r, status: r.kind === 'page' ? 'published' : 'draft' }, 'Restored'); refreshPage(); } }, 'Restore'))))) : h('div', { class: 'empty', text: 'Nothing retired.' }));
+  if (st.tab === 'pages') out.push(pages.length ? h('div', { class: 'tgrid2' }, ...pages.map((r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200),
+    status: { text: r.category || 'Page' },
+    tags: [h('span', { class: 'pill', text: `${TYPES[r.type]} · v${r.version || 1} · in ${all.filter((t) => t.kind === 'template' && t.status !== 'retired' && t.pages.includes(r.key)).length} template(s)` })],
+    actions: [
+      ['Edit design', () => editLibPage(r), 'design'],
+      ['Rename', async () => { const name = prompt('Page name', r.name); if (name == null) return; const category = prompt('Section (for example Cover, Pricing, Closing)', r.category || '') ?? r.category; await libSave(r.key, { ...r, name: name.trim() || r.name, category: (category || '').trim() || r.category }, 'Renamed'); refreshPage(); }],
+      ['Duplicate', async () => { await libSave(`${slug(r.name)}-copy-${Math.random().toString(36).slice(2, 6)}`, { ...structuredClone(r), name: `${r.name} (copy)`, source: 'VisiKit' }, 'Duplicated'); refreshPage(); }],
+      ['Retire', async () => { await libSave(r.key, { ...r, status: 'retired' }, 'Retired'); refreshPage(); }]] }))) : h('div', { class: 'empty', text: 'No pages here yet. Press + New page.' }));
+  if (st.tab === 'retired') out.push(retired.length ? h('div', { class: 'tgrid2' }, ...retired.map((r) => tadCard({ key: r.key, title: r.name,
+    prev: r.kind === 'page' ? libThumb(r, 320, 200) : libPage(r.pages?.[0]) ? libThumb(libPage(r.pages[0]), 320, 200) : null,
+    status: { text: 'Retired', tone: 'off' }, tags: [h('span', { class: 'pill', text: `${r.kind === 'page' ? 'Page' : 'Template'} · ${TYPES[r.type]} · v${r.version || 1}` })],
+    actions: [['Restore', async () => { await libSave(r.key, { ...r, status: r.kind === 'page' ? 'published' : 'draft' }, 'Restored'); refreshPage(); }, 'restore']] }))) : h('div', { class: 'empty', text: 'Nothing retired.' }));
   out.push(h('p', { class: 'status', style: 'padding-top:16px', text: 'Retired and draft items are hidden from the team. Every save keeps the previous version; documents already made are never changed.' }));
   return out;
 }
