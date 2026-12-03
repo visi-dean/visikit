@@ -965,7 +965,7 @@ Request: ${text}`;
 const POPS = {
   create: { title: 'New collateral', sub: 'Choose a type, then how to start' },
   mine: { title: 'My Files', sub: '' },
-  brand: { title: 'Brand guidelines', sub: 'The Visibuild brand, from the Branded Asset Creator design system' },
+  brand: { title: 'Brand guidelines', sub: 'The Visibuild brand: logos, colour, type, imagery and layout' },
   access: { title: 'Access', sub: 'Who can use the Administration area, and how to change it' },
   tadmin: { title: 'Templates', sub: 'Add and edit the templates and pages everyone builds from' },
   reports: { title: 'Reports', sub: 'How VisiKit is being used across the company' },
@@ -1215,7 +1215,7 @@ function brandView() {
         rules('Shape and surfaces', ['Round buttons and cards with the medium radius, small controls with the small radius, large panels and image containers with the large radius, and pills fully round.', 'Separate surfaces with a raised surface and a hairline border. No drop shadows.', 'Every interactive element shows a 2px focus ring with a 2px offset.']),
         rules('Documents', ['Pitch decks are 16:9 at 1920 × 1080. Proposals and one-pagers are A4 portrait at 794 × 1123.', 'Build every page from the approved library pages. Do not reorder, skip or restyle the standard sequences.'])));
   }
-  return [tabs, ...out, h('p', { class: 'status', style: 'padding-top:20px', text: 'Source: Branded Asset Creator design system and Visibuild Brand Guidelines (June 2025). Administrators will manage this from Admin Studio.' })];
+  return [tabs, ...out, h('p', { class: 'status', style: 'padding-top:20px', text: 'Stored in VisiKit. First imported from the Branded Asset Creator design system and the Visibuild Brand Guidelines (June 2025) on 2 Dec 2026. Administrators will manage this from Admin Studio.' })];
 }
 // ======================= REPORTS (administrators) =======================
 // Built only from what VisiKit records: documents (via escrow, admin-readable), their template and library-page sources, and AI logs.
@@ -1529,7 +1529,7 @@ st.conn = {};
 function connLight() {
   const el = $('conn-dot'); if (!el) return;
   const nP = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'page').length : 0;
-  const states = { Claude: sampler ? 'online' : 'offline', 'Branded Asset Creator': st.libErr ? 'offline' : !st.lib ? 'checking' : nP ? 'online' : 'offline' };
+  const states = { Claude: sampler ? 'online' : 'offline', 'VisiKit library': st.libErr ? 'offline' : !st.lib ? 'checking' : nP ? 'online' : 'offline' };
   for (const n of Object.keys(CONNS)) states[n] = st.conn[n]?.state || 'checking';
   const v = Object.values(states), on = v.filter((x) => x === 'online').length;
   const tone = v.includes('offline') ? 'offline' : v.includes('checking') ? 'checking' : on === v.length ? 'online' : 'partial';
@@ -1580,7 +1580,7 @@ function connectorsView() {
   const live = (name, logo, pulls) => { const c = st.conn[name] || {}; return { name, logo, state: c.state, label: c.label, health: c.health, conn: c.conn || 'Nothing connected yet', pulls, action: c.state === 'online' ? h('button', { class: 'pill', onclick: () => checkConn(name, true) }, 'Check again') : fixBtn(name, c.fix) }; };
   const C = [
     { name: 'Claude', logo: svgLogo('claude', '#D97757'), state: sampler ? 'online' : 'offline', label: sampler ? 'Online' : 'Offline', health: sampler ? 'Working' : 'Not available in this view', conn: `Signed in as ${me?.name || 'you'}`, pulls: 'Your brief; suggests the type, title and client' },
-    { name: 'Branded Asset Creator', logo: (() => { const l = h('span', { class: 'clogo', style: 'background:var(--charcoal)' }); l.innerHTML = $('mark').innerHTML; return l; })(), state: ds[0], label: ds[1], health: ds[2], conn: st.lib ? `${pl(nP, 'page design')} and ${pl(nT, 'template')} in the Library` : 'Design system library', pulls: 'Page designs, templates, images, fonts and colours · Managed by Dean' },
+    { name: 'VisiKit library', logo: (() => { const l = h('span', { class: 'clogo', style: 'background:var(--charcoal)' }); l.innerHTML = $('mark').innerHTML; return l; })(), state: ds[0], label: ds[1], health: ds[2], conn: st.lib ? `${pl(nP, 'page design')} and ${pl(nT, 'template')} in the Library` : 'Design system library', pulls: 'Templates, pages, images, fonts and colours, all stored in VisiKit (first imported from the Branded Asset Creator, 2 Dec 2026) · Managed by Dean' },
     live('Notion', svgLogo('notion', 'currentColor'), 'Company knowledge: messaging, case studies, statistics, pricing. AI use of it comes with Stage 7.'),
     live('HubSpot', svgLogo('hubspot', '#FF7A59'), 'Client record, deal notes and the client’s issues. AI use of it comes with AI page writing.'),
   ];
