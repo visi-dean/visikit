@@ -108,6 +108,7 @@ body.templating .stage{align-items:start;padding-top:48px}
 .choice .card.picked{box-shadow:0 0 0 2px var(--ink),0 18px 34px -20px rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:reduce){.cards,.choice .card,.hero>*{transition:none!important}}
 a.card{color:inherit;text-decoration:none}
+#headline span:empty{display:none}
 .cards{grid-template-columns:175px 175px 175px 75px;transition:transform .45s cubic-bezier(.2,.8,.2,1),grid-template-columns .3s ease}.cards:has(#req-card:hover,#req-card:focus-visible){grid-template-columns:150px 150px 150px 150px}
 #req-card{overflow:hidden;min-width:0;position:relative;padding:0;grid-template-rows:1fr;background:transparent;border-color:transparent}#req-card:hover,#req-card:focus-visible{background:transparent;box-shadow:none}#req-card .art{width:100%;height:100%;display:grid;place-items:center}#req-card .req-l{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:var(--soft)}.req-ico{color:var(--soft);opacity:.45;transition:opacity .25s}#req-card:hover .req-ico,#req-card:focus-visible .req-ico{opacity:.7}.req-l{white-space:nowrap;opacity:0;transition:opacity .2s}#req-card:hover .req-l,#req-card:focus-visible .req-l{opacity:1;transition-delay:.12s}
 @media(max-width:700px){.cards,.cards:has(#req-card:hover){grid-template-columns:repeat(2,150px)}.req-l{opacity:1}}
@@ -753,26 +754,21 @@ function gate(title, msg) {
 }
 // A different opening line each time VisiKit loads. {name} is the viewer's first name; lines without it work for anyone.
 const GREETINGS = [
-  ['No chaos. Just collateral.', 'Decks, proposals and one-pagers, built on brand'],
-  ['Built for dirty boots. And clean decks.', 'Start a pitch deck, proposal or one-pager'],
-  ['Measure twice, pitch once.', 'Decks, proposals and one-pagers, built on brand'],
-  ['G’day {name}. What are we building?', 'Pick a pitch deck, proposal or one-pager'],
-  ['Zero defects. Zero off-brand slides.', 'Start from the approved library and keep it tidy'],
-  ['Punch list: make something great.', 'Decks, proposals and one-pagers, ready when you are'],
-  ['Handover-ready in minutes, {name}.', 'Start a pitch deck, proposal or one-pager'],
-  ['Hold point: is it on brand? Yes.', 'Every page comes from the approved library'],
-  ['Less rework. More wins.', 'Decks, proposals and one-pagers, built on brand'],
-  ['Inspection passed. Ready to pitch?', 'Start a pitch deck, proposal or one-pager'],
-  ['Pour the concrete, not the coffee.', 'Collateral in minutes, not mornings'],
-  ['{daypart}, {name}. Site’s open.', 'What are we putting together today?'],
-  ['No ITPs required for this one.', 'Decks, proposals and one-pagers, built on brand'],
-  ['Every great build starts with a good pitch.', 'Start a pitch deck, proposal or one-pager'],
-  ['Practical completion, practically instant.', 'Decks, proposals and one-pagers, built on brand'],
-  ['Fit-off for your next big meeting.', 'Start a pitch deck, proposal or one-pager'],
-  ['Quality at scale. Slides included.', 'Decks, proposals and one-pagers, built on brand'],
-  ['Hard hat optional, {name}.', 'Pick a pitch deck, proposal or one-pager'],
-  ['From blank page to signed deal.', 'Decks, proposals and one-pagers, built on brand'],
-  ['One source of truth. Many great decks.', 'Start from the approved library'],
+  // Running jokes from the team's public Slack channels (#off-topic, #melbourne-social), kept affectionate.
+  ['No bullshit. Just collateral.'],
+  ['Stronger than Damien’s decaf.'],
+  ['Easier to get right than Koozee’s name.'],
+  ['Faster than Gav round Albert Park.'],
+  ['DJ Psycho Dean approves this deck.'],
+  ['CS vs Devs bake-off: still no winner. This deck wins.'],
+  ['Wellies on, posh accent ready, {name}.'],
+  ['Scones at 10. Deck by 10:30.'],
+  ['Costumes mandatory. Off-brand slides banned.'],
+  ['Zero defects. Zero off-brand slides.'],
+  ['G’day {name}. What are we building?'],
+  ['Measure twice, pitch once.'],
+  ['Hard hat optional, {name}.'],
+  ['{daypart}, {name}. Site’s open.'],
 ];
 function greeting() {
   const first = (me?.name || '').split(/\s+/)[0];
@@ -781,7 +777,7 @@ function greeting() {
   const choices = pool.filter(([, i]) => i !== last), [[head, sub], i] = choices[Math.floor(Math.random() * choices.length)];
   try { localStorage.setItem('vk-greet', String(i)); } catch {}
   const hr = new Date().getHours(), daypart = hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
-  return [head.replace('{name}', first).replace('{daypart}', daypart), sub];
+  return [head.replace('{name}', first).replace('{daypart}', daypart), sub || ''];
 }
 function ungate() { renderAud(); const [head, sub] = greeting(); $('headline').replaceChildren(head, h('span', { text: sub })); $('cards').hidden = false; $('ask').hidden = false; }
 
