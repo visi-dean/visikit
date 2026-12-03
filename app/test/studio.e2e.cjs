@@ -138,7 +138,7 @@ function mockRuntime({ uid, people }) {
     const tz = await alice.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
     ok(opts.length === 4 && opts.some((x) => x.includes('(auto)')) && ['AU', 'UK', 'US', 'ME'].includes(sel), `region dropdown in the top bar, detected from the clock (${tz} → ${sel})`);
     const offices = await alice.$$eval('#offices .office', (e) => e.map((x) => x.textContent));
-    ok(offices.length === 5 && ['MEL', 'SYD', 'BNE', 'LON', 'DAL'].every((c, i) => offices[i].startsWith(c)) && offices.every((x) => /[A-Z]{3}[0-2]\d:[0-5]\d$/.test(x)), 'office local times shown next to it: ' + offices.join(', '));
+    ok(offices.length === 5 && ['MEL', 'SYD', 'BNE', 'LON', 'TYO'].every((c, i) => offices[i].startsWith(c)) && offices.every((x) => /[A-Z]{3}[0-2]\d:[0-5]\d$/.test(x)), 'office local times shown next to it: ' + offices.join(', '));
     await alice.selectOption('#region', 'UK');
     ok((await alice.$$eval('#offices .office.here', (e) => e.map((x) => x.textContent))).every((x) => x.startsWith('LON')), 'choosing a region highlights its offices');
     await alice.selectOption('#region', sel);
@@ -428,6 +428,11 @@ function mockRuntime({ uid, people }) {
   await alice.setInputFiles('#tq input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
   await alice.waitForSelector('#q-logo img');
   ok(true, 'a logo can be dropped or chosen, with a preview');
+  { const href = await alice.getAttribute('#logo-find', 'href');
+    ok(href && href.startsWith('https://www.google.com/search?tbm=isch&q=') && decodeURIComponent(href).includes('Mirvac') && (await alice.getAttribute('#logo-find', 'target')) === '_blank', 'Find their logo searches the web (images) for the client, not HubSpot'); }
+  await alice.evaluate(() => { const dt = new DataTransfer(); dt.items.add(new File(['<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>'], 'x.svg', { type: 'image/svg+xml' })); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true })); });
+  await wait(800);
+  ok(await alice.$('#q-logo img') && !(await alice.$('#tq .qfee.warn')), 'a logo image can be pasted straight in (Ctrl/Cmd+V)');
   await alice.click('#proj-add'); await alice.fill('#q-projects .proj input[aria-label="Project 1 name"]', 'Harbourside');
   await alice.fill('#q-projects .proj input[type=date] >> nth=0', '2027-03-01'); await alice.fill('#q-projects .proj input[type=date] >> nth=1', '2028-06-30');
   await alice.waitForSelector('#q-cs-0 option:has-text("Casey Lee")', { state: 'attached' });

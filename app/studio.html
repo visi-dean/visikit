@@ -2537,7 +2537,7 @@ const REGIONS = {
   US: { label: 'United States', english: 'American English', terms: 'general contractor, trade partner, punch list, substantial completion, warranty period, JHA, IBC' },
   ME: { label: 'Middle East', english: 'British English', terms: 'main contractor, subcontractor, snag list, practical completion, defects liability period' },
 };
-const OFFICES = [['Melbourne', 'MEL', 'Australia/Melbourne', 'AU'], ['Sydney', 'SYD', 'Australia/Sydney', 'AU'], ['Brisbane', 'BNE', 'Australia/Brisbane', 'AU'], ['London', 'LON', 'Europe/London', 'UK'], ['Dallas', 'DAL', 'America/Chicago', 'US']];
+const OFFICES = [['Melbourne', 'MEL', 'Australia/Melbourne', 'AU'], ['Sydney', 'SYD', 'Australia/Sydney', 'AU'], ['Brisbane', 'BNE', 'Australia/Brisbane', 'AU'], ['London', 'LON', 'Europe/London', 'UK'], ['Tokyo', 'TYO', 'Asia/Tokyo', 'JP']];
 function detectRegion() {
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
   if (/^(Australia|Pacific\/Auckland|Pacific\/Chatham)/.test(tz)) return 'AU';
@@ -2715,14 +2715,17 @@ async function logoSave(f, blob) {
   catch (e) { a.logoMsg = 'The logo couldn’t be saved here. Try a PNG or SVG under 2 MB.'; }
   a.logoBusy = null; renderFlow();
 }
-async function logoFind(f) {
-  const a = f.a, co = a.hsCo;
-  if (!co) { a.logoMsg = 'Find the company in HubSpot first, so VisiKit knows their website.'; return renderFlow(); }
-  if (!co.logoUrl) { a.logoMsg = `HubSpot has no logo for ${co.name}${co.domain ? ` (${co.domain})` : ''}. Drag their logo in instead.`; return renderFlow(); }
-  a.logoBusy = `Fetching the logo from ${co.domain || 'their website'}…`; renderFlow();
-  try { const res = await fetch(co.logoUrl); if (!res.ok) throw new Error(res.status); const blob = await res.blob(); if (!/^image\//.test(blob.type)) throw new Error('not an image'); a.logoBusy = null; return logoSave(f, new File([blob], `${co.name}-logo.${blob.type.split('/')[1] || 'png'}`, { type: blob.type })); }
-  catch { a.logoBusy = null; a.logoMsg = 'The logo couldn’t be fetched from here (their site blocks it, or this view can’t reach it). Drag their logo in instead.'; renderFlow(); }
+// Find their logo: searches the web (images) for the client's logo in a new tab. VisiKit itself can't download from other
+// websites (artifacts have no network access), so the person copies the logo there and pastes it here, or drags the file in.
+function logoSearchUrl(a) {
+  const name = (a.client || a.hsCo?.name || '').trim(), dom = a.hsCo?.domain ? ` ${a.hsCo.domain}` : '';
+  return name ? `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${name}${dom} logo`)}` : null;
 }
+document.addEventListener('paste', (e) => {
+  const f = st.flow; if (!f || !document.getElementById('q-logo')) return;
+  const cd = e.clipboardData, file = [...(cd?.files || [])].find((x) => /^image\//.test(x.type)) || [...(cd?.items || [])].find((x) => x.kind === 'file' && /^image\//.test(x.type))?.getAsFile(); if (!file) return;
+  e.preventDefault(); logoSave(f, new File([file], `${(f.a.client || 'client').trim()}-logo.${(file.type.split('/')[1] || 'png').replace('svg+xml', 'svg')}`, { type: file.type }));
+});
 // Document name, written for them as they fill the form: "[client name] x Visibuild_[template]_[month], [year]".
 function autoTitle(tpl, a) {
   const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${d.getFullYear()}`, name = (tpl.fileName || tpl.name.replace(/^One-pager: /, '').split(':')[0]).trim();
@@ -2788,9 +2791,9 @@ function fieldNode(q, a, rerender) {
     const drop = h('div', { class: `logo-drop${a.logo ? ' has' : ''}`, id: 'q-logo', tabindex: 0, role: 'button', 'aria-label': 'Drop or choose the client logo', onclick: () => pick.click(), onkeydown: (e) => { if (e.key === 'Enter') pick.click(); },
       ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); }, ondragleave: (e) => e.currentTarget.classList.remove('over'),
       ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('over'); const file = [...(e.dataTransfer?.files || [])].find((x) => /^image\//.test(x.type)); if (file) logoSave(f, file); } },
-      a.logo ? h('img', { src: safeSrc(a.logo.url) || '', alt: 'Client logo preview' }) : h('span', { text: a.logoBusy || 'Drag the client’s logo here, or click to choose a file' }));
+      a.logo ? h('img', { src: safeSrc(a.logo.url) || '', alt: 'Client logo preview' }) : h('span', { text: a.logoBusy || 'Drag the client’s logo here, paste it (Ctrl/Cmd+V), or click to choose a file' }));
     return h('div', { class: 'logo-q' }, drop, pick,
-      h('div', { class: 'logo-act' }, h('button', { type: 'button', class: 'btn sm', id: 'logo-find', disabled: !!a.logoBusy, onclick: () => logoFind(f) }, 'Find their logo'), a.logo ? h('button', { type: 'button', class: 'pill', onclick: () => { a.logo = null; rerender(); } }, 'Remove') : null),
+      h('div', { class: 'logo-act' }, (logoSearchUrl(a) ? h('a', { class: 'btn sm', id: 'logo-find', href: logoSearchUrl(a), target: '_blank', rel: 'noopener noreferrer', title: 'Search the web for their logo', onclick: () => { a.logoMsg = 'In the search tab, right-click their logo and Copy image, then come back and paste it here (Ctrl/Cmd+V). Or save it and drag the file in.'; setTimeout(renderFlow, 0); } }, 'Find their logo on the web ↗') : h('button', { type: 'button', class: 'btn sm', id: 'logo-find', disabled: true, title: 'Enter the client name first' }, 'Find their logo on the web ↗')), a.logo ? h('button', { type: 'button', class: 'pill', onclick: () => { a.logo = null; rerender(); } }, 'Remove') : null),
       a.logoMsg ? h('p', { class: 'qfee warn', text: a.logoMsg }) : null);
   }
   if (q.type === 'projects') {
