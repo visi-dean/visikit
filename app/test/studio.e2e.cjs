@@ -462,6 +462,9 @@ function mockRuntime({ uid, people }) {
   ok(!(await alice.isVisible('#side [data-nav="tadmin"]')), 'members don’t see Templates');
   await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');
   ok((await dean.textContent('#pg-body .tcard2[data-key="tpl-test-proposal"] .tc-status')) === 'Published', 'template cards show their status top left');
+  ok((await dean.$$('#pg-body details.tgroup')).length >= 1 && (await dean.textContent('#pg-body details.tgroup[data-type="proposal"] summary')).startsWith('Proposals'), 'templates are grouped under collapsible headings by type');
+  await dean.click('#pg-body details.tgroup[data-type="proposal"] summary'); ok(!(await dean.isVisible('#pg-body .tcard2[data-key="tpl-test-proposal"]')), 'a heading collapses its group');
+  await dean.click('#pg-body details.tgroup[data-type="proposal"] summary');
   await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] .kebab'); await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] [data-act="edit"]'); await dean.waitForSelector('#tad-edit');
   await dean.fill('#te-file', 'Proposal');
   await dean.click('#te-aud [data-aud="internal"]'); await dean.selectOption('#te-addsel', 'prop-intro'); await dean.click('#te-add');

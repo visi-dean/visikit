@@ -398,6 +398,13 @@ body.doc-mode .tb-center{display:none}
 .cl-list p{margin:0;font-size:13.5px;color:var(--soft)}.cl-meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--soft)}
 .cl-add{display:grid;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}.cl-add[open]{display:grid}.cl-add summary{cursor:pointer;font-size:13.5px;font-weight:500}
 .cl-add .field{width:100%;margin-top:6px}
+.tgroups{display:grid;gap:10px}
+.tgroup>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 4px;font:400 22px/1.2 "Karelia","Funnel Sans",sans-serif;border-bottom:1px solid var(--line)}
+.tgroup>summary::-webkit-details-marker{display:none}
+.tgroup>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+.tgroup[open]>summary::before{transform:rotate(45deg)}
+.tgroup>summary .gcount{font:600 12px "Funnel Sans",sans-serif;color:var(--soft);background:var(--card);border-radius:99px;padding:2px 8px}
+.tgroup>.tgrid2{padding:14px 0 18px}
 .tgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
 .tcard2{border:1px solid var(--line);border-radius:18px;overflow:visible;background:var(--canvas);display:grid;align-content:start;transition:box-shadow .2s}
 .tcard2:hover{box-shadow:0 14px 30px -20px rgba(31,41,51,.45)}
@@ -1286,24 +1293,30 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.kmenu,
 function tadminView() {
   if (!st.lib) { loadLib().then(refreshPage).catch(() => {}); return [h('div', { class: 'empty', text: 'Loading the library…' })]; }
   if (!['tpl', 'pages', 'retired'].includes(st.tab)) st.tab = 'tpl';
-  const tf = st.tfilter || '', all = [...st.lib.values()];
-  const byType = (r) => !tf || r.type === tf;
+  const tf = '', all = [...st.lib.values()];
+  const byType = () => true;
+  st.tclosed ||= new Set();
+  // One collapsible heading per collateral type; open or closed is remembered while you're here.
+  const grouped = (list, card) => h('div', { class: 'tgroups' }, ...Object.entries(TYPES_PL).filter(([k]) => list.some((r) => r.type === k)).map(([k, l]) => {
+    const n = list.filter((r) => r.type === k).length, d = h('details', { class: 'tgroup', 'data-type': k, open: !st.tclosed.has(`${st.tab}:${k}`), ontoggle: (e) => { const id = `${st.tab}:${k}`; if (e.currentTarget.open) st.tclosed.delete(id); else st.tclosed.add(id); } },
+      h('summary', {}, h('span', { text: l }), h('span', { class: 'gcount', text: String(n) })), h('div', { class: 'tgrid2' }, ...list.filter((r) => r.type === k).map(card)));
+    return d;
+  }));
   const live = (r) => r.status !== 'retired';
   const tpls = all.filter((r) => r.kind === 'template' && live(r) && byType(r)).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
   const pages = all.filter((r) => r.kind === 'page' && live(r) && byType(r)).sort((a, b) => a.type.localeCompare(b.type) || String(a.category).localeCompare(String(b.category)) || a.name.localeCompare(b.name));
   const retired = all.filter((r) => !live(r) && byType(r));
-  const tabsEl = h('div', { class: 'tabs', style: 'padding:0 0 12px' }, ...[['tpl', `Templates ${tpls.length}`], ['pages', `Pages ${pages.length}`], ['retired', `Retired ${retired.length}`]].map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; st.tedit = null; refreshPage(); } }, l)));
-  const filt = h('div', { class: 'tad-bar' },
-    h('div', { class: 'seg' }, ...[['', 'All'], ...Object.entries(TYPES_PL)].map(([k, l]) => h('button', { 'aria-pressed': String(tf === k), onclick: () => { st.tfilter = k; refreshPage(); } }, l))),
+  const tabsEl = h('div', { class: 'tabs' }, ...[['tpl', `Templates ${tpls.length}`], ['pages', `Pages ${pages.length}`], ['retired', `Retired ${retired.length}`]].map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; st.tedit = null; refreshPage(); } }, l)));
+  const filt = h('div', { class: 'tad-bar' }, tabsEl,
     h('span', { class: 'tb-sp' }),
     h('button', { class: 'btn sm', id: 'tad-newpage', onclick: () => newLibPage() }, '+ New page'),
-    h('button', { class: 'btn dark sm', id: 'tad-newtpl', onclick: () => { st.tab = 'tpl'; st.tedit = { key: null, d: { name: '', description: '', type: tf || 'pitch_deck', audience: ['external'], pages: [], status: 'draft' } }; refreshPage(); } }, '+ New template'));
+    h('button', { class: 'btn dark sm', id: 'tad-newtpl', onclick: () => { st.tab = 'tpl'; st.tedit = { key: null, d: { name: '', description: '', type: 'pitch_deck', audience: ['external'], pages: [], status: 'draft' } }; refreshPage(); } }, '+ New template'));
   const audPills = (r) => tplAud(r).map((x) => h('span', { class: 'pill', text: x === 'internal' ? 'Internal' : 'External' }));
-  const out = [tabsEl, filt];
+  const out = [filt];
   if (st.tmsg) out.push(h('p', { class: 'qfee', id: 'tad-msg', text: st.tmsg }));
   if (st.tab === 'tpl') {
     if (st.tedit) out.push(tplEditor());
-    out.push(tpls.length ? h('div', { class: 'tgrid2' }, ...tpls.map((t) => {
+    out.push(tpls.length ? grouped(tpls, (t) => {
       const missing = t.pages.filter((k) => !libPage(k)).length, gone = t.pages.filter((k) => libPage(k)?.status === 'retired').length;
       return tadCard({ key: t.key, title: t.name, prev: libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 320, 200) : null,
         status: t.status === 'published' ? { text: 'Published', tone: 'ok' } : { text: 'Draft' },
@@ -1314,20 +1327,20 @@ function tadminView() {
           ['Edit details', () => { st.tedit = { key: t.key, d: structuredClone({ name: t.name, fileName: t.fileName || '', description: t.description || '', type: t.type, audience: tplAud(t), pages: t.pages, status: t.status }) }; refreshPage(); }, 'edit'],
           ['Duplicate', async () => { const k = `${slug(t.name)}-copy-${Math.random().toString(36).slice(2, 6)}`; await libSave(k, { ...structuredClone(t), name: `${t.name} (copy)`, status: 'draft', source: 'VisiKit' }, 'Duplicated'); refreshPage(); }],
           ['Retire', async () => { await libSave(t.key, { ...t, status: 'retired' }, 'Retired'); refreshPage(); }]] });
-    })) : h('div', { class: 'empty', text: 'No templates here yet. Press + New template.' }));
+    }) : h('div', { class: 'empty', text: 'No templates here yet. Press + New template.' }));
   }
-  if (st.tab === 'pages') out.push(pages.length ? h('div', { class: 'tgrid2' }, ...pages.map((r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), open: () => editLibPage(r),
+  if (st.tab === 'pages') out.push(pages.length ? grouped(pages, (r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), open: () => editLibPage(r),
     status: { text: r.category || 'Page' },
     tags: [h('span', { class: 'pill', text: `${TYPES[r.type]} · v${r.version || 1} · in ${all.filter((t) => t.kind === 'template' && t.status !== 'retired' && t.pages.includes(r.key)).length} template(s)` })],
     actions: [
       ['Edit design', () => editLibPage(r), 'design'],
       ['Rename', async () => { const name = prompt('Page name', r.name); if (name == null) return; const category = prompt('Section (for example Cover, Pricing, Closing)', r.category || '') ?? r.category; await libSave(r.key, { ...r, name: name.trim() || r.name, category: (category || '').trim() || r.category }, 'Renamed'); refreshPage(); }],
       ['Duplicate', async () => { await libSave(`${slug(r.name)}-copy-${Math.random().toString(36).slice(2, 6)}`, { ...structuredClone(r), name: `${r.name} (copy)`, source: 'VisiKit' }, 'Duplicated'); refreshPage(); }],
-      ['Retire', async () => { await libSave(r.key, { ...r, status: 'retired' }, 'Retired'); refreshPage(); }]] }))) : h('div', { class: 'empty', text: 'No pages here yet. Press + New page.' }));
-  if (st.tab === 'retired') out.push(retired.length ? h('div', { class: 'tgrid2' }, ...retired.map((r) => tadCard({ key: r.key, title: r.name,
+      ['Retire', async () => { await libSave(r.key, { ...r, status: 'retired' }, 'Retired'); refreshPage(); }]] })) : h('div', { class: 'empty', text: 'No pages here yet. Press + New page.' }));
+  if (st.tab === 'retired') out.push(retired.length ? grouped(retired, (r) => tadCard({ key: r.key, title: r.name,
     prev: r.kind === 'page' ? libThumb(r, 320, 200) : libPage(r.pages?.[0]) ? libThumb(libPage(r.pages[0]), 320, 200) : null,
     status: { text: 'Retired', tone: 'off' }, tags: [h('span', { class: 'pill', text: `${r.kind === 'page' ? 'Page' : 'Template'} · ${TYPES[r.type]} · v${r.version || 1}` })],
-    actions: [['Restore', async () => { await libSave(r.key, { ...r, status: r.kind === 'page' ? 'published' : 'draft' }, 'Restored'); refreshPage(); }, 'restore']] }))) : h('div', { class: 'empty', text: 'Nothing retired.' }));
+    actions: [['Restore', async () => { await libSave(r.key, { ...r, status: r.kind === 'page' ? 'published' : 'draft' }, 'Restored'); refreshPage(); }, 'restore']] })) : h('div', { class: 'empty', text: 'Nothing retired.' }));
   out.push(h('p', { class: 'status', style: 'padding-top:16px', text: 'Retired and draft items are hidden from the team. Every save keeps the previous version; documents already made are never changed.' }));
   return out;
 }
@@ -1366,7 +1379,7 @@ async function editLibPage(r) {
   await createDoc({ type: r.type, title: `Library page: ${r.name}`, pages: [copyLibPage(r, 1, {})], audience: 'internal', extra: { libEdit: { key: r.key, name: r.name, category: r.category || '', version: r.version || 1 } } });
 }
 async function newLibPage() {
-  const type = st.tfilter || prompt('Type: pitch_deck, proposal or one_pager', 'pitch_deck'); if (!TYPES[type]) return;
+  const type = prompt('Type: pitch_deck, proposal or one_pager', 'pitch_deck'); if (!TYPES[type]) return;
   const name = prompt('Name for the new page', 'New page'); if (name == null) return;
   const category = prompt('Section (for example Cover, Pricing, Closing)', '') || '';
   await createDoc({ type, title: `Library page: ${name.trim() || 'New page'}`, audience: 'internal', extra: { libEdit: { key: null, name: name.trim() || 'New page', category: category.trim() } } });
