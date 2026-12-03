@@ -113,7 +113,7 @@ function mockRuntime({ uid, people }) {
   const { u_alice: alice, u_bob: bob, u_dean: dean } = pages;
   const ok = (cond, msg) => { if (!cond) throw new Error('FAILED: ' + msg); console.log('  ok -', msg); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const menu = async (p, label) => { if (label === 'create') return p.click('#new-btn'); if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } const sel = (await p.$(`#side [data-nav="${label}"]:not([data-tab])`)) ? `#side [data-nav="${label}"]:not([data-tab])` : `#side [data-nav="${label}"] >> nth=0`; if (!(await p.isVisible(sel))) await p.locator(sel).evaluate((el) => el.closest('.ngrp')?.querySelector('.ngh').click()); await p.click(sel); };
+  const menu = async (p, label) => { if (label === 'create') { await menu(p, 'library'); await p.click('#pg-body .tab:has-text("Proposals")'); await p.click('#pg-body .tcard >> nth=0'); await p.click('#c-scratch'); return; } if (label === 'account') return p.click('#chip'); if (!(await p.isVisible('#side'))) { await p.click('#mark'); if (label === 'home') return; } const sel = (await p.$(`#side [data-nav="${label}"]:not([data-tab])`)) ? `#side [data-nav="${label}"]:not([data-tab])` : `#side [data-nav="${label}"] >> nth=0`; if (!(await p.isVisible(sel))) await p.locator(sel).evaluate((el) => el.closest('.ngrp')?.querySelector('.ngh').click()); await p.click(sel); };
   const pickText = async (p, match) => { await p.click(`#pg-live .el[data-type="text"]:has-text("${match}")`); await p.waitForSelector('#p-text'); };
   const editText = async (p, match, text) => { await pickText(p, match); await p.fill('#p-text', text); };
   const liveText = (p) => p.evaluate(() => document.querySelector('#pg-live')?.textContent || '');
@@ -158,14 +158,15 @@ function mockRuntime({ uid, people }) {
   await alice.click('#choice [data-choice="template"]'); await alice.waitForSelector('#tflow.in #tlist');
   ok((await alice.textContent('#tlist')).includes('No internal one-pager templates yet') && (await alice.isVisible('#tf-scratch')), 'Template opens the list below the cards, filtered by the switch');
   await alice.keyboard.press('Escape'); await wait(400);
-  await alice.click('#new-btn'); await alice.waitForSelector('#c-title');
+  await menu(alice, 'create'); await alice.waitForSelector('#c-title');
+  await alice.click('#aud-create [data-aud="internal"]'); await alice.waitForSelector('#c-title');
   ok(!(await alice.$('#c-client')), 'Internal skips the client field');
   await alice.click('#aud-create [data-aud="external"]'); await alice.waitForSelector('#c-client');
   ok(true, 'switching back to External brings the client field back');
   await menu(alice, 'home');
 
   // Frame: top bar + sidebar instead of the floating bottom menu.
-  ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && await alice.isVisible('#new-btn') && !(await alice.$('#q-top')), 'top bar (no search box) and sidebar replace the bottom menu');
+  ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
   ok(!(await alice.isVisible('#ai-form')), 'home uses its own AI prompt, so the bottom AI bar is hidden there');
   await menu(alice, 'library'); await alice.waitForSelector('#ai-form:not([hidden])');
   const bar = await alice.locator('#ai-form').boundingBox();
@@ -220,7 +221,7 @@ function mockRuntime({ uid, people }) {
   await alice.evaluate(() => { delete document.documentElement.dataset.theme; });
 
   // Create from a card.
-  await alice.click('#new-btn'); await alice.waitForSelector('#c-title'); await alice.click('.type:has-text("Proposal")');
+  await menu(alice, 'create'); await alice.waitForSelector('#c-title'); await alice.click('.type:has-text("Proposal")');
   await alice.waitForSelector('#pagev:not([hidden]) #c-title');
   ok((await alice.textContent('.type[aria-pressed="true"]')).includes('Proposal'), 'card opens the Create page with its type chosen');
   ok(!(await alice.$('#side [data-nav="account"]')), 'account lives in the profile chip, not the menu');
@@ -505,6 +506,13 @@ function mockRuntime({ uid, people }) {
   await alice.click('#cl-btn'); await alice.waitForSelector('#cl-pop li:has-text("New internal proposal template")');
   ok(!(await alice.$('#cl-pop summary')) && (await alice.$('#cl-dot[hidden]')), 'everyone can read updates; only administrators can add them; opening clears the dot');
   await alice.keyboard.press('Escape');
+  // Access: administrators are listed; the page explains how to give or remove access through Share.
+  ok(!(await alice.isVisible('#side [data-nav="access"]')), 'members don’t see Access');
+  await menu(dean, 'access'); await dean.waitForSelector('#pg-body .acc');
+  {
+    const txt = await dean.textContent('#pg-body');
+    ok(txt.includes('Dean (Admin) (you)') && txt.includes('Owner') && txt.includes('Can edit') && txt.includes('Alice Ng'), 'Access lists administrators and team members, and explains how to give access');
+  }
   ok(violations.length === 0, 'no refused writes during normal use');
   for (const [n, w, hgt] of [['phone', 390, 800], ['side panel', 720, 900]]) {
     await alice.keyboard.press('Escape'); await alice.setViewportSize({ width: w, height: hgt }); await wait(200);
