@@ -29,6 +29,7 @@ body.doc-mode{--gut:clamp(16px,1.6vw,28px)}
 .mark{grid-column:2;width:44px;height:44px;background:none;display:grid;place-items:center;border:0;padding:0}
 .chip{justify-self:end;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--canvas);border-radius:99px;padding:3px 12px 3px 3px;font-size:13px;font-weight:500}
 .chip img{width:26px;height:26px;border-radius:50%}
+.cap-prev{display:grid;place-items:center;align-content:center;gap:10px;width:100%;height:100%;min-height:150px;background:light-dark(#F4F5F6,#202020);color:var(--ink);font-size:13px}.cap-prev .clogo svg{width:44px;height:44px}
 .tvbtn[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
 .tvbar{position:fixed;left:50%;top:calc(var(--topbar) + 10px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:99px;background:var(--ink);color:var(--canvas);font-size:13px;box-shadow:0 8px 24px -12px rgba(0,0,0,.45);max-width:calc(100vw - 32px)}
 .tvbar .pill{background:var(--canvas);color:var(--ink);border:0}
@@ -1418,6 +1419,7 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.kmenu,
 // Library: what staff can build from, laid out like Administration, Templates: Templates and Pages tabs, large cards grouped
 // under collapsible headings by collateral type. Template groups start open; page groups start collapsed.
 // Browsing never creates anything: Create on a template starts it on Home.
+const CAP_URL = null;   // the Capability Statement's Notion page (to be added)
 function libraryView() {
   if (!st.lib) { loadLib().then(refreshPage).catch(() => { const b = $('pg-body'); if (b) b.replaceChildren(h('div', { class: 'empty', text: 'The library could not be loaded. Check your connection and try again.' })); }); return [h('div', { class: 'empty', text: 'Loading the company library…' })]; }
   if (!['tpl', 'pages'].includes(st.tab)) st.tab = 'tpl';
@@ -1432,10 +1434,18 @@ function libraryView() {
   const aud = (t) => tplAud(t).map((x) => h('span', { class: 'pill', text: x === 'internal' ? 'Internal' : 'External' }));
   const tabsEl = h('div', { class: 'tad-bar' }, h('div', { class: 'tabs' }, ...[['tpl', `Templates ${tpls.length}`], ['pages', `Pages ${pages.length}`]].map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; refreshPage(); } }, l))));
   const out = [tabsEl];
+  // Capability Statement: one card that opens the statement in Notion (it isn't built in VisiKit).
+  const capOpen = !st.libOpen.has('x:cap'), cap = h('details', { class: 'tgroup', 'data-type': 'capability', open: capOpen, ontoggle: (e) => { if (e.currentTarget.open) st.libOpen.delete('x:cap'); else st.libOpen.add('x:cap'); } },
+    h('summary', {}, h('span', { text: 'Capability Statement' }), h('span', { class: 'gcount', text: '1' })),
+    h('div', { class: 'tgrid2' }, tadCard({ key: 'capability-statement', title: 'Capability Statement',
+      prev: h('div', { class: 'cap-prev' }, svgLogo('notion', 'currentColor'), h('span', { text: 'Notion page' })),
+      status: { text: CAP_URL ? 'In Notion' : 'Link coming soon', tone: CAP_URL ? 'ok' : '' },
+      tags: [h('span', { class: 'pill', text: 'External' }), CAP_URL ? h('a', { class: 'btn dark sm', id: 'cap-open', href: CAP_URL, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Notion →') : h('button', { class: 'btn sm', id: 'cap-open', disabled: true, title: 'The Notion link hasn’t been added yet' }, 'Open in Notion →')],
+      actions: [] })));
   if (st.tab === 'tpl') out.push(tpls.length ? grouped(tpls, (t) => tadCard({ key: t.key, title: t.name, prev: libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 320, 200) : null,
     status: { text: `${t.pages.length} pages`, tone: 'ok' },
     tags: [...aud(t), h('button', { class: 'btn dark sm lib-create', 'data-tpl': t.key, onclick: (e) => { e.stopPropagation(); startFromTemplate(t); } }, 'Create')],
-    actions: [] }), true) : h('div', { class: 'empty', text: 'No templates published yet.' }));
+    actions: [] }), true) : h('div', { class: 'empty', text: 'No templates published yet.' }), h('div', { class: 'tgroups', style: 'margin-top:14px' }, cap));
   if (st.tab === 'pages') out.push(pages.length ? h('div', { class: 'libsecs' }, grouped(pages, (r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), status: { text: r.category || 'Page' },
     tags: [h('span', { class: 'pill', text: `Version ${r.version || 1}${r.updatedAt ? ` · updated ${when(r.updatedAt)}` : ''}` })], actions: [] }), false)) : h('div', { class: 'empty', text: 'No pages published yet.' }));
   out.push(h('p', { class: 'status', style: 'padding-top:16px', text: admin ? 'This is what your team sees: published templates and pages only. Add, edit and retire them under Administration, Templates.' : 'Everything published for you to build from. Press Create on a template to start it from Home, or add pages from the Library tab in the editor. Using them never changes the originals.' }));

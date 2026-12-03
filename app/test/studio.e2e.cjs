@@ -447,6 +447,7 @@ function mockRuntime({ uid, people }) {
   await menu(alice, 'library');
   await alice.waitForSelector('#pg-body .tcard2:has-text("Client proposal")');
   ok(!!(await alice.$('#pg-body details.tgroup[data-type="proposal"][open] .tcard2[data-key="tpl-test-proposal"]')) && !(await alice.$('#pg-body .tcard2 .kebab')), 'Library shows templates like Administration, Templates: large cards under open type headings');
+  ok((await alice.textContent('#pg-body details.tgroup[data-type="capability"] summary')).startsWith('Capability Statement') && (await alice.$$('#pg-body details.tgroup[data-type="capability"] .tcard2')).length === 1, 'the Library has a Capability Statement section with a single card');
   await alice.click('#pg-body .tab:has-text("Pages")'); await alice.waitForSelector('#pg-body .libsecs');
   ok((await alice.$$('#pg-body .libsecs .tcard2')).length >= 3 && (await alice.$$('#pg-body .libsecs details[open]')).length === 0, 'the Pages tab lists every page, with its sections collapsed by default');
   await alice.click('#pg-body .libsecs details summary >> nth=0'); ok((await alice.$$('#pg-body .libsecs details[open]')).length === 1, 'and a section opens when you click its heading');
