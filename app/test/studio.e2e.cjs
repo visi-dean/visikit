@@ -458,6 +458,31 @@ function mockRuntime({ uid, people }) {
     ok(onlyOp < created && (await dean.$$('#pg-body .rtable tbody tr')).length <= 1, 'Reports filter by collateral type and person');
     await dean.selectOption('#rf-type', ''); await dean.selectOption('#rf-user', '');
   }
+  // Templates (admin): edit a template's audience and pages, publish a new version; edit a page's design and publish it back.
+  ok(!(await alice.isVisible('#side [data-nav="tadmin"]')), 'members don’t see Templates');
+  await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tad-card[data-key="tpl-test-proposal"]');
+  await dean.click('#pg-body .tad-card[data-key="tpl-test-proposal"] [data-act="edit"]'); await dean.waitForSelector('#tad-edit');
+  await dean.click('#te-aud [data-aud="internal"]'); await dean.selectOption('#te-addsel', 'prop-intro'); await dean.click('#te-add');
+  await dean.click('#te-publish'); await dean.waitForSelector('#tad-msg');
+  {
+    const rec = JSON.parse(JSON.stringify(store.get('library/tpl-test-proposal'))), hist = store.get('library/tpl-test-proposal') && store.get('libhist/tpl-test-proposal~v1');
+    ok(rec.version === 2 && rec.audience.includes('internal') && rec.pages.length === 4 && !!hist, 'saving a template publishes version 2 for External and Internal, and keeps version 1 in the history');
+  }
+  await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tad-card[data-key="prop-back"]');
+  await dean.click('#pg-body .tad-card[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
+  ok((await dean.inputValue('#f-title')) === 'Library page: Back cover', 'Edit design opens a working copy of the page in the editor');
+  await dean.click('#lib-publish'); await dean.waitForSelector('#lib-publish:has-text("Published, version 2")');
+  ok(store.get('library/prop-back').version === 2 && !!store.get('libhist/prop-back~v1'), 'Publish to library saves the page as a new version');
+  await dean.click('#back');
+  // Changelog: the administrator publishes an update; everyone sees it, with a dot until opened.
+  await dean.click('#cl-btn'); await dean.waitForSelector('#cl-pop:not([hidden])');
+  await dean.click('#cl-pop summary'); await dean.fill('#cl-title', 'New internal proposal template'); await dean.fill('#cl-desc', 'Proposals can now be made for internal use.'); await dean.click('#cl-save');
+  await dean.waitForSelector('#cl-pop li:has-text("New internal proposal template")');
+  await alice.reload(); await alice.waitForFunction(() => document.querySelector('#cl-dot') && !document.querySelector('#cl-dot').hidden, null, { timeout: 8000 }).catch(() => {});
+  ok(!(await alice.$('#cl-dot[hidden]')), 'a new update shows a dot on the changelog icon');
+  await alice.click('#cl-btn'); await alice.waitForSelector('#cl-pop li:has-text("New internal proposal template")');
+  ok(!(await alice.$('#cl-pop summary')) && (await alice.$('#cl-dot[hidden]')), 'everyone can read updates; only administrators can add them; opening clears the dot');
+  await alice.keyboard.press('Escape');
   ok(violations.length === 0, 'no refused writes during normal use');
   for (const [n, w, hgt] of [['phone', 390, 800], ['side panel', 720, 900]]) {
     await alice.keyboard.press('Escape'); await alice.setViewportSize({ width: w, height: hgt }); await wait(200);
