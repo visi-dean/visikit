@@ -1215,7 +1215,7 @@ function brandView() {
         rules('Shape and surfaces', ['Round buttons and cards with the medium radius, small controls with the small radius, large panels and image containers with the large radius, and pills fully round.', 'Separate surfaces with a raised surface and a hairline border. No drop shadows.', 'Every interactive element shows a 2px focus ring with a 2px offset.']),
         rules('Documents', ['Pitch decks are 16:9 at 1920 × 1080. Proposals and one-pagers are A4 portrait at 794 × 1123.', 'Build every page from the approved library pages. Do not reorder, skip or restyle the standard sequences.'])));
   }
-  return [tabs, ...out, h('p', { class: 'status', style: 'padding-top:20px', text: 'Stored in VisiKit. First imported from the Branded Asset Creator design system and the Visibuild Brand Guidelines (June 2025) on 2 Dec 2026. Administrators will manage this from Admin Studio.' })];
+  return [tabs, ...out, h('p', { class: 'status', style: 'padding-top:20px', text: 'Brand system: VisiKit Brand System. Stored in VisiKit; first imported from the Branded Asset Creator and the Visibuild Brand Guidelines (June 2025) on 2 Dec 2026. Administrators will manage this from Admin Studio.' })];
 }
 // ======================= REPORTS (administrators) =======================
 // Built only from what VisiKit records: documents (via escrow, admin-readable), their template and library-page sources, and AI logs.
@@ -1529,7 +1529,7 @@ st.conn = {};
 function connLight() {
   const el = $('conn-dot'); if (!el) return;
   const nP = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'page').length : 0;
-  const states = { Claude: sampler ? 'online' : 'offline', 'VisiKit library': st.libErr ? 'offline' : !st.lib ? 'checking' : nP ? 'online' : 'offline' };
+  const states = { Claude: sampler ? 'online' : 'offline', 'VisiKit Brand System': st.libErr ? 'offline' : !st.lib ? 'checking' : nP ? 'online' : 'offline' };
   for (const n of Object.keys(CONNS)) states[n] = st.conn[n]?.state || 'checking';
   const v = Object.values(states), on = v.filter((x) => x === 'online').length;
   const tone = v.includes('offline') ? 'offline' : v.includes('checking') ? 'checking' : on === v.length ? 'online' : 'partial';
@@ -1580,14 +1580,14 @@ function connectorsView() {
   const live = (name, logo, pulls) => { const c = st.conn[name] || {}; return { name, logo, state: c.state, label: c.label, health: c.health, conn: c.conn || 'Nothing connected yet', pulls, action: c.state === 'online' ? h('button', { class: 'pill', onclick: () => checkConn(name, true) }, 'Check again') : fixBtn(name, c.fix) }; };
   const C = [
     { name: 'Claude', logo: svgLogo('claude', '#D97757'), state: sampler ? 'online' : 'offline', label: sampler ? 'Online' : 'Offline', health: sampler ? 'Working' : 'Not available in this view', conn: `Signed in as ${me?.name || 'you'}`, pulls: 'Your brief; suggests the type, title and client' },
-    { name: 'VisiKit library', logo: (() => { const l = h('span', { class: 'clogo', style: 'background:var(--charcoal)' }); l.innerHTML = $('mark').innerHTML; return l; })(), state: ds[0], label: ds[1], health: ds[2], conn: st.lib ? `${pl(nP, 'page design')} and ${pl(nT, 'template')} in the Library` : 'Design system library', pulls: 'Templates, pages, images, fonts and colours, all stored in VisiKit (first imported from the Branded Asset Creator, 2 Dec 2026) · Managed by Dean' },
+    { name: 'VisiKit Brand System', link: 'https://claude.ai/artifact/D8kNXH6btRkbHeMQAt8QLu', logo: (() => { const l = h('span', { class: 'clogo', style: 'background:var(--charcoal)' }); l.innerHTML = $('mark').innerHTML; return l; })(), state: ds[0], label: ds[1], health: ds[2], conn: st.lib ? `${pl(nP, 'page design')} and ${pl(nT, 'template')} in the Library` : 'Design system library', pulls: 'Brand rules, colour, type, logos and imagery. VisiKit keeps its own copy of every template, page, image and font, so the library works on its own · Managed by Dean' },
     live('Notion', svgLogo('notion', 'currentColor'), 'Company knowledge: messaging, case studies, statistics, pricing. AI use of it comes with Stage 7.'),
     live('HubSpot', svgLogo('hubspot', '#FF7A59'), 'Client record, deal notes and the client’s issues. AI use of it comes with AI page writing.'),
   ];
   return [h('div', { class: 'conns' }, ...C.map((c) => h('section', { class: `conn ${c.state}` },
     h('header', {}, c.logo, h('h3', { text: c.name }), h('span', { class: `cstate ${c.state}` }, h('i'), c.label)),
     h('dl', {}, h('dt', { text: 'Connected' }), h('dd', { text: c.conn }), h('dt', { text: 'Status' }), h('dd', { class: `chealth ${c.state}`, text: c.health })),
-    c.action ? h('div', { class: 'cact' }, c.action) : null,
+    c.link || c.action ? h('div', { class: 'cact' }, c.action || null, c.link ? h('a', { class: 'pill', href: c.link, target: '_blank', rel: 'noopener noreferrer' }, 'Open design system ↗') : null) : null,
     h('p', { class: 'cpulls', text: c.pulls })))),
     h('p', { class: 'status', style: 'padding-top:16px', text: 'Everyone connects their own Notion and HubSpot accounts through Claude, so VisiKit only sees what you can see. Connecting only checks who you are; nothing is pulled into documents yet.' })];
 }
