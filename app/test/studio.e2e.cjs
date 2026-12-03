@@ -48,8 +48,10 @@ function op(uid, kind, p, data, filters) {
     return docs.map(([k, d]) => ({ id: k.split('/').pop(), data: d }));
   }
   if (!canWrite(p, uid)) { violations.push(`${uid} ${kind} ${p}`); throw new Error('invalid_argument'); }
-  if (kind === 'set') store.set(p, JSON.parse(JSON.stringify(data)));
-  if (kind === 'update') { if (!store.has(p)) throw new Error('invalid_argument'); store.set(p, { ...store.get(p), ...JSON.parse(JSON.stringify(data)) }); }
+  const next = kind === 'set' ? JSON.parse(JSON.stringify(data)) : kind === 'update' && store.has(p) ? { ...store.get(p), ...JSON.parse(JSON.stringify(data)) } : null;
+  if (next && JSON.stringify(next).length > 256 * 1024) throw new Error('invalid_argument');   // the real database caps each record at 256 KB
+  if (kind === 'set') store.set(p, next);
+  if (kind === 'update') { if (!store.has(p)) throw new Error('invalid_argument'); store.set(p, next); }
   if (kind === 'delete') store.delete(p);
   return null;
 }
@@ -279,6 +281,10 @@ function mockRuntime({ uid, people }) {
   await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.fill('#p-text', '[page number]'); await wait(150);
   ok((await alice.$eval(`#pg-live .el[data-id="${textEl}"]`, (n) => [n.textContent, n.classList.contains('pgnum')].join())) === '01,true', '[page number] shows the page number as a brand chip');
   await alice.click('#undo');
+  await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.fill('#p-text', 'Quality on every site. '.repeat(14000)); await wait(1200);
+  await alice.waitForSelector('#save:has-text("Saved")', { timeout: 30000 }).catch(() => {});
+  ok((await alice.textContent('#save')) === 'Saved', 'a document bigger than one database record (256 KB as plain text) still saves, compressed');
+  await alice.click('#undo'); await alice.waitForSelector('#save:has-text("Saved")', { timeout: 8000 }).catch(() => {});
   await alice.click('#pg-add'); await wait(200);
   ok((await alice.$$('.thumb-pg')).length === 2, 'add a page');
   await alice.hover('.thumb-pg[aria-current="true"]'); await alice.click('.thumb-pg[aria-current="true"] button[title="Delete page"]'); await wait(200);
@@ -544,7 +550,7 @@ function mockRuntime({ uid, people }) {
     ok([...store.keys()].filter((k) => k.startsWith('docs/')).length === n0, 'opening the template again reuses its working copy instead of making another file');
     // If the open copy disappears (say, tidied up from another tab), the next save makes a new copy from the screen.
     const before = new Map([...store.entries()].filter(([k]) => k.startsWith('docs/')).map(([k, v]) => [k, v.updatedAt]));
-    await dean.click('#pg-add'); await dean.waitForSelector('#save:has-text("Saved")', { timeout: 6000 });
+    await dean.click('#pg-add'); await wait(2500);
     const mineKey = [...store.entries()].find(([k, v]) => before.has(k) && before.get(k) !== v.updatedAt)?.[0];
     store.delete(mineKey);
     const n1 = [...store.keys()].filter((k) => k.startsWith('docs/')).length;

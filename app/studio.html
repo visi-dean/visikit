@@ -640,8 +640,17 @@ const enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle;
 const b64 = (buf) => { const a = new Uint8Array(buf); let out = ''; for (let i = 0; i < a.length; i += 0x8000) out += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(out); };   // in chunks: big documents overflow a single call
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' };
-async function seal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), ct: b64(await S.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)))) }; }
-async function unseal(key, rec) { return JSON.parse(dec.decode(await S.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.ct)))); }
+// Documents are gzipped before they're encrypted (z: 1): each database record holds at most 256 KB, and a full deck as plain
+// JSON can pass that. Compressed, even a large deck is a fraction of it. Older records without z still open as before.
+const pipeBytes = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function seal(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), plain = await pipeBytes(enc.encode(JSON.stringify(obj)), new CompressionStream('gzip'));
+  return { iv: b64(iv), ct: b64(await S.encrypt({ name: 'AES-GCM', iv }, key, plain)), z: 1 };
+}
+async function unseal(key, rec) {
+  const plain = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.ct)));
+  return JSON.parse(dec.decode(rec.z ? await pipeBytes(plain, new DecompressionStream('gzip')) : plain));
+}
 const aesFromRaw = (raw) => S.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']);
 async function newDocKey() { const k = await S.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); return { key: k, raw: b64(await S.exportKey('raw', k)) }; }
 async function wrapFor(pubJwk, rawB64) { const pub = await S.importKey('jwk', pubJwk, RSA, false, ['encrypt']); return b64(await S.encrypt(RSA, pub, unb64(rawB64))); }
@@ -852,6 +861,7 @@ function edited() { st.pending = true; setSave('Unsaved changes'); clearTimeout(
 async function save() {
   const o = st.open, a = access(); if (!o || !st.draft || !canEdit()) return;
   const content = mirror(structuredClone(st.draft));
+  if (content.meta?.libEdit && a === 'owner') { content.pages = content.pages.filter((pg) => !pg.del); for (const pg of content.pages) pg.els = pg.els.filter((e) => !e.del); }
   const key = await keyFor(o.owner, o.id, a === 'edit' ? o.grant.keys[me.id] : null);
   const now = Date.now(), sealed = await seal(key, content);
   const path = a === 'edit' ? `docs/${me.id}/e/${o.owner}~${o.id}` : `docs/${o.owner}/d/${o.id}`;
@@ -1517,8 +1527,7 @@ function syncLibCopy() {
       if (!stale.includes(p.id)) continue;
       const fresh = copyLibPage(st.lib.get(p.source.key), p.ord, {});
       p.bg = fresh.bg; p.source = fresh.source;
-      for (const e of p.els) if (!e.del) { e.del = true; stamp(e); }
-      for (const e of fresh.els) p.els.push(stamp(e));
+      p.els = fresh.els.map((e) => stamp(e));   // a template copy has one editor, so the old elements needn't be kept
       stamp(p);
     }
     d.meta.libEdit = { ...m, version: Math.max(m.version || 1, ver) }; stamp(d.meta);
