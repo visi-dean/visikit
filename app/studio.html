@@ -394,7 +394,6 @@ body.doc-mode .tb-center{display:none}
 .te-n{display:grid}.te-n small{color:var(--soft);font-size:12px}
 .te-add{display:flex;gap:8px;max-width:620px}.te-add .field{flex:1}
 .libbar{display:flex;gap:8px;align-items:center;margin-left:auto}
-.btn.warnb{background:#FFF4D6;color:#7A5200;border-color:#F2D28B}.btn.warnb:hover{background:#FFE9B0}
 .clwrap{position:relative;display:inline-flex}
 .cl-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--shell)}
 .clpop{position:absolute;top:calc(100% + 8px);right:-40px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100svh - 90px));overflow:auto;background:var(--canvas);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 50px -24px rgba(31,41,51,.45);padding:12px 14px;z-index:40;display:grid;gap:10px;align-content:start}
@@ -638,7 +637,7 @@ const X_ICON = () => { const s = document.createElementNS('http://www.w3.org/200
 
 // ======================= DATA: Claude account, encrypted documents =======================
 const enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle;
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64 = (buf) => { const a = new Uint8Array(buf); let out = ''; for (let i = 0; i < a.length; i += 0x8000) out += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(out); };   // in chunks: big documents overflow a single call
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' };
 async function seal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), ct: b64(await S.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)))) }; }
@@ -1496,36 +1495,29 @@ async function editLibTemplate(t) {
   const pages = t.pages.map((k, i) => libPage(k) && copyLibPage(libPage(k), i + 1, {})).filter(Boolean);
   await createDoc({ type: t.type, title: `Library template: ${t.name}`, pages, audience: 'internal', extra: { libEdit: { tplKey: t.key, name: t.name, version: t.version || 1 } } });
 }
-// A library working copy is a snapshot. When the library has moved on since it was opened (someone published, or VisiKit
-// updated the pages), say so and offer to pull the newer pages in. Publishing never overwrites a newer library page.
-function libStalePages() {
-  const m = st.draft?.meta?.libEdit; if (!m || !st.lib) return [];
-  const ps = livePages(st.draft);
-  if (m.tplKey) return ps.filter((p) => { const r = p.source?.key && st.lib.get(p.source.key); return r && (r.version || 1) > (p.source.version || 1); });
-  const r = m.key && st.lib.get(m.key); return r && (r.version || 1) > (m.version || 1) ? ps.slice(0, 1) : [];
-}
-function paintLibStale() {
-  const slot = $('lib-stale'); if (!slot) return;
-  const n = libStalePages().length;
-  slot.replaceChildren(...(n ? [h('button', { class: 'btn sm warnb', id: 'lib-refresh', title: 'The library has newer versions of these pages than this working copy. Update brings them in; Undo reverses it.', onclick: refreshFromLib },
-    `${n} page${n === 1 ? '' : 's'} updated in the library · Update`)] : []));
-}
-function refreshFromLib() {
-  const m = st.draft?.meta?.libEdit, stale = new Set(libStalePages().map((p) => p.id)); if (!stale.size) return;
-  snapshot();
+// Templates under Administration are the source of truth, so a working copy always shows what's published. When you open it
+// (or publish), any page that's had a newer version published since is brought up to date quietly, unless you've changed
+// that page here yourself: your edit is what gets published.
+// A short fingerprint of a page's design (FNV-1a), so the copy can tell whether you've changed a page since it was copied.
+const pageSig = (pg) => { const str = `${pg.bg || ''}|${libEls(pg.els)}`; let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + str.length.toString(36); };
+function syncLibCopy() {
+  const m = st.draft?.meta?.libEdit; if (!m || !st.lib || !st.draft) return 0;
+  const stale = livePages(st.draft).filter((p) => { const r = p.source?.key && st.lib.get(p.source.key); return r && (r.version || 1) > (p.source.version || 1) && (!p.source.base || p.source.base === pageSig(p)); }).map((p) => p.id);
+  const t = m.tplKey ? st.lib.get(m.tplKey) : st.lib.get(m.key), ver = t?.version || 1;
+  if (!stale.length && (m.version || 1) >= ver) return 0;
   mutate((d) => {
     for (const p of d.pages) {
-      if (!stale.has(p.id)) continue;
-      const r = st.lib.get(m.tplKey ? p.source.key : m.key), fresh = copyLibPage(r, p.ord, {});
+      if (!stale.includes(p.id)) continue;
+      const fresh = copyLibPage(st.lib.get(p.source.key), p.ord, {});
       p.bg = fresh.bg; p.source = fresh.source;
       for (const e of p.els) if (!e.del) { e.del = true; stamp(e); }
       for (const e of fresh.els) p.els.push(stamp(e));
       stamp(p);
     }
-    if (!m.tplKey) { d.meta.libEdit = { ...m, version: st.lib.get(m.key).version || 1 }; stamp(d.meta); }
-    else { const t = st.lib.get(m.tplKey); if (t) { d.meta.libEdit = { ...m, version: t.version || 1 }; stamp(d.meta); } }
+    d.meta.libEdit = { ...m, version: Math.max(m.version || 1, ver) }; stamp(d.meta);
   }, false);
-  paint(); paintLibStale();
+  paint();
+  return stale.length;
 }
 async function logLibUpdate(title, body, kind) {
   try { await db.doc(`changelog/u${Date.now()}`).set({ title, body, kind, at: Date.now(), by: me.id, auto: true }); st.cl = null; loadChangelog(); } catch {}
@@ -1537,19 +1529,19 @@ async function publishLibTemplate(btn) {
   try {
     await loadLib(true);
     const tpl = st.lib.get(m.tplKey); if (!tpl) throw new Error('template missing');
-    if (libStalePages().length) { paintLibStale(); btn.textContent = 'Update first: the library is newer'; st.tmsg = ''; setTimeout(() => { btn.disabled = false; btn.textContent = 'Publish template'; }, 3200); return; }
+    syncLibCopy();
     const ps = livePages(st.draft), keys = [], changed = [], added = [], newSources = {};
     for (const [i, pg] of ps.entries()) {
       const els = pg.els.filter((e) => !e.del).map(({ ts, by, del, ...rest }) => structuredClone(rest));
       const src = pg.source?.key && st.lib.get(pg.source.key);
       if (src) {
-        if (libEls(src.page.els) !== libEls(els) || (src.page.bg || '') !== (pg.bg || '')) { const r = await libSave(src.key, { ...src, page: { bg: pg.bg, els }, status: src.status === 'retired' ? 'published' : src.status }, 'Updated'); changed.push(r.name); newSources[pg.id] = { key: src.key, version: r.version }; }
+        if (libEls(src.page.els) !== libEls(els) || (src.page.bg || '') !== (pg.bg || '')) { const r = await libSave(src.key, { ...src, page: { bg: pg.bg, els }, status: src.status === 'retired' ? 'published' : src.status }, 'Updated'); changed.push(r.name); newSources[pg.id] = { key: src.key, version: r.version, base: pageSig(pg) }; }
         keys.push(src.key);
       } else {
         const first = els.find((e) => e.type === 'text' && (e.props?.text || '').trim())?.props.text.replace(/\s+/g, ' ').trim().slice(0, 40);
         const name = first || `${tpl.name} page ${i + 1}`, key = `pg-${slug(tpl.name)}-${Math.random().toString(36).slice(2, 7)}`;
         const r = await libSave(key, { kind: 'page', type: tpl.type, name, category: 'Added', status: 'published', source: 'VisiKit', page: { bg: pg.bg, els } }, 'Added');
-        added.push(r.name); keys.push(key); newSources[pg.id] = { key, version: r.version };
+        added.push(r.name); keys.push(key); newSources[pg.id] = { key, version: r.version, base: pageSig(pg) };
       }
     }
     const orderChanged = JSON.stringify(keys) !== JSON.stringify(tpl.pages);
@@ -1570,11 +1562,11 @@ async function publishLibPage(btn) {
   btn.disabled = true; btn.textContent = 'Publishing…';
   try {
     await loadLib(true);
-    if (libStalePages().length) { paintLibStale(); btn.textContent = 'Update first: the library is newer'; setTimeout(() => { btn.disabled = false; btn.textContent = 'Publish to library'; }, 3200); return; }
+    syncLibCopy();
     const old = m.key ? st.lib.get(m.key) : null, key = m.key || `pg-${slug(m.name)}-${Math.random().toString(36).slice(2, 6)}`;
     const els = pg.els.filter((e) => !e.del).map((e) => { const { ts, by, del, ...rest } = structuredClone(e); return rest; });
     const rec = await libSave(key, { ...(old || { kind: 'page', type: st.draft.type, source: 'VisiKit' }), name: m.name, category: m.category, status: old?.status === 'retired' ? 'retired' : 'published', page: { bg: pg.bg, els } }, 'Published to the library');
-    mutate((d) => { d.meta.libEdit = { ...m, key, version: rec.version }; stamp(d.meta); });
+    mutate((d) => { const P = d.pages.find((x) => x.id === pg.id); if (P) { P.source = { key, version: rec.version, base: pageSig(P) }; stamp(P); } d.meta.libEdit = { ...m, key, version: rec.version }; stamp(d.meta); });
     await logLibUpdate(old ? `${rec.name} page updated` : `New page: ${rec.name}`, `${TYPES[rec.type]} page, now version ${rec.version}. Collateral already made isn’t changed.`, old ? 'updated' : 'pages');
     btn.textContent = `Published, version ${rec.version}`;
   } catch (e) { console.error(e); btn.textContent = 'Couldn’t publish. Try again'; }
@@ -2022,8 +2014,8 @@ function buildEditor() {
         h('span', { class: 'pill', id: 'f-type', 'data-type': t, text: `${TYPES[t]} · ${DIMS[t].join(' × ')}` }),
         h('span', { id: 'save', class: 'status', text: ro ? (st.open.deleted ? 'In the archive. Restore it from My collateral to edit.' : 'View only') : 'Changes save automatically' }),
         st.draft.meta.libEdit && admin ? (st.draft.meta.libEdit.tplKey
-          ? h('span', { class: 'libbar' }, h('span', { id: 'lib-stale' }), h('span', { class: 'pill', text: `Library template · version ${st.draft.meta.libEdit.version || 1}` }), h('button', { class: 'btn dark sm', id: 'lib-publish-tpl', onclick: (e) => publishLibTemplate(e.currentTarget) }, 'Publish template'))
-          : h('span', { class: 'libbar' }, h('span', { id: 'lib-stale' }), h('span', { class: 'pill', text: st.draft.meta.libEdit.key ? `Library page · version ${st.draft.meta.libEdit.version || 1}` : 'New library page' }), h('button', { class: 'btn dark sm', id: 'lib-publish', onclick: (e) => publishLibPage(e.currentTarget) }, 'Publish to library'))) : null),
+          ? h('span', { class: 'libbar' }, h('span', { class: 'pill', text: `Template · version ${st.draft.meta.libEdit.version || 1}` }), h('button', { class: 'btn dark sm', id: 'lib-publish-tpl', onclick: (e) => publishLibTemplate(e.currentTarget) }, 'Publish template'))
+          : h('span', { class: 'libbar' }, h('span', { class: 'pill', text: st.draft.meta.libEdit.key ? `Page · version ${st.draft.meta.libEdit.version || 1}` : 'New library page' }), h('button', { class: 'btn dark sm', id: 'lib-publish', onclick: (e) => publishLibPage(e.currentTarget) }, 'Publish to library'))) : null),
       h('div', { class: 'ed-tools' },
         h('button', { class: 'tb fixer', id: 'fix-btn', 'aria-pressed': String(!!ed.fix), 'aria-label': 'AI comments', disabled: ro, title: 'AI comments: click the page to leave a note, then let AI make the changes', onclick: () => { ed.fix = !ed.fix; ed.compose = null; ed.openPin = null; ed.sel = null; paintFix(); paintStage(); } }, svgI('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h8A2.5 2.5 0 0 1 17 5.5V11a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5A2.5 2.5 0 0 1 4 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.5 12c.3 2.2 1.3 3.2 3.5 3.5-2.2.3-3.2 1.3-3.5 3.5-.3-2.2-1.3-3.2-3.5-3.5 2.2-.3 3.2-1.3 3.5-3.5Z" fill="currentColor"/>')),
         h('span', { class: 'sp' }),
@@ -2035,7 +2027,7 @@ function buildEditor() {
       h('div', { class: 'ed-stage', id: 'ed-stage', onpointerdown: (e) => { if (e.target.id === 'ed-stage' || e.target.classList.contains('ed-center')) { if (ed.fix) { ed.compose = null; ed.openPin = null; return paintFix(); } ed.sel = null; exitText(); paint(); } } })),
     h('aside', { class: 'ed-right', id: 'ed-props' })));
   applyPanels();
-  if (st.draft.meta.libEdit && admin) loadLib(true).then(paintLibStale).catch(() => {});
+  if (st.draft.meta.libEdit && admin && !ed.synced?.has(st.open?.id)) { (ed.synced ||= new Set()).add(st.open?.id); loadLib(true).then(syncLibCopy).catch(() => {}); }
   new ResizeObserver(() => paintStage()).observe($('ed-stage'));
 }
 
@@ -2418,8 +2410,10 @@ function fillPlaceholders(t, v) {
 }
 // A fresh, independent copy of a library page (new ids), with placeholders filled.
 function copyLibPage(rec, ord, vals = {}) {
-  return { id: nid(), ord, bg: rec.page.bg, ts: 0, source: { key: rec.key, version: rec.version },
+  const pg = { id: nid(), ord, bg: rec.page.bg, ts: 0, source: { key: rec.key, version: rec.version },
     els: rec.page.els.map((e) => ({ ...structuredClone(e), id: nid(), ts: 0, props: e.type === 'text' ? { ...structuredClone(e.props), text: fillPlaceholders(e.props.text, vals) } : structuredClone(e.props) })) };
+  pg.source.base = pageSig(pg);
+  return pg;
 }
 function libThumb(rec, maxW, maxH) { return scaledPage({ bg: rec.page.bg, els: rec.page.els }, rec.type, maxW, maxH); }
 async function createFromTemplate(tpl, { title, client, project, audience }) {

@@ -528,17 +528,12 @@ function mockRuntime({ uid, people }) {
   ok(store.get('library/tpl-test-proposal').version === 3, 'publishing again with no changes doesn’t make a new version');
   ok([...store.entries()].some(([k, v]) => k.startsWith('changelog/') && v.auto && v.title === 'Client proposal updated'), 'publishing a template adds an entry to the changelog');
   {
-    // The library moves on while this working copy is open: Publish refuses to overwrite it, and Update pulls the newer page in.
+    // A newer version of a page is published while this copy is open: the copy takes it quietly, with no notice or button.
     const k = store.get('library/tpl-test-proposal').pages[0], r = JSON.parse(JSON.stringify(store.get(`library/${k}`)));
     r.version = (r.version || 1) + 1; r.page.els.push({ type: 'text', x: 40, y: 40, w: 400, h: 40, z: 99, props: { text: 'NEWER IN LIBRARY', size: 20, color: 'charcoal', font: 'sans' } });
     store.set(`library/${k}`, r);
-    await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("Update first")');
-    ok((await dean.textContent('#lib-refresh')).startsWith('1 page updated in the library') && store.get(`library/${k}`).version === r.version, 'Publish won’t overwrite a page that is newer in the library, and offers Update');
-    await dean.click('#lib-refresh'); await wait(300);
-    ok(!(await dean.$('#lib-refresh')) && (await dean.textContent('#ed-pages')).length >= 0 && JSON.stringify(await dean.evaluate(() => [...document.querySelectorAll('.thumb-pg')].map((n) => n.textContent).join('|'))).includes('NEWER IN LIBRARY'), 'Update brings the newer library page into the working copy');
-    await wait(3300);
     await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("No changes to publish")');
-    ok(store.get(`library/${k}`).version === r.version, 'and publishing afterwards leaves the library page as it is');
+    ok(!(await dean.$('#lib-refresh')) && store.get(`library/${k}`).version === r.version && (await dean.evaluate(() => [...document.querySelectorAll('.thumb-pg')].map((n) => n.textContent).join('|'))).includes('NEWER IN LIBRARY'), 'the template copy always shows the latest published pages, without any update button');
   }
   await dean.click('#back'); await menu(dean, 'mine'); await wait(300);
   ok(!(await dean.textContent('#pg-body')).includes('Library template:'), 'template working copies don’t show in My Files');
