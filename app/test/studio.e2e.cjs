@@ -470,6 +470,19 @@ function mockRuntime({ uid, people }) {
     const rec = JSON.parse(JSON.stringify(store.get('library/tpl-test-proposal'))), hist = store.get('library/tpl-test-proposal') && store.get('libhist/tpl-test-proposal~v1');
     ok(rec.version === 2 && rec.fileName === 'Proposal' && rec.audience.includes('internal') && rec.pages.length === 4 && !!hist, 'saving a template publishes version 2 for External and Internal, and keeps version 1 in the history');
   }
+  // Click a template to open all of its pages in the editor; add a page and publish the template.
+  await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] .tc-body'); await dean.waitForSelector('#lib-publish-tpl');
+  const tplPagesBefore = (await dean.$$('.thumb-pg')).length;
+  ok(tplPagesBefore === 4 && (await dean.inputValue('#f-title')) === 'Library template: Client proposal', 'clicking a template opens every page of it in the editor');
+  await dean.click('#pg-add'); await dean.waitForFunction((n) => document.querySelectorAll('.thumb-pg').length === n + 1, tplPagesBefore);
+  await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("Published, version 3")');
+  {
+    const rec = store.get('library/tpl-test-proposal'), added = rec.pages.filter((k) => k.startsWith('pg-'));
+    ok(rec.version === 3 && rec.pages.length === 5 && added.length === 1 && store.get(`library/${added[0]}`)?.kind === 'page', 'Publish template saves a new version and adds the new page to the library');
+  }
+  await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("No changes to publish")');
+  ok(store.get('library/tpl-test-proposal').version === 3, 'publishing again with no changes doesn’t make a new version');
+  await dean.click('#back'); await menu(dean, 'tadmin');
   await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tcard2[data-key="prop-back"]');
   await dean.click('#pg-body .tcard2[data-key="prop-back"] .kebab'); await dean.click('#pg-body .tcard2[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
   ok((await dean.inputValue('#f-title')) === 'Library page: Back cover', 'Edit design opens a working copy of the page in the editor');

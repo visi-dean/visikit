@@ -401,6 +401,7 @@ body.doc-mode .tb-center{display:none}
 .tgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
 .tcard2{border:1px solid var(--line);border-radius:18px;overflow:visible;background:var(--canvas);display:grid;align-content:start;transition:box-shadow .2s}
 .tcard2:hover{box-shadow:0 14px 30px -20px rgba(31,41,51,.45)}
+.tcard2.clickable{cursor:pointer}.tcard2.busy{opacity:.6;pointer-events:none}
 .tc-prev{position:relative;aspect-ratio:16/10;background:var(--card);border-radius:17px 17px 0 0;display:grid;place-items:center;overflow:hidden;padding:6px}
 .tc-prev>.mini,.tc-prev>div:first-child{max-width:100%;max-height:100%}
 .tc-status{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--canvas);color:var(--soft);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -1273,9 +1274,9 @@ async function libSave(key, rec, note) {
   return next;
 }
 // Admin card: large preview edge to edge, status top left, actions in a ⋯ menu top right, title and tags below.
-function tadCard({ key, prev, title, status, tags = [], actions }) {
+function tadCard({ key, prev, title, status, tags = [], actions, open }) {
   const menu = h('div', { class: 'kmenu', hidden: true, role: 'menu' }, ...actions.map(([label, fn, act]) => h('button', { role: 'menuitem', 'data-act': act || label.toLowerCase().replace(/\s+/g, '-'), onclick: (e) => { e.stopPropagation(); menu.hidden = true; fn(e); } }, label)));
-  return h('div', { class: 'tcard2', 'data-key': key },
+  return h('div', { class: `tcard2${open ? ' clickable' : ''}`, 'data-key': key, ...(open ? { role: 'button', tabindex: 0, title: 'Open in the editor', onclick: (e) => { if (!e.target.closest('.kebab, .kmenu')) open(e); }, onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(e); } } : {}) },
     h('div', { class: 'tc-prev' }, prev,
       status ? h('span', { class: `tc-status ${status.tone || ''}`, text: status.text }) : null,
       h('button', { class: 'kebab', 'aria-label': `Actions for ${title}`, 'aria-haspopup': 'menu', onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; } }, '⋯'), menu),
@@ -1307,13 +1308,15 @@ function tadminView() {
       return tadCard({ key: t.key, title: t.name, prev: libPage(t.pages[0]) ? libThumb(libPage(t.pages[0]), 320, 200) : null,
         status: t.status === 'published' ? { text: 'Published', tone: 'ok' } : { text: 'Draft' },
         tags: [...audPills(t), h('span', { class: 'pill', text: `${TYPES[t.type]} · ${t.pages.length} pages · v${t.version || 1}` }), gone || missing ? h('span', { class: 'pill warnp', text: `${gone + missing} retired or missing` }) : null].filter(Boolean),
+        open: (e) => { e.currentTarget?.classList.add('busy'); editLibTemplate(t); },
         actions: [
-          ['Edit', () => { st.tedit = { key: t.key, d: structuredClone({ name: t.name, fileName: t.fileName || '', description: t.description || '', type: t.type, audience: tplAud(t), pages: t.pages, status: t.status }) }; refreshPage(); }, 'edit'],
+          ['Open in editor', () => editLibTemplate(t), 'open'],
+          ['Edit details', () => { st.tedit = { key: t.key, d: structuredClone({ name: t.name, fileName: t.fileName || '', description: t.description || '', type: t.type, audience: tplAud(t), pages: t.pages, status: t.status }) }; refreshPage(); }, 'edit'],
           ['Duplicate', async () => { const k = `${slug(t.name)}-copy-${Math.random().toString(36).slice(2, 6)}`; await libSave(k, { ...structuredClone(t), name: `${t.name} (copy)`, status: 'draft', source: 'VisiKit' }, 'Duplicated'); refreshPage(); }],
           ['Retire', async () => { await libSave(t.key, { ...t, status: 'retired' }, 'Retired'); refreshPage(); }]] });
     })) : h('div', { class: 'empty', text: 'No templates here yet. Press + New template.' }));
   }
-  if (st.tab === 'pages') out.push(pages.length ? h('div', { class: 'tgrid2' }, ...pages.map((r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200),
+  if (st.tab === 'pages') out.push(pages.length ? h('div', { class: 'tgrid2' }, ...pages.map((r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), open: () => editLibPage(r),
     status: { text: r.category || 'Page' },
     tags: [h('span', { class: 'pill', text: `${TYPES[r.type]} · v${r.version || 1} · in ${all.filter((t) => t.kind === 'template' && t.status !== 'retired' && t.pages.includes(r.key)).length} template(s)` })],
     actions: [
@@ -1367,6 +1370,43 @@ async function newLibPage() {
   const name = prompt('Name for the new page', 'New page'); if (name == null) return;
   const category = prompt('Section (for example Cover, Pricing, Closing)', '') || '';
   await createDoc({ type, title: `Library page: ${name.trim() || 'New page'}`, audience: 'internal', extra: { libEdit: { key: null, name: name.trim() || 'New page', category: category.trim() } } });
+}
+// Open a whole template in the editor. "Publish template" then saves each changed page as a new version of its library page,
+// adds new pages to the library, and saves the template with the pages in their new order (a new template version).
+async function editLibTemplate(t) {
+  await loadLib();
+  const pages = t.pages.map((k, i) => libPage(k) && copyLibPage(libPage(k), i + 1, {})).filter(Boolean);
+  await createDoc({ type: t.type, title: `Library template: ${t.name}`, pages, audience: 'internal', extra: { libEdit: { tplKey: t.key, name: t.name, version: t.version || 1 } } });
+}
+const libEls = (els) => JSON.stringify(els.filter((e) => !e.del).map(({ id, ts, by, del, ...rest }) => rest));
+async function publishLibTemplate(btn) {
+  const m = st.draft?.meta?.libEdit; if (!m?.tplKey || !admin) return;
+  btn.disabled = true; btn.textContent = 'Publishing…';
+  try {
+    await loadLib(true);
+    const tpl = st.lib.get(m.tplKey); if (!tpl) throw new Error('template missing');
+    const ps = livePages(st.draft), keys = [], changed = [], added = [], newSources = {};
+    for (const [i, pg] of ps.entries()) {
+      const els = pg.els.filter((e) => !e.del).map(({ ts, by, del, ...rest }) => structuredClone(rest));
+      const src = pg.source?.key && st.lib.get(pg.source.key);
+      if (src) {
+        if (libEls(src.page.els) !== libEls(els) || (src.page.bg || '') !== (pg.bg || '')) { const r = await libSave(src.key, { ...src, page: { bg: pg.bg, els }, status: src.status === 'retired' ? 'published' : src.status }, 'Updated'); changed.push(r.name); newSources[pg.id] = { key: src.key, version: r.version }; }
+        keys.push(src.key);
+      } else {
+        const first = els.find((e) => e.type === 'text' && (e.props?.text || '').trim())?.props.text.replace(/\s+/g, ' ').trim().slice(0, 40);
+        const name = first || `${tpl.name} page ${i + 1}`, key = `pg-${slug(tpl.name)}-${Math.random().toString(36).slice(2, 7)}`;
+        const r = await libSave(key, { kind: 'page', type: tpl.type, name, category: 'Added', status: 'published', source: 'VisiKit', page: { bg: pg.bg, els } }, 'Added');
+        added.push(r.name); keys.push(key); newSources[pg.id] = { key, version: r.version };
+      }
+    }
+    const orderChanged = JSON.stringify(keys) !== JSON.stringify(tpl.pages);
+    let ver = tpl.version || 1;
+    if (orderChanged || changed.length || added.length) ver = (await libSave(tpl.key, { ...tpl, pages: keys }, 'Published template')).version;
+    mutate((d) => { for (const p of d.pages) if (newSources[p.id]) p.source = newSources[p.id]; d.meta.libEdit = { ...m, version: ver }; stamp(d.meta); });
+    st.tmsg = `Published ${tpl.name}, version ${ver}: ${changed.length} page${changed.length === 1 ? '' : 's'} updated, ${added.length} added${orderChanged ? ', new page order' : ''}.`;
+    btn.textContent = orderChanged || changed.length || added.length ? `Published, version ${ver}` : 'No changes to publish';
+  } catch (e) { console.error(e); btn.textContent = 'Couldn’t publish. Try again'; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = 'Publish template'; }, 2600);
 }
 async function publishLibPage(btn) {
   const m = st.draft?.meta?.libEdit; if (!m || !admin) return;
@@ -1793,7 +1833,9 @@ function buildEditor() {
         h('input', { class: 'ed-title', id: 'f-title', value: st.draft.meta.title, disabled: ro, 'aria-label': 'Title', onfocus: () => snapshot(), oninput: (e) => mutate((d) => { d.meta.title = e.target.value || 'Untitled'; stamp(d.meta); }, false) }),
         h('span', { class: 'pill', id: 'f-type', 'data-type': t, text: `${TYPES[t]} · ${DIMS[t].join(' × ')}` }),
         h('span', { id: 'save', class: 'status', text: ro ? (st.open.deleted ? 'In the archive. Restore it from My collateral to edit.' : 'View only') : 'Changes save automatically' }),
-        st.draft.meta.libEdit && admin ? h('span', { class: 'libbar' }, h('span', { class: 'pill', text: st.draft.meta.libEdit.key ? `Library page · version ${st.draft.meta.libEdit.version || 1}` : 'New library page' }), h('button', { class: 'btn dark sm', id: 'lib-publish', onclick: (e) => publishLibPage(e.currentTarget) }, 'Publish to library')) : null),
+        st.draft.meta.libEdit && admin ? (st.draft.meta.libEdit.tplKey
+          ? h('span', { class: 'libbar' }, h('span', { class: 'pill', text: `Library template · version ${st.draft.meta.libEdit.version || 1}` }), h('button', { class: 'btn dark sm', id: 'lib-publish-tpl', onclick: (e) => publishLibTemplate(e.currentTarget) }, 'Publish template'))
+          : h('span', { class: 'libbar' }, h('span', { class: 'pill', text: st.draft.meta.libEdit.key ? `Library page · version ${st.draft.meta.libEdit.version || 1}` : 'New library page' }), h('button', { class: 'btn dark sm', id: 'lib-publish', onclick: (e) => publishLibPage(e.currentTarget) }, 'Publish to library'))) : null),
       h('div', { class: 'ed-tools' },
         tool('Text', 'text', svgI('<path d="M5 6h14M12 6v13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')),
         tool('Heading', 'heading', svgI('<path d="M6 5v14M18 5v14M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')),
