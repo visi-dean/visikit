@@ -326,9 +326,9 @@ function mockRuntime({ uid, people }) {
   await dean.waitForSelector('.card');
   ok((await dean.textContent('#chip-name')) === 'Dean (Admin)', 'admin signed in');
   await dean.click('#chip'); await dean.waitForSelector('#pagev h1:has-text("Account")');
-  await dean.click('.way:has-text("All company collateral")');
+  await dean.click('.way:has-text("Company Collateral")');
   await dean.waitForSelector('#pg-body .dcard:has-text("Harbour Tower proposal")', { timeout: 5000 });
-  ok(true, 'admin reaches All company collateral from the profile chip and sees the document unshared');
+  ok(true, 'admin reaches Company Collateral from the profile chip and sees the document unshared');
   await dean.click('.seg button:has-text("List")'); await dean.waitForSelector('#pg-body .listv .row:has-text("Harbour Tower proposal")');
   ok(true, 'list view toggle works');
   // Admin locks the logo; members can no longer change it.
@@ -342,7 +342,7 @@ function mockRuntime({ uid, people }) {
   ok(!(await alice.$('#pg-live .hd')), 'administrator can lock an element; team members can’t move or change it');
   await dean.click('#back');
   await alice.click('#chip'); await alice.waitForSelector('#pagev h1:has-text("Account")');
-  ok(!(await alice.$('.way:has-text("All company collateral")')), 'team members have no company view');
+  ok(!(await alice.$('.way:has-text("Company Collateral")')), 'team members have no company view');
   await openMine(alice, 'Harbour Tower proposal (Alice)');
 
   // Remove Bob.
@@ -508,6 +508,7 @@ function mockRuntime({ uid, people }) {
   await alice.keyboard.press('Escape');
   // Access: administrators are listed; the page explains how to give or remove access through Share.
   ok(!(await alice.isVisible('#side [data-nav="access"]')), 'members don’t see Access');
+  ok((await dean.$$eval('#nav-admin [data-nav]', (b) => b.map((x) => x.textContent))).join() === 'Access,Templates,Company Collateral,Reports', 'Administration reads Access, Templates, Company Collateral, Reports');
   await menu(dean, 'access'); await dean.waitForSelector('#pg-body .acc');
   {
     const txt = await dean.textContent('#pg-body');
