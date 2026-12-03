@@ -1003,7 +1003,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && st.pop) { closePop(); return; }
   if (e.key === 'Escape' && document.body.classList.contains('side-open')) { setSide(false); return; }
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
-  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); (st.page === 'home' ? $('prompt') : $('ai-in')).focus(); }
+  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); if (st.page !== 'home') go('home'); setTimeout(() => $('prompt').focus(), 0); }
 });
 for (const c of document.querySelectorAll('#cards > .card')) c.addEventListener('click', () => c.dataset.type ? toggleChoice(c) : go(c.dataset.pop));
 $('mark').onclick = () => go('home');
@@ -1059,7 +1059,7 @@ const POPS = {
 // Menu destinations are full pages; only Share and Ask/search are pop-outs.
 st.audience = 'external';
 const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand', 'kb', 'reports', 'tadmin', 'access'];
-function markDock() { $('ai-form').hidden = !me || !canWrite || st.page === 'home'; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) { b.setAttribute('aria-current', 'page'); const g = b.closest('.ngrp'); if (g) setGrp(g.dataset.grp, true); } else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
+function markDock() { $('ai-form').hidden = true; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) { b.setAttribute('aria-current', 'page'); const g = b.closest('.ngrp'); if (g) setGrp(g.dataset.grp, true); } else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
 function go(page, opts = {}) {
   if (!me) return;
   closeChoice(true);

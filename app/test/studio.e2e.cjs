@@ -169,13 +169,11 @@ function mockRuntime({ uid, people }) {
 
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
-  ok(!(await alice.isVisible('#ai-form')), 'home uses its own AI prompt, so the bottom AI bar is hidden there');
-  await menu(alice, 'library'); await alice.waitForSelector('#ai-form:not([hidden])');
-  const bar = await alice.locator('#ai-form').boundingBox();
-  ok(bar.y + bar.height > 860 - 40, 'AI bar sits at the bottom of the app on other pages');
-  await alice.fill('#ai-in', 'harbour'); await alice.waitForSelector('#pop:not([hidden]) #pop-body');
-  ok((await alice.locator('#pop').boundingBox()).y < bar.y, 'its results open upwards from the bar');
-  await alice.fill('#ai-in', ''); await alice.keyboard.press('Escape'); await menu(alice, 'home');
+  await menu(alice, 'library'); await wait(300);
+  ok(!(await alice.isVisible('#ai-form')), 'there is no AI bar at the bottom of pages; AI lives in the Home prompt');
+  await alice.keyboard.press('/'); await wait(300);
+  ok(await alice.isVisible('#home') && (await alice.evaluate(() => document.activeElement?.id)) === 'prompt', 'pressing / goes to Home and puts you in the AI prompt');
+  await alice.keyboard.press('Escape');
   await menu(alice, 'brand'); await alice.waitForSelector('#pg-body .bcard');
   const btabs = await alice.$$eval('#pg-body .tabs .tab', (e) => e.map((x) => x.textContent));
   ok((await alice.$$('#pg-body .bcard .bdl')).length === 13 && (await alice.$$('#pg-body .bdl button')).length === 26, 'all 13 logo files are shown, each with SVG and PNG downloads');
