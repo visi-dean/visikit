@@ -293,6 +293,7 @@ body.doc-mode .aibar{left:50%;width:min(720px,calc(100vw - 48px))}
 .chealth.online{color:var(--ok);font-weight:500}.chealth.offline{color:var(--bad);font-weight:500}
 .cpulls{margin:0;font-size:12.5px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
 .bh{margin:8px 0 12px;font-size:16px}
+.ca-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ca-bar .field{flex:1 1 220px;max-width:320px}.ca-add{border:1.5px dashed var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;margin-bottom:18px;background:var(--card)}.ca-add.over{border-color:var(--ink)}.ca-addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ca-addrow .field{flex:1 1 200px;max-width:320px}.ca-addrow select.field{flex:0 1 190px}.ca-hint{font-size:12.5px;color:var(--soft)}.ca-photo{aspect-ratio:4/3;overflow:hidden;border-bottom:1px solid var(--line);background:var(--card)}.ca-photo img{width:100%;height:100%;object-fit:cover;display:block}.ca-files{display:grid;gap:8px}.ca-file{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px}.ca-file .bdl{margin:0}.ca-ext{font-size:11px;font-weight:700;letter-spacing:.04em;padding:6px 8px;border-radius:8px;background:var(--card);color:var(--soft);min-width:42px;text-align:center}.ca-fname{display:grid;min-width:0}.ca-fname a,.ca-fname strong{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ca-fname small{color:var(--soft);font-size:12.5px}@media (max-width:560px){.ca-file{grid-template-columns:auto 1fr}.ca-file .bdl{grid-column:1/-1}}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
 .bgrid.swatches{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .bgrid.two{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
@@ -594,6 +595,7 @@ body.doc-mode .tb-center{display:none}
   <div class="ngrp" data-grp="messaging"><button class="nv ngh" aria-expanded="false" aria-controls="grp-messaging"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Messaging</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-messaging" hidden><button class="nv sub" data-nav="kb" data-tab="messaging"><span>Messaging framework</span></button><button class="nv sub" data-nav="kb" data-tab="tone"><span>Tone of voice</span></button><button class="nv sub" data-nav="kb" data-tab="personas"><span>Personas</span></button><button class="nv sub" data-nav="kb" data-tab="sectors"><span>Sectors</span></button><button class="nv sub" data-nav="kb" data-tab="glossary"><span>Glossary</span></button></div></div>
   <div class="ngrp" data-grp="sales"><button class="nv ngh" aria-expanded="false" aria-controls="grp-sales"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Sales and proof</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-sales" hidden><button class="nv sub" data-nav="kb" data-tab="pricing"><span>Core product pricing</span></button><button class="nv sub" data-nav="kb" data-tab="cases"><span>Case studies</span></button><button class="nv sub" data-nav="kb" data-tab="quotes"><span>Global quotes</span></button><button class="nv sub" data-nav="kb" data-tab="projects"><span>Client projects</span></button></div></div>
   <div class="ngrp" data-grp="web"><button class="nv ngh" aria-expanded="false" aria-controls="grp-web"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span>Websites</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-web" hidden><button class="nv sub" data-nav="kb" data-tab="website"><span>Visibuild website</span></button><button class="nv sub" data-nav="kb" data-tab="helpcentre"><span>Help centre</span></button></div></div>
+  <div class="nh">Client assets</div><button class="nv" data-nav="clients" data-tab="logos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8M8 9h5"/></svg><span>Client logos</span></button><button class="nv" data-nav="clients" data-tab="imagery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span>Client imagery</span></button><button class="nv" data-nav="clients" data-tab="resources"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>Other resources</span></button>
   <div id="nav-admin" hidden><div class="nh">Administration</div><button class="nv" data-nav="access"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 7l3 3M14 9l2 2"/></svg><span>Access</span></button><button class="nv" data-nav="tadmin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span>Templates</span></button><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Company Collateral</span></button><button class="nv" data-nav="reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></button></div>
 </nav>
 <main class="canvas" id="canvas">
@@ -1060,6 +1062,7 @@ const POPS = {
   create: { title: 'New collateral', sub: 'Choose a type, then how to start' },
   mine: { title: 'My Files', sub: '' },
   brand: { title: 'Brand guidelines', sub: 'The Visibuild brand: logos, colour, type, imagery and layout' },
+  clients: { title: 'Client assets', sub: 'Logos, imagery and other resources our clients have given us to use' },
   access: { title: 'Access', sub: 'Who can use the Administration area, and how to change it' },
   tadmin: { title: 'Templates', sub: 'Add and edit the templates and pages everyone builds from' },
   reports: { title: 'Reports', sub: 'How VisiKit is being used across the company' },
@@ -1073,7 +1076,7 @@ const POPS = {
 };
 // Menu destinations are full pages; only Share and Ask/search are pop-outs.
 st.audience = 'external';
-const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand', 'kb', 'reports', 'tadmin', 'access'];
+const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand', 'clients', 'kb', 'reports', 'tadmin', 'access'];
 function markDock() { $('ai-form').hidden = true; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) { b.setAttribute('aria-current', 'page'); const g = b.closest('.ngrp'); if (g) setGrp(g.dataset.grp, true); } else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
 function go(page, opts = {}) {
   if (!me) return;
@@ -1098,6 +1101,7 @@ function go(page, opts = {}) {
   markDock();
   try { if (location.hash !== '#' + page) history.replaceState(null, '', '#' + page); } catch {}
   if (page === 'company') loadCompany();
+  if (page === 'clients') loadClientAssets();
   refreshPage(); $('canvas').scrollTo(0, 0);
 }
 function openPop(name) {
@@ -1197,6 +1201,7 @@ function refreshPage() {
   else if (P === 'account') body.replaceChildren(...accountView());
   else if (P === 'connectors') body.replaceChildren(...connectorsView());
   else if (P === 'brand') body.replaceChildren(...brandView());
+  else if (P === 'clients') body.replaceChildren(...clientsView());
   else if (P === 'kb') body.replaceChildren(...kbView());
   else if (P === 'reports') body.replaceChildren(...reportsView());
   else if (P === 'tadmin') body.replaceChildren(...tadminView());
@@ -1301,6 +1306,123 @@ function brandView() {
         rules('Documents', ['Pitch decks are 16:9 at 1920 × 1080. Proposals and one-pagers are A4 portrait at 794 × 1123.', 'Build every page from the approved library pages. Do not reorder, skip or restyle the standard sequences.'])));
   }
   return [tabs, ...out, h('p', { class: 'status', style: 'padding-top:20px', text: 'Brand system: VisiKit Brand System. Stored in VisiKit; first imported from the Branded Asset Creator and the Visibuild Brand Guidelines (June 2025) on 2 Dec 2026. Administrators will manage this from Admin Studio.' })];
+}
+// ======================= CLIENT ASSETS =======================
+// Logos, imagery and other files our clients have given us to use. Two stores:
+//   clientlib/{key}  the shared set, written by administrators (seeded from the design system's Marketing - Client Logos);
+//   clientup/{uid}   what each person has added: one record per person holding their items (only they and administrators write it).
+// Files live in the artifact's asset store; records keep the /_blob/ url.
+const TABS_C = [['logos', 'Client logos'], ['imagery', 'Client imagery'], ['resources', 'Other resources']];
+const CA_KIND = { logos: 'logo', imagery: 'image', resources: 'file' };
+const CA_REGIONS = [['', 'All regions'], ['AU', 'Australia'], ['UK', 'United Kingdom'], ['US', 'United States']];
+const CA_ACCEPT = { logo: 'image/png,image/svg+xml,image/jpeg,image/webp', image: 'image/png,image/jpeg,image/webp,image/gif', file: '.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp4,.mov,.webm,.csv,.txt,.md,.json' };
+const caSrc = (v) => (typeof v === 'string' && (/^\/_blob\/[0-9a-f]{32}$/.test(v) || /^data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : null);
+const caRegionLabel = (r) => { const g = r.regions || []; if (!g.length || g.length >= 3) return 'All regions'; return g.map((x) => REGIONS[x]?.label || x).join(' and '); };
+const caInRegion = (r, reg) => !reg || !(r.regions || []).length || r.regions.includes(reg);
+const caSize = (n) => !n ? '' : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
+const caExt = (it) => (String(it.file || it.name || '').match(/\.([a-z0-9]{2,5})$/i)?.[1] || (it.type || '').split('/').pop() || 'file').toUpperCase().slice(0, 4);
+async function loadClientAssets() {
+  st.ca = { ...(st.ca || {}), loading: true };
+  try {
+    const [lib, up] = await Promise.all([db.collection('clientlib').get(), db.collection('clientup').get()]);
+    const items = [];
+    for (const d of lib.docs) { const r = d.data(); if (r && caSrc(r.src)) items.push({ ...r, key: d.id, shared: true }); }
+    for (const d of up.docs) for (const it of (d.data()?.items || [])) if (caSrc(it.src)) items.push({ ...it, by: d.id, key: `${d.id}:${it.id}` });
+    await names([...new Set(items.filter((x) => x.by).map((x) => x.by))]).catch(() => {});
+    st.ca = { items, at: Date.now(), up: st.ca?.up };
+  } catch (e) { console.error(e); st.ca = { error: true, up: st.ca?.up }; }
+  if (st.page === 'clients') refreshPage();
+}
+async function caDownload(it, btn) {
+  const was = btn.textContent; btn.disabled = true; btn.textContent = '…';
+  try {
+    const blob = await (await fetch(it.src)).blob();
+    const base = (it.file || `${it.client || 'client'} ${it.name || ''}`).toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client-asset';
+    const filename = `${base}.${caExt(it).toLowerCase()}`, dl = await claude.use('downloads');
+    if (dl) await dl.save({ filename, data: blob });
+    else { const a = h('a', { href: URL.createObjectURL(blob), download: filename }); document.body.append(a); a.click(); a.remove(); }
+    btn.textContent = 'Saved';
+  } catch (e) { btn.textContent = e?.code === 'declined' ? was : 'Try again'; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = was; }, 1500);
+}
+// Add files: each goes to the asset store, then into this person's own record. One write at a time.
+async function caUpload(files) {
+  const u = st.ca.up, kind = CA_KIND[st.tab];
+  const client = (u.client || '').trim();
+  if (!client) { u.msg = 'Enter the client’s name first.'; return refreshPage(); }
+  if (!files.length) return;
+  u.busy = `Adding ${files.length === 1 ? files[0].name : `${files.length} files`}…`; u.msg = null; refreshPage();
+  const added = [], failed = [];
+  try {
+    const as = await claude.use('assets'); if (!as) throw new Error('no assets');
+    for (const f of files) {
+      if (kind !== 'file' && !/^image\//.test(f.type)) { failed.push(f.name); continue; }
+      try { const r = await as.upload(f); added.push({ id: Math.random().toString(36).slice(2, 10), kind, client: client.slice(0, 120), name: (f.name || 'file').slice(0, 160), file: f.name, src: r.url, type: r.contentType || f.type, size: r.sizeBytes || f.size, regions: u.region ? [u.region] : [], at: Date.now() }); }
+      catch { failed.push(f.name); }
+    }
+    if (added.length) {
+      const ref = db.doc(`clientup/${me.id}`), cur = (await ref.get()).data()?.items || [];
+      await ref.set({ items: [...cur, ...added], updatedAt: Date.now() });
+    }
+    u.msg = `${added.length ? `Added ${added.length} to ${client}.` : ''}${failed.length ? ` ${failed.join(', ')} couldn’t be added: ${kind === 'file' ? 'use a PDF, image, video or text file under 20 MB' : 'use a PNG, SVG, JPG or WebP image'}.` : ''}`.trim();
+  } catch (e) { console.error(e); u.msg = 'Files couldn’t be added here. You may not have permission to add files to VisiKit.'; }
+  u.busy = null; await loadClientAssets();
+}
+async function caRemove(it) {
+  if (!confirm(`Remove ${it.name} (${it.client}) from Client assets? It stays in any collateral that already uses it.`)) return;
+  try {
+    if (it.shared) await db.doc(`clientlib/${it.key}`).delete();
+    else { const ref = db.doc(`clientup/${it.by}`), cur = (await ref.get()).data()?.items || []; await ref.set({ items: cur.filter((x) => x.id !== it.id), updatedAt: Date.now() }); }
+  } catch (e) { console.error(e); alert('That couldn’t be removed. Only the person who added it, or an administrator, can remove it.'); }
+  await loadClientAssets();
+}
+function clientsView() {
+  if (!TABS_C.some(([k]) => k === st.tab)) st.tab = 'logos';
+  const ca = st.ca || {}, u = (st.ca ||= {}).up ||= { client: '', region: '', busy: null, msg: null };
+  const kind = CA_KIND[st.tab], word = { logo: 'logos', image: 'images', file: 'files' }[kind];
+  const tabsEl = h('div', { class: 'tabs', style: 'padding:0 0 18px' }, ...TABS_C.map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; u.msg = null; refreshPage(); markDock(); } }, l)));
+  const reg = st.caReg || '';
+  const filt = h('div', { class: 'ca-bar' },
+    h('input', { class: 'field', id: 'ca-q', type: 'search', placeholder: 'Search by client', 'aria-label': 'Search by client', value: st.q || '', oninput: (e) => { st.q = e.target.value; const el = $('ca-list'); if (el) el.replaceWith(caList()); } }),
+    h('div', { class: 'seg', id: 'ca-region', role: 'group', 'aria-label': 'Region' }, ...CA_REGIONS.map(([k, l]) => h('button', { 'data-region': k, 'aria-pressed': String(reg === k), onclick: () => { st.caReg = k; refreshPage(); } }, l))));
+  // Add files: client name, optional region, then pick or drop files.
+  const pick = h('input', { type: 'file', id: 'ca-file', multiple: true, accept: CA_ACCEPT[kind], hidden: true, onchange: (e) => { const fs = [...e.target.files]; e.target.value = ''; caUpload(fs); } });
+  const add = h('div', { class: 'ca-add', id: 'ca-add', ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); }, ondragleave: (e) => e.currentTarget.classList.remove('over'),
+    ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('over'); caUpload([...(e.dataTransfer?.files || [])]); } },
+    h('strong', { text: `Add client ${word}` }),
+    h('div', { class: 'ca-addrow' },
+      h('input', { class: 'field', id: 'ca-client', placeholder: 'Client name', 'aria-label': 'Client name', value: u.client, oninput: (e) => { u.client = e.target.value; } }),
+      h('select', { class: 'field', id: 'ca-reg', 'aria-label': 'Client region', onchange: (e) => { u.region = e.target.value; } }, ...[['', 'Region: all'], ...CA_REGIONS.slice(1)].map(([k, l]) => h('option', { value: k, selected: u.region === k, text: l }))),
+      h('button', { class: 'btn sm', id: 'ca-pick', type: 'button', disabled: !!u.busy, onclick: () => pick.click() }, u.busy ? 'Adding…' : `Choose ${word}`), pick),
+    h('span', { class: 'ca-hint', text: u.busy || u.msg || `Or drop ${word} here. ${kind === 'file' ? 'PDFs, images, video and text files up to 20 MB; save Word, PowerPoint and Excel files as PDF first.' : kind === 'logo' ? 'PNG or SVG with a transparent background is best.' : 'JPG, PNG or WebP.'} Only add material the client has agreed we can use.` }));
+  const mine = (it) => admin || (it.by && it.by === me.id);
+  const meta = (it) => it.shared ? (it.source || 'Shared') : `Added by ${nameOf(it.by)} · ${when(it.at)}`;
+  const acts = (it) => h('span', { class: 'bdl' }, h('button', { class: 'pill', 'data-act': 'dl', onclick: (e) => caDownload(it, e.currentTarget) }, 'Download'),
+    mine(it) && (!it.shared || admin) ? h('button', { class: 'pill', 'data-act': 'rm', onclick: () => caRemove(it) }, 'Remove') : null);
+  function caList() {
+    if (!st.ca || st.ca.loading && !st.ca.items) return h('div', { class: 'empty', id: 'ca-list', text: 'Loading client assets…' });
+    if (st.ca.error) return h('div', { class: 'empty', id: 'ca-list', text: 'Client assets couldn’t be loaded. Reload and try again.' });
+    const q = (st.q || '').toLowerCase();
+    const list = st.ca.items.filter((x) => x.kind === kind && caInRegion(x, reg) && (!q || `${x.client} ${x.name}`.toLowerCase().includes(q)))
+      .sort((a, b) => a.client.localeCompare(b.client) || (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name));
+    if (!list.length) return h('div', { class: 'empty', id: 'ca-list' }, h('strong', { text: q || reg ? 'Nothing matches' : `No client ${word} yet` }),
+      q || reg ? 'Try another client name or region.' : kind === 'image' ? 'Add photos and renders a client has given us to use, such as project photography for a case study.' : 'Add brand guides, project fact sheets and other files a client has given us to use.');
+    if (kind === 'logo') return h('div', { class: 'bgrid ca-grid', id: 'ca-list' }, ...list.map((it) => h('figure', { class: 'bcard', 'data-key': it.key },
+      h('div', { class: 'bswatch logo white' }, h('img', { src: caSrc(it.src), alt: `${it.client} logo`, loading: 'lazy' })),
+      h('figcaption', {}, h('strong', { text: it.client }), h('span', { text: `${caRegionLabel(it)} · ${meta(it)}` }), it.use ? h('span', { text: it.use }) : null, acts(it)))));
+    if (kind === 'image') {
+      const by = new Map(); for (const it of list) { if (!by.has(it.client)) by.set(it.client, []); by.get(it.client).push(it); }
+      return h('div', { id: 'ca-list' }, ...[...by].flatMap(([c, its]) => [h('h3', { class: 'bh', text: c }), h('div', { class: 'bgrid ca-grid' }, ...its.map((it) => h('figure', { class: 'bcard', 'data-key': it.key },
+        h('div', { class: 'ca-photo' }, h('img', { src: caSrc(it.src), alt: `${it.client}: ${it.name}`, loading: 'lazy' })),
+        h('figcaption', {}, h('strong', { text: it.name }), h('span', { text: meta(it) }), acts(it)))))]));
+    }
+    return h('div', { class: 'ca-files', id: 'ca-list' }, ...list.map((it) => h('div', { class: 'ca-file', 'data-key': it.key },
+      h('span', { class: 'ca-ext', text: caExt(it) }),
+      h('span', { class: 'ca-fname' }, caSrc(it.src)?.startsWith('/_blob/') ? h('a', { href: it.src, target: '_blank', rel: 'noopener', text: it.name }) : h('strong', { text: it.name }), h('small', { text: [it.client, caSize(it.size), meta(it)].filter(Boolean).join(' · ') })),
+      acts(it))));
+  }
+  const note = kind === 'logo' ? h('p', { class: 'status', style: 'padding-top:16px', text: 'Logos marked Design system come from the Branded Asset Creator’s Marketing - Client Logos: single-colour Blue Charcoal on a transparent background, made for the customer logo walls. Only use a client’s logo where they have agreed to be named as a customer.' }) : null;
+  return [tabsEl, filt, add, caList(), note].filter(Boolean);
 }
 // ======================= REPORTS (administrators) =======================
 // Built only from what VisiKit records: documents (via escrow, admin-readable), their template and library-page sources, and AI logs.

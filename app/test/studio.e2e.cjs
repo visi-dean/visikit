@@ -23,6 +23,8 @@ store.set('config/pricing', { gc: { bands: [{ upTo: 500, rate: 0.05 }, { upTo: n
 store.set('team/cs-au', { name: 'Casey Lee', team: 'Customer Success', office: 'Melbourne', region: 'AU', email: 'casey@example.com', phone: '0400 000 000' });
 store.set('team/cs-uk', { name: 'Morgan Price', team: 'Customer Success', office: 'London', region: 'UK', email: 'morgan@example.com', phone: '07000 000000' });
 for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'library.json'), 'utf8')))) store.set(`library/${k}`, v);
+// Client logos, as seeded from the design system's Marketing - Client Logos.
+for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'clientlib.json'), 'utf8')))) store.set(`clientlib/${k}`, v);
 const violations = [];
 
 // Mirrors the rules declared at publish (see app/README.md).
@@ -35,7 +37,7 @@ function canRead(p, uid) {
 function canWrite(p, uid) {
   const s = p.split('/'), admin = PEOPLE[uid].level === 'admin';
   if (s[0] === 'data' && s[1] === 'users') return s[2] === uid;
-  if (['pub', 'docs', 'shares', 'escrow', 'ailog'].includes(s[0])) return s[1] === uid || admin;
+  if (['pub', 'docs', 'shares', 'escrow', 'ailog', 'clientup'].includes(s[0])) return s[1] === uid || admin;
   return admin;
 }
 function op(uid, kind, p, data, filters) {
@@ -172,6 +174,43 @@ function mockRuntime({ uid, people }) {
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
   await alice.evaluate(() => { document.querySelector('[data-nav="kb"][data-tab="quotes"]').click(); }); await alice.waitForSelector('#pg-body .kb-src');
   ok((await alice.textContent('#pg-body a.kb-src')).includes('Global Quotes & Proof') && (await alice.getAttribute('#pg-body a.kb-src', 'href')).includes('a9977f5fe79a4995824edff8a7ab2d45') && (await alice.textContent('#pg-body')).includes('Only rows marked Approved'), 'Sales and proof has a Global quotes tab linked to the Notion database, with a summary');
+  {
+    // Client assets: a new sidebar section with logos (seeded from the design system), imagery and other resources.
+    ok((await alice.textContent('#side')).includes('Client assets') && !!(await alice.$('#side [data-nav="clients"][data-tab="imagery"]')) && !!(await alice.$('#side [data-nav="clients"][data-tab="resources"]')), 'the sidebar has a Client assets section: Client logos, Client imagery and Other resources');
+    await alice.click('#side [data-nav="clients"][data-tab="logos"]'); await alice.waitForSelector('#ca-list .bcard');
+    const n = async () => (await alice.$$('#ca-list .bcard')).length;
+    ok((await alice.textContent('#pagev h1')) === 'Client assets' && await n() === 39 && (await alice.textContent('#ca-list')).includes('BESIX Watpac') && (await alice.textContent('#ca-list')).includes('Design system'), 'Client logos starts with the 39 client logos from the design system');
+    ok(!(await alice.$('#ca-list [data-act="rm"]')) && !!(await alice.$('#ca-list [data-act="dl"]')), 'staff can download the shared logos but not remove them');
+    await alice.click('#ca-region [data-region="UK"]'); await wait(100); const uk = await n();
+    await alice.click('#ca-region [data-region="US"]'); await wait(100); const us = await n();
+    await alice.click('#ca-region [data-region=""]'); await wait(100);
+    ok(uk === 12 && us === 3, 'the region toggle shows the logos for that region, plus global ones');
+    await alice.fill('#ca-q', 'keltbray'); await wait(100);
+    ok(await n() === 1, 'client assets can be searched by client'); await alice.fill('#ca-q', '');
+    await alice.click('#side [data-nav="clients"][data-tab="imagery"]'); await alice.waitForSelector('#ca-list.empty');
+    ok((await alice.textContent('#ca-list')).includes('No client images yet'), 'Client imagery starts empty');
+    await alice.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await alice.waitForSelector('#ca-add .ca-hint:has-text("Enter the client")');
+    await alice.fill('#ca-client', 'Mirvac');
+    await alice.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await alice.waitForSelector('#ca-list .ca-photo img');
+    const mineRec = store.get('clientup/u_alice');
+    ok(mineRec?.items?.length === 1 && mineRec.items[0].client === 'Mirvac' && mineRec.items[0].kind === 'image' && (await alice.textContent('#ca-list')).includes('Added by You'), 'staff can add client images, saved under the client’s name');
+    alice.once('dialog', (d) => d.accept());
+    await alice.click('#ca-list [data-act="rm"]'); await alice.waitForSelector('#ca-list.empty');
+    ok(store.get('clientup/u_alice').items.length === 0, 'the person who added an image can remove it');
+    await alice.click('#side [data-nav="clients"][data-tab="resources"]'); await alice.waitForSelector('#ca-list.empty');
+    await alice.fill('#ca-client', 'Mirvac');
+    await alice.setInputFiles('#ca-file', { name: 'Brand guide.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+    await alice.waitForSelector('#ca-list .ca-file');
+    ok((await alice.textContent('#ca-list .ca-file')).includes('Brand guide.pdf') && (await alice.textContent('#ca-list .ca-ext')) === 'PDF', 'Other resources takes files such as a client’s PDF brand guide');
+    ok(!(await alice.textContent('#pg-body')).includes('null'), 'no stray text under the list');
+    ok(!violations.length, 'client assets stay inside the access rules');
+    await menu(dean, 'mine'); await dean.click('#side [data-nav="clients"][data-tab="resources"]'); await dean.waitForSelector('#ca-list .ca-file');
+    ok(!!(await dean.$('#ca-list [data-act="rm"]')), 'administrators can remove what anyone has added');
+    await dean.click('#mark'); await dean.waitForSelector('.card');
+    alice.once('dialog', (d) => d.accept()); await alice.click('#ca-list [data-act="rm"]'); await alice.waitForSelector('#ca-list.empty');
+  }
   await menu(alice, 'library'); await wait(300);
   ok(!(await alice.isVisible('#ai-form')), 'there is no AI bar at the bottom of pages; AI lives in the Home prompt');
   await alice.keyboard.press('/'); await wait(300);

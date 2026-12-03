@@ -1,0 +1,584 @@
+{
+ "ds-besix-watpac": {
+  "kind": "logo",
+  "client": "BESIX Watpac",
+  "name": "BESIX Watpac logo",
+  "file": "besix-watpac.png",
+  "src": "/_blob/13ec4c8f4932def81a757ab7a317e2a0",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 0,
+  "at": 1796342400000
+ },
+ "ds-multiplex": {
+  "kind": "logo",
+  "client": "Multiplex",
+  "name": "Multiplex logo",
+  "file": "multiplex.png",
+  "src": "/_blob/46bce7559a670a5c258313b596de1187",
+  "type": "image/png",
+  "regions": [],
+  "source": "Design system",
+  "use": "On both customer logo walls.",
+  "order": 1,
+  "at": 1796342400000
+ },
+ "ds-cbus-property": {
+  "kind": "logo",
+  "client": "Cbus Property",
+  "name": "Cbus Property logo",
+  "file": "cbus-property.png",
+  "src": "/_blob/495a3d91fb5dc3a282a7425b4b1ec473",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 2,
+  "at": 1796342400000
+ },
+ "ds-aw-edwards": {
+  "kind": "logo",
+  "client": "AW Edwards",
+  "name": "AW Edwards logo",
+  "file": "aw-edwards.png",
+  "src": "/_blob/bbefd1181586d17484d6c093be2b116c",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 3,
+  "at": 1796342400000
+ },
+ "ds-pact": {
+  "kind": "logo",
+  "client": "PACT",
+  "name": "PACT logo",
+  "file": "pact.png",
+  "src": "/_blob/5ec9cbd2cde393b4878f15e008b152ed",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 4,
+  "at": 1796342400000
+ },
+ "ds-mirvac": {
+  "kind": "logo",
+  "client": "Mirvac",
+  "name": "Mirvac logo",
+  "file": "mirvac.png",
+  "src": "/_blob/2163c8017f2762d434c1f2f1acc297de",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 5,
+  "at": 1796342400000
+ },
+ "ds-icon": {
+  "kind": "logo",
+  "client": "Icon",
+  "name": "Icon logo",
+  "file": "icon.png",
+  "src": "/_blob/5ab764deb386c438c33dac347f654e3b",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 6,
+  "at": 1796342400000
+ },
+ "ds-richard-crookes-constructions": {
+  "kind": "logo",
+  "client": "Richard Crookes Constructions",
+  "name": "Richard Crookes Constructions logo",
+  "file": "richard-crookes-constructions.png",
+  "src": "/_blob/7917771c4c3fb537c8a253651dd0bfd2",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 7,
+  "at": 1796342400000
+ },
+ "ds-kapitol": {
+  "kind": "logo",
+  "client": "Kapitol",
+  "name": "Kapitol logo",
+  "file": "kapitol.png",
+  "src": "/_blob/934702579a5618eba31f7c0f460945c1",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 8,
+  "at": 1796342400000
+ },
+ "ds-crema": {
+  "kind": "logo",
+  "client": "Crema",
+  "name": "Crema logo",
+  "file": "crema.png",
+  "src": "/_blob/aa4a4ea1b04188f41b80780cd7422c0e",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 9,
+  "at": 1796342400000
+ },
+ "ds-hacer-group": {
+  "kind": "logo",
+  "client": "Hacer Group",
+  "name": "Hacer Group logo",
+  "file": "hacer-group.png",
+  "src": "/_blob/7cdb47dc41417250a5154c089a462d0c",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 10,
+  "at": 1796342400000
+ },
+ "ds-mcconnell-dowell": {
+  "kind": "logo",
+  "client": "McConnell Dowell",
+  "name": "McConnell Dowell logo",
+  "file": "mcconnell-dowell.png",
+  "src": "/_blob/8c95d4e5aec19f1aa60d5a0fd2a0bfa8",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Works across Asia Pacific. On the Australian customer logo wall.",
+  "order": 11,
+  "at": 1796342400000
+ },
+ "ds-built": {
+  "kind": "logo",
+  "client": "Built",
+  "name": "Built logo",
+  "file": "built.png",
+  "src": "/_blob/f75870070230593bdad261320f429a0c",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 12,
+  "at": 1796342400000
+ },
+ "ds-texco": {
+  "kind": "logo",
+  "client": "Texco",
+  "name": "Texco logo",
+  "file": "texco.png",
+  "src": "/_blob/22bc037478f6efdae9be843362e4ad2e",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 13,
+  "at": 1796342400000
+ },
+ "ds-brady-group": {
+  "kind": "logo",
+  "client": "Brady Group",
+  "name": "Brady Group logo",
+  "file": "brady-group.png",
+  "src": "/_blob/1fd364ee31a09df1ccf2ce8d5733b9c9",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 14,
+  "at": 1796342400000
+ },
+ "ds-hamilton-marino": {
+  "kind": "logo",
+  "client": "Hamilton Marino",
+  "name": "Hamilton Marino logo",
+  "file": "hamilton-marino.png",
+  "src": "/_blob/6167e407c7aaf6f9505f8fbf86e667dc",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 15,
+  "at": 1796342400000
+ },
+ "ds-delta-group": {
+  "kind": "logo",
+  "client": "Delta Group",
+  "name": "Delta Group logo",
+  "file": "delta-group.png",
+  "src": "/_blob/76ec7ef026da01f9bf285613b16e147b",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 16,
+  "at": 1796342400000
+ },
+ "ds-toga": {
+  "kind": "logo",
+  "client": "Toga",
+  "name": "Toga logo",
+  "file": "toga.png",
+  "src": "/_blob/bbaacadce02e8fce37f9ae8efc72b0c2",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 17,
+  "at": 1796342400000
+ },
+ "ds-southbase-construction": {
+  "kind": "logo",
+  "client": "Southbase Construction",
+  "name": "Southbase Construction logo",
+  "file": "southbase-construction.png",
+  "src": "/_blob/4e1f0c0962ebd3cb752018f30821c4e3",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "On the Australian customer logo wall.",
+  "order": 18,
+  "at": 1796342400000
+ },
+ "ds-2construct": {
+  "kind": "logo",
+  "client": "2Construct",
+  "name": "2Construct logo",
+  "file": "2construct.png",
+  "src": "/_blob/281f236579848fcfe324ead6cecc13e4",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 19,
+  "at": 1796342400000
+ },
+ "ds-arc-structural": {
+  "kind": "logo",
+  "client": "ARC Structural",
+  "name": "ARC Structural logo",
+  "file": "arc-structural.png",
+  "src": "/_blob/753289eac35f841560ed4c75a25f277e",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 20,
+  "at": 1796342400000
+ },
+ "ds-camillo": {
+  "kind": "logo",
+  "client": "Camillo",
+  "name": "Camillo logo",
+  "file": "camillo.png",
+  "src": "/_blob/83c3bc66fca42d020a8a1aefb3a8b99d",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 21,
+  "at": 1796342400000
+ },
+ "ds-figurehead-constructions": {
+  "kind": "logo",
+  "client": "Figurehead Constructions",
+  "name": "Figurehead Constructions logo",
+  "file": "figurehead-constructions.png",
+  "src": "/_blob/4f22e2be141ca10130c9e92f8acce78a",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 22,
+  "at": 1796342400000
+ },
+ "ds-pinnacl-construction": {
+  "kind": "logo",
+  "client": "Pinnacl Construction",
+  "name": "Pinnacl Construction logo",
+  "file": "pinnacl-construction.png",
+  "src": "/_blob/c0efb85849f57b6494d3f11501aaa090",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 23,
+  "at": 1796342400000
+ },
+ "ds-polyseal": {
+  "kind": "logo",
+  "client": "Polyseal",
+  "name": "Polyseal logo",
+  "file": "polyseal.png",
+  "src": "/_blob/5af12d2dbe862a2b73ddbe4ba102d70b",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 24,
+  "at": 1796342400000
+ },
+ "ds-prime-group": {
+  "kind": "logo",
+  "client": "Prime Group",
+  "name": "Prime Group logo",
+  "file": "prime-group.png",
+  "src": "/_blob/0f208adc6684582aa791d1c0bb062f61",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 25,
+  "at": 1796342400000
+ },
+ "ds-proline-facades": {
+  "kind": "logo",
+  "client": "Proline Facades",
+  "name": "Proline Facades logo",
+  "file": "proline-facades.png",
+  "src": "/_blob/4a3377b71131f5bc623f19fb8e9402d6",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 26,
+  "at": 1796342400000
+ },
+ "ds-track-works-civil-contracting": {
+  "kind": "logo",
+  "client": "Track Works Civil Contracting",
+  "name": "Track Works Civil Contracting logo",
+  "file": "track-works-civil-contracting.png",
+  "src": "/_blob/e716d3ddf1ee1e09b6a061b83f0ada09",
+  "type": "image/png",
+  "regions": [
+   "AU"
+  ],
+  "source": "Design system",
+  "use": "Used in customer stories.",
+  "order": 27,
+  "at": 1796342400000
+ },
+ "ds-innovo": {
+  "kind": "logo",
+  "client": "Innovo",
+  "name": "Innovo logo",
+  "file": "innovo.png",
+  "src": "/_blob/f570742cfc5f52a6b57cb8d77286531c",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 28,
+  "at": 1796342400000
+ },
+ "ds-structure-tone": {
+  "kind": "logo",
+  "client": "Structure Tone",
+  "name": "Structure Tone logo",
+  "file": "structure-tone.png",
+  "src": "/_blob/3625d0cfb2e2d8b24dc8366e2ec1a90b",
+  "type": "image/png",
+  "regions": [
+   "UK",
+   "US"
+  ],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 29,
+  "at": 1796342400000
+ },
+ "ds-agilite": {
+  "kind": "logo",
+  "client": "Agilité",
+  "name": "Agilité logo",
+  "file": "agilite.png",
+  "src": "/_blob/bb6813826af0ce17e081a84cccaa451c",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "The supplied version, with “A Parella Company” under the name. On the UK customer logo wall.",
+  "order": 30,
+  "at": 1796342400000
+ },
+ "ds-global-switch": {
+  "kind": "logo",
+  "client": "Global Switch",
+  "name": "Global Switch logo",
+  "file": "global-switch.png",
+  "src": "/_blob/bf7ebea29a91f399b3ba70f36e2136a3",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 31,
+  "at": 1796342400000
+ },
+ "ds-jp-morgan-asset-management": {
+  "kind": "logo",
+  "client": "J.P. Morgan Asset Management",
+  "name": "J.P. Morgan Asset Management logo",
+  "file": "jp-morgan-asset-management.png",
+  "src": "/_blob/6fe44cb4c513989c910b2d9ffac8c6f1",
+  "type": "image/png",
+  "regions": [],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 32,
+  "at": 1796342400000
+ },
+ "ds-erith": {
+  "kind": "logo",
+  "client": "Erith",
+  "name": "Erith logo",
+  "file": "erith.png",
+  "src": "/_blob/fb629fcc12a04e87831f8c2b224d520d",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 33,
+  "at": 1796342400000
+ },
+ "ds-keltbray": {
+  "kind": "logo",
+  "client": "Keltbray",
+  "name": "Keltbray logo",
+  "file": "keltbray.png",
+  "src": "/_blob/4e842fa0a3d50ea0e7061c58aad4e837",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 34,
+  "at": 1796342400000
+ },
+ "ds-solway-precast-products": {
+  "kind": "logo",
+  "client": "Solway Precast Products",
+  "name": "Solway Precast Products logo",
+  "file": "solway-precast-products.png",
+  "src": "/_blob/2b2430776463b6dd3e7dfdbd464d47a7",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 35,
+  "at": 1796342400000
+ },
+ "ds-emtec-southern": {
+  "kind": "logo",
+  "client": "Emtec Southern",
+  "name": "Emtec Southern logo",
+  "file": "emtec-southern.png",
+  "src": "/_blob/0a74ca052b7e71a3f71f78d619bbcd5d",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "The Emtec Southern and Sauter Group lockup, kept as one logo. On the UK customer logo wall.",
+  "order": 36,
+  "at": 1796342400000
+ },
+ "ds-getjar": {
+  "kind": "logo",
+  "client": "Getjar (Masterson Holdings)",
+  "name": "Getjar (Masterson Holdings) logo",
+  "file": "getjar.png",
+  "src": "/_blob/9aeb7594b6f7929050e7149f9018d122",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "MH Getjar Special Projects, part of Masterson Holdings. On the UK customer logo wall.",
+  "order": 37,
+  "at": 1796342400000
+ },
+ "ds-wernick-group": {
+  "kind": "logo",
+  "client": "Wernick Group",
+  "name": "Wernick Group logo",
+  "file": "wernick-group.png",
+  "src": "/_blob/bcc483eacef92ef91f8c528157030263",
+  "type": "image/png",
+  "regions": [
+   "UK"
+  ],
+  "source": "Design system",
+  "use": "On the UK customer logo wall.",
+  "order": 38,
+  "at": 1796342400000
+ }
+}

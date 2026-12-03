@@ -33,4 +33,8 @@ docs                read view   write admin   | docs/{self}    write interact
 shares              read view   write admin   | shares/{self}  write interact
 escrow              read admin  write admin   | escrow/{self}  read interact, write interact
 ailog               read admin  write admin   | ailog/{self}   read interact, write interact
+clientup            read view   write admin   | clientup/{self} write interact
 ```
+
+Client assets: `clientlib/{key}` holds the shared client logos (administrators only, under the root rule; seeded from the
+design system's Marketing - Client Logos), and `clientup/{uid}` holds the logos, images and files each person adds.
