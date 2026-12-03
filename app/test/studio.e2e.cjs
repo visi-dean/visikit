@@ -227,6 +227,7 @@ function mockRuntime({ uid, people }) {
   await alice.fill('#c-title', 'Harbour Tower proposal'); await alice.fill('#c-client', 'Acme Build');
   await alice.click('#c-go');
   await alice.waitForSelector('#pg-live');
+  { const r = await alice.$eval('.ed', (e) => { const b = e.getBoundingClientRect(); return [b.x, b.width, innerWidth]; }); ok(r[0] === 0 && Math.abs(r[1] - r[2]) < 2, 'the editor runs the full width of the app'); }
   ok((await alice.inputValue('#f-title')) === 'Harbour Tower proposal' && (await alice.getAttribute('#f-type', 'data-type')) === 'proposal', 'document opens in the editor with its title and type');
   ok((await alice.$$('.thumb-pg')).length === 1 && (await liveText(alice)).includes('Harbour Tower proposal') && (await liveText(alice)).includes('Acme Build'), 'new proposal starts with a branded cover page filled with title and client');
   const dims = await alice.evaluate(() => { const r = document.querySelector('#pg-live'); return [r.style.width, r.style.height]; });

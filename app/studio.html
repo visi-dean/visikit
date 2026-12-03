@@ -413,7 +413,8 @@ body.doc-mode .tb-center{display:none}
 .pagev .empty{border:1px dashed var(--line);border-radius:20px}
 /* editor: full-bleed while a document is open */
 /* editor */
-.docv:has(.ed){padding:0;display:block}
+.docv:has(.ed){padding:0;display:block;justify-items:stretch}
+.docv>.ed{width:100%;justify-self:stretch}
 .ed{display:grid;grid-template-columns:calc(170px + 2 * var(--gut,20px)) minmax(0,1fr) calc(244px + 2 * var(--gut,20px));height:calc(100svh - var(--topbar) - 1px)}
 .ed-left{border-right:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
 .ed-lh{display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut,20px) 12px}
