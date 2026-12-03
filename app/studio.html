@@ -381,7 +381,8 @@ body.doc-mode .tb-center{display:none}
 @keyframes cdot{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.cdot.checking{animation:none}}
 .tad-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.tad-card{display:grid;gap:8px;padding-bottom:12px}.tad-tags,.tad-act{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px}
+.tad-card{display:grid;gap:8px;padding-bottom:12px;align-content:start}
+.tad-card .dinfo{grid-template-columns:1fr auto;align-items:start}.tad-card .dinfo .t{white-space:normal;overflow:visible}.tad-card .dinfo .m{grid-column:1/-1;white-space:normal}.tad-tags,.tad-act{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px}
 .pill.warnp{color:var(--ink);border-color:var(--orange)}
 .tad-edit{border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;margin-bottom:18px;background:var(--canvas)}
 .te-pages{display:grid;gap:6px}.te-pg{display:grid;grid-template-columns:24px 96px 1fr auto auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
@@ -1285,7 +1286,7 @@ function tadminView() {
           h('span', { class: 'm', text: `${TYPES[t.type]} · ${t.pages.length} page${t.pages.length === 1 ? '' : 's'} · version ${t.version || 1}` })),
         h('div', { class: 'tad-tags' }, ...audPills(t), gone || missing ? h('span', { class: 'pill warnp', text: `${gone + missing} page${gone + missing === 1 ? '' : 's'} retired or missing` }) : null),
         h('div', { class: 'tad-act' },
-          h('button', { class: 'pill', 'data-act': 'edit', onclick: () => { st.tedit = { key: t.key, d: structuredClone({ name: t.name, description: t.description || '', type: t.type, audience: tplAud(t), pages: t.pages, status: t.status }) }; refreshPage(); scrollTo?.({ top: 0 }); } }, 'Edit'),
+          h('button', { class: 'pill', 'data-act': 'edit', onclick: () => { st.tedit = { key: t.key, d: structuredClone({ name: t.name, fileName: t.fileName || '', description: t.description || '', type: t.type, audience: tplAud(t), pages: t.pages, status: t.status }) }; refreshPage(); scrollTo?.({ top: 0 }); } }, 'Edit'),
           h('button', { class: 'pill', onclick: async () => { const k = `${slug(t.name)}-copy-${Math.random().toString(36).slice(2, 6)}`; await libSave(k, { ...structuredClone(t), name: `${t.name} (copy)`, status: 'draft', source: 'VisiKit' }, 'Duplicated'); refreshPage(); } }, 'Duplicate'),
           h('button', { class: 'pill', onclick: async () => { await libSave(t.key, { ...t, status: 'retired' }, 'Retired'); refreshPage(); } }, 'Retire')));
     })) : h('div', { class: 'empty', text: 'No templates here yet. Press + New template.' }));
@@ -1314,7 +1315,7 @@ function tplEditor() {
     if (!d.pages.length) { st.tmsg = 'Add at least one page.'; return re(); }
     if (!d.audience.length) { st.tmsg = 'Choose External, Internal or both.'; return re(); }
     const key = E.key || `tpl-${slug(d.name)}-${Math.random().toString(36).slice(2, 6)}`, old = st.lib.get(key) || {};
-    await libSave(key, { ...old, kind: 'template', name: d.name.trim(), description: d.description.trim(), type: d.type, audience: d.audience, pages: d.pages, status, source: old.source || 'VisiKit' }, status === 'published' ? 'Published' : 'Saved as draft');
+    await libSave(key, { ...old, kind: 'template', name: d.name.trim(), fileName: (d.fileName || '').trim(), description: d.description.trim(), type: d.type, audience: d.audience, pages: d.pages, status, source: old.source || 'VisiKit' }, status === 'published' ? 'Published' : 'Saved as draft');
     st.tedit = null; re();
   };
   return h('section', { class: 'tad-edit', id: 'tad-edit' },
@@ -1322,6 +1323,7 @@ function tplEditor() {
     h('div', { class: 'qgrid' },
       h('label', { class: 'q' }, h('span', { class: 'ql', text: 'Name' }), h('input', { class: 'field', id: 'te-name', value: d.name, oninput: (e) => { d.name = e.target.value; } })),
       h('label', { class: 'q' }, h('span', { class: 'ql', text: 'Collateral type' }), h('select', { class: 'field', id: 'te-type', disabled: !!E.key, onchange: (e) => { d.type = e.target.value; d.pages = []; re(); } }, ...Object.entries(TYPES).map(([k, l]) => h('option', { value: k, selected: d.type === k }, l)))),
+      h('label', { class: 'q' }, h('span', { class: 'ql', text: 'Name in file names' }), h('input', { class: 'field', id: 'te-file', value: d.fileName || '', placeholder: 'e.g. Pitch Deck', oninput: (e) => { d.fileName = e.target.value; } }), h('small', { text: 'Used in "[client] x Visibuild_[this]_[MON YYYY]". Leave blank to use the name.' })),
       h('label', { class: 'q wide' }, h('span', { class: 'ql', text: 'Description' }), h('input', { class: 'field', id: 'te-desc', value: d.description, placeholder: 'What it’s for, shown under the template', oninput: (e) => { d.description = e.target.value; } })),
       h('div', { class: 'q' }, h('span', { class: 'ql', text: 'Available for' }), h('div', { class: 'qchips', id: 'te-aud' }, ...[['external', 'External'], ['internal', 'Internal']].map(([k, l]) => h('button', { type: 'button', class: 'chip2', 'data-aud': k, 'aria-pressed': String(d.audience.includes(k)), onclick: () => { d.audience = d.audience.includes(k) ? d.audience.filter((x) => x !== k) : [...d.audience, k]; re(); } }, l))), h('small', { text: 'Follows the External / Internal switch people use when they create.' }))),
     h('div', { class: 'ql', style: 'margin-top:6px', text: `Pages, in order (${d.pages.length})` }),
@@ -2289,7 +2291,7 @@ async function logoFind(f) {
 }
 // Document name, written for them as they fill the form: "[client name] x Visibuild_[template]_[month], [year]".
 function autoTitle(tpl, a) {
-  const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${d.getFullYear()}`, name = tpl.name.replace(/^One-pager: /, '').split(':')[0].trim();
+  const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${d.getFullYear()}`, name = (tpl.fileName || tpl.name.replace(/^One-pager: /, '').split(':')[0]).trim();
   const client = st.audience === 'external' ? (a.client || '').trim() : '';
   return `${client ? `${client} x ` : ''}Visibuild_${name}_${when}`;
 }

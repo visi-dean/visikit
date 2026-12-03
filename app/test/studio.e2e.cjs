@@ -462,11 +462,12 @@ function mockRuntime({ uid, people }) {
   ok(!(await alice.isVisible('#side [data-nav="tadmin"]')), 'members don’t see Templates');
   await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tad-card[data-key="tpl-test-proposal"]');
   await dean.click('#pg-body .tad-card[data-key="tpl-test-proposal"] [data-act="edit"]'); await dean.waitForSelector('#tad-edit');
+  await dean.fill('#te-file', 'Proposal');
   await dean.click('#te-aud [data-aud="internal"]'); await dean.selectOption('#te-addsel', 'prop-intro'); await dean.click('#te-add');
   await dean.click('#te-publish'); await dean.waitForSelector('#tad-msg');
   {
     const rec = JSON.parse(JSON.stringify(store.get('library/tpl-test-proposal'))), hist = store.get('library/tpl-test-proposal') && store.get('libhist/tpl-test-proposal~v1');
-    ok(rec.version === 2 && rec.audience.includes('internal') && rec.pages.length === 4 && !!hist, 'saving a template publishes version 2 for External and Internal, and keeps version 1 in the history');
+    ok(rec.version === 2 && rec.fileName === 'Proposal' && rec.audience.includes('internal') && rec.pages.length === 4 && !!hist, 'saving a template publishes version 2 for External and Internal, and keeps version 1 in the history');
   }
   await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector('#pg-body .tad-card[data-key="prop-back"]');
   await dean.click('#pg-body .tad-card[data-key="prop-back"] [data-act="design"]'); await dean.waitForSelector('#lib-publish');
