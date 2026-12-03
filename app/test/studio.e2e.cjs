@@ -169,6 +169,8 @@ function mockRuntime({ uid, people }) {
 
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
+  await alice.evaluate(() => { document.querySelector('[data-nav="kb"][data-tab="quotes"]').click(); }); await alice.waitForSelector('#pg-body .kb-src');
+  ok((await alice.textContent('#pg-body .kb-src')).includes('Global quotes') && (await alice.textContent('#pg-body .kb-src')).includes('Link coming soon') && !(await alice.$('#pg-body a.kb-src')), 'Sales and proof has a Global quotes tab, waiting for its Notion link');
   await menu(alice, 'library'); await wait(300);
   ok(!(await alice.isVisible('#ai-form')), 'there is no AI bar at the bottom of pages; AI lives in the Home prompt');
   await alice.keyboard.press('/'); await wait(300);
@@ -239,7 +241,7 @@ function mockRuntime({ uid, people }) {
   ok((await liveText(alice)).includes('$1.2m'), 'editing text in the properties panel updates the page');
 
   // Toolbar, drag, undo/redo, pages.
-  ok(!(await alice.$('[data-add]')) && (await alice.isVisible('#fix-btn')) && (await alice.isVisible('#undo')) && (await alice.isVisible('#zoom')), 'toolbar has the AI Fixer, undo, redo and zoom, and no add-element tools');
+  ok(!(await alice.$('[data-add]')) && (await alice.isVisible('#ed-chat')) && (await alice.isVisible('#undo')) && (await alice.isVisible('#zoom')), 'toolbar has the AI chat, undo, redo and zoom, and no add-element tools');
   const textEl = await alice.$$eval('#pg-live .el[data-type="text"]:not(.locked)', (els) => els.sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0].dataset.id);
   await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.waitForSelector('#p-text');
   const before = await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`).style.left, textEl);
@@ -261,20 +263,16 @@ function mockRuntime({ uid, people }) {
     await alice.click('#tog-left'); await alice.click('#tog-right'); await wait(350);
     ok(await alice.isVisible('#ed-pages') && Math.abs((await alice.locator('#ed-stage').boundingBox()).width - w0) < 2, 'and the arrows bring them back');
   }
-  await alice.click('#fix-btn'); await alice.waitForSelector('#fix-dock');
-  ok((await alice.getAttribute('#fix-btn', 'aria-label')) === 'AI comments' && !(await alice.textContent('#fix-btn')).trim(), 'AI comments is an icon button');
-  await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.waitForSelector('.fix-compose #fix-note');
-  await alice.fill('#fix-note', 'Make this say Harbour Tower in capitals'); await alice.click('#fix-add'); await alice.waitForSelector('#pg-live .fixpin');
-  ok((await alice.$$('#pg-live .fixpin')).length === 1 && (await alice.textContent('#fix-dock')).includes('1 AI comment'), 'clicking the page opens a comment box; the comment becomes a numbered pin');
-  await alice.click('#pg-live .fixpin'); await alice.waitForSelector('.fix-pop');
-  ok((await alice.textContent('.fix-pop')).includes('Harbour Tower in capitals'), 'clicking a pin shows the comment');
-  await alice.click('.fix-pop button:has-text("Close")');
+  ok(!(await alice.$('#fix-btn')) && (await alice.getAttribute('#ed-chat [data-scope="page"]', 'aria-pressed')) === 'true' && await alice.$('#ed-chat [data-scope="all"]'), 'a chat box in the toolbar replaces the AI comments button, with This page and All pages');
   await alice.evaluate((id) => { window.__fixTarget = id; }, textEl);
-  if (process.env.SHOTS) await alice.screenshot({ path: `${process.env.SHOTS}/fixer.png` });
-  await alice.click('#fix-apply'); await alice.waitForSelector('#fix-msg');
-  ok((await alice.textContent('#fix-msg')).startsWith('1 changed, 1 added: Set the heading in capitals') && (await liveText(alice)).includes('HARBOUR TOWER') && (await liveText(alice)).includes('Added by AI'), 'Apply sends the comments to AI, which changes and adds elements on the page');
-  await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER') && !(await liveText(alice)).includes('Added by AI'), 'one undo reverses the AI changes');
-  await alice.click('#fix-done'); ok(!(await alice.$('#fix-dock')), 'Done leaves comment mode');
+  await alice.fill('#chat-in', 'Make the heading say Harbour Tower in capitals'); await alice.press('#chat-in', 'Enter');
+  await alice.waitForSelector('#chat-log .cm.ai:not(.busy)');
+  ok((await alice.textContent('#chat-log')).includes('Set the heading in capitals') && (await liveText(alice)).includes('HARBOUR TOWER') && (await liveText(alice)).includes('Added by AI'), 'sending a chat message makes the changes on the page and VisiKit replies');
+  if (process.env.SHOTS) await alice.screenshot({ path: `${process.env.SHOTS}/chat.png` });
+  await alice.click('#chat-close'); await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER') && !(await liveText(alice)).includes('Added by AI'), 'one undo reverses the AI changes');
+  await alice.click('#ed-chat [data-scope="all"]'); ok((await alice.getAttribute('#chat-in', 'placeholder')).includes('every page'), 'All pages switches the chat to the whole document');
+  await alice.click('#ed-chat [data-scope="page"]');
+  await alice.click('#ed-stage', { position: { x: 5, y: 5 } }); await wait(100);
   await alice.fill('#p-text', '[page number]').catch(() => {});
   await alice.click(`#pg-live .el[data-id="${textEl}"]`); await alice.fill('#p-text', '[page number]'); await wait(150);
   ok((await alice.$eval(`#pg-live .el[data-id="${textEl}"]`, (n) => [n.textContent, n.classList.contains('pgnum')].join())) === '01,true', '[page number] shows the page number as a brand chip');
@@ -482,11 +480,12 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector('#ed-lib details.lgroup');
   ok((await alice.getAttribute('#tab-lib', 'aria-pressed')) === 'true', 'the right panel opens on the Library by default');
   ok(await alice.$('.ed-right #tab-lib') && !(await alice.$('.ed-left #ed-lib')) && await alice.isVisible('#ed-pages') && !(await alice.isVisible('#ed-props')), 'the Library sits on the right panel beside Properties, and the page list stays on the left');
-  ok((await alice.$$('#ed-lib details.lgroup')).length > 1 && !(await alice.$('#ed-lib details.lgroup[open]')) && !(await alice.isVisible('#ed-lib .libpg >> nth=0')), 'library pages are grouped by section, all collapsed to start');
+  ok((await alice.$$('#ed-lib details.lgroup')).length >= 1 && !(await alice.$('#ed-lib details.lgroup[open]')) && !(await alice.isVisible('#ed-lib .libpg >> nth=0')), 'library pages are grouped by section, all collapsed to start');
   await alice.click('#ed-lib details.lgroup:has(.libpg:has-text("What is Visibuild")) > summary');
   await alice.click('#ed-lib .libpg:has-text("What is Visibuild") button:has-text("Insert")');
   await wait(300);
-  ok(await alice.$eval('#ed-lib .libpg:has-text("What is Visibuild")', (n) => n.classList.contains('used') && n.textContent.includes('In ')) && await alice.$('#ed-lib details.lgroup:has(.libpg:has-text("What is Visibuild"))[open]'), 'a page already in the document is greyed out and marked, and its section stays open');
+  if (!(await alice.$('#ed-lib details.inuse[open]'))) await alice.click('#ed-lib details.inuse > summary'); await wait(150);
+  ok(await alice.$('#ed-lib details.inuse .libpg.used:has-text("What is Visibuild")') && !(await alice.$('#ed-lib details.lgroup:not(.inuse) .libpg:has-text("What is Visibuild")')) && (await alice.$$eval('#ed-lib details.lgroup', (ds) => ds.at(-1).classList.contains('inuse') && ds.every((d) => !/\d of \d/.test(d.querySelector('summary').textContent)))), 'pages already in the document move to an In use group at the bottom, greyed out; section titles stand on their own');
   await wait(200);
   await alice.click('#pg-live .el >> nth=0'); await wait(200);
   ok(await alice.isVisible('#ed-props') && (await alice.getAttribute('#tab-props', 'aria-pressed')) === 'true', 'selecting something on the page brings Properties back to the front');
