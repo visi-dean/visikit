@@ -2426,6 +2426,7 @@ async function sendChat() {
 You can rewrite, shorten, expand or restructure wording; move, resize, align and restyle anything; add new text or shapes; remove elements. Interpret requests generously and make sensible design decisions. Include only the fields you change.
 Only skip (or partly do) a request when it needs facts you weren't given (statistics, client details, names, quotes, prices) or asks to change a picture or a locked element; then say exactly what's missing in the summary. Never invent facts, figures, names, quotes or claims; keep [placeholders] for anything you don't know.
 Colours: ${SWATCHES.map(([k, , n]) => `${k} (${n})`).join(', ')}. Fonts: display (Karelia, headings, regular weight only) and sans (Funnel Sans, weight 400 or 500). Keep everything inside the page. ${R.english}, sentence case, no em dashes.
+${brandGuide(st.draft.type)}
 ${history.length ? `Earlier in this chat (for context only; already done):\n${history.map((m) => `${m.who === 'you' ? 'Person' : 'You'}: ${m.text}`).join('\n')}\n` : ''}Request: ${text}
 ${sel && scope === 'page' ? `The person has element ${sel.id} selected, so "this" most likely means it.\n` : ''}Pages (elements back to front):
 ${JSON.stringify(pages.map((p) => ({ page: p.id, number: all.indexOf(p) + 1, elements: p.els.filter((e) => !e.del).map(brief) })))}`;
@@ -2453,15 +2454,17 @@ ${JSON.stringify(pages.map((p) => ({ page: p.id, number: all.indexOf(p) + 1, ele
     snapshot();
     mutate((d) => {
       const P = d.pages.filter((x) => ids.has(x.id) && !x.del), find = (id) => { for (const pg of P) { const e = pg.els.find((x) => x.id === id && !x.del); if (e) return e; } return null; };
-      for (const c of out?.changes || []) { const e = find(c.id); if (!e || lockedFor(e)) continue; clampBox(e, c); e.props = { ...e.props, ...styleProps(e, c.props, c.text) }; stamp(e); n += 1; }
+      const touched = [], tr = (c, e) => ({ e, size: c?.props?.size != null, color: c?.props?.color != null || c?.props?.fill != null });
+      for (const c of out?.changes || []) { const e = find(c.id); if (!e || lockedFor(e)) continue; clampBox(e, c); e.props = { ...e.props, ...styleProps(e, c.props, c.text) }; touched.push(tr(c, e)); stamp(e); n += 1; }
       for (const id of out?.remove || []) { const e = find(id); if (e && !lockedFor(e)) { e.del = true; stamp(e); removed += 1; } }
       for (const a of (out?.add || []).slice(0, 12 * P.length)) {
         const pg = P.find((x) => x.id === a.page) || P.find((x) => x.id === cur?.id) || P[0]; if (!pg) continue;
         let z = Math.max(0, ...pg.els.map((x) => x.z ?? 0));
         const kind = a.type === 'shape' ? 'shape' : 'text';
         const e = kind === 'text' ? textEl(st.draft.type, 'body', 0, 0, 100, 40, String(a.text || '').slice(0, 2000) || '[Text]', 'charcoal') : shapeEl(0, 0, 100, 100, 'c10', {});
-        clampBox(e, a); e.props = { ...e.props, ...styleProps(e, a.props, a.text) }; e.z = ++z; pg.els.push(stamp(e)); added += 1;
+        clampBox(e, a); e.props = { ...e.props, ...styleProps(e, a.props, a.text) }; e.z = ++z; pg.els.push(stamp(e)); touched.push({ e, size: true, color: true }); added += 1;
       }
+      brandFix(d, touched);
     }, false);
     const done = [n && `${n} changed`, added && `${added} added`, removed && `${removed} removed`].filter(Boolean).join(', ');
     const skipped = (out?.skipped || []).map((x) => String(x.reason || '').slice(0, 200)).filter(Boolean);
@@ -2469,6 +2472,52 @@ ${JSON.stringify(pages.map((p) => ({ page: p.id, number: all.indexOf(p) + 1, ele
     logAi(`[AI chat] ${text.slice(0, 120)}`, 'applied', { type: st.draft.type, scope });
   } catch (e) { wait.text = e?.code === 'rate_limited' ? 'You’ve reached your Claude usage limit for now.' : e?.code === 'not_granted' ? 'AI isn’t allowed for VisiKit. Allow it when Claude asks, then try again.' : 'That didn’t work. Try again in a moment.'; }
   wait.busy = false; ed.chatBusy = false; paint(); paintChat(); $('chat-in')?.focus();
+}
+// ---------- brand guard for AI edits (VisiKit Brand System) ----------
+// The AI chat and the AI fixer are told the brand rules, and the code holds the ones that can be checked: colours and
+// fonts come only from the brand (styleProps), sizes the AI sets snap to the type scale, and text colour the AI sets
+// (or text sitting on a shape whose fill it changed) always holds 4.5:1 against what is behind it.
+const brandGuide = (type) => `Follow the VisiKit Brand System:
+- Type scale, use only these sizes: ${Object.entries(STYLES[type] || STYLES.proposal).map(([k, v]) => `${STYLE_NAMES[k]} ${v.size}px ${v.font === 'display' ? 'Karelia' : `Funnel Sans${v.weight === 500 ? ' Medium' : ''}`}${v.upper ? ' in caps' : ''}`).join('; ')}.
+- Display, Title and Heading are Karelia. Subheadings, labels, body and captions are Funnel Sans. Eyebrows are Funnel Sans Medium in caps beside a small Electric Green square.
+- Lead with Electric Green (green) and Blue Charcoal (charcoal). Mid Green, Blue, Orange and Purple are accents for blocks and charts only, and one page uses at most two of them.
+- Every text and background pair holds at least 4.5:1. Never set Electric Green, Blue, Orange or Purple text on white or light grey: on light use charcoal, or midgreen for accents. On charcoal use white or green.
+- Body copy is charcoal on white or light grey, 45 to 75 characters a line. Captions and metadata use c80.
+- Spacing is on a 4px grid. Keep the page's margins and gaps and line up with its existing left edges. No drop shadows, outlines or effects.
+- Never recolour, stretch or move the Visibuild logo onto a busy background.
+- Sentence case for every heading, label, button and caption.`;
+const relLum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrastOf = (a, b) => { const x = relLum(a), y = relLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const zOf = (pg, o) => o.z ?? pg.els.indexOf(o);
+// What sits behind the middle of an element: the top shape under it, else the page. null when it's a picture.
+function bgBehind(pg, e) {
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2, z = zOf(pg, e);
+  const under = pg.els.filter((o) => o !== e && !o.del && ['shape', 'image'].includes(o.type) && zOf(pg, o) < z && cx >= o.x && cx <= o.x + o.w && cy >= o.y && cy <= o.y + o.h).sort((a, b) => zOf(pg, b) - zOf(pg, a));
+  for (const o of under) {
+    if (o.type === 'image') return null;
+    if (o.props?.fill === 'none' || (o.props?.opacity ?? 1) < 0.6) continue;
+    return col(o.props?.fill, HEX.c10);
+  }
+  return col(pg.bg, HEX.white);
+}
+function brandFix(d, touched) {
+  const scale = Object.values(STYLES[d.type || st.draft.type] || STYLES.proposal).map((v) => v.size);
+  const fixColour = (pg, e) => {
+    const bg = bgBehind(pg, e); if (!bg) return;
+    if (contrastOf(col(e.props.color, HEX.charcoal), bg) >= 4.5) return;
+    const opts = e.props.color === 'green' ? ['midgreen', 'charcoal', 'white'] : ['charcoal', 'white', 'green'];
+    e.props.color = opts.find((k) => contrastOf(HEX[k], bg) >= 4.5) || (contrastOf(HEX.charcoal, bg) >= contrastOf(HEX.white, bg) ? 'charcoal' : 'white');
+  };
+  for (const { e, size, color } of touched) {
+    const pg = d.pages.find((x) => x.els.includes(e)); if (!pg) continue;
+    if (e.type === 'text') {
+      if (size && scale.length && !scale.includes(e.props.size)) e.props.size = scale.reduce((a, b) => (Math.abs(b - e.props.size) < Math.abs(a - e.props.size) ? b : a));
+      if (e.props.font === 'display') e.props.weight = 400;
+      if (color) fixColour(pg, e);
+    } else if (e.type === 'shape' && color) {   // a new fill: check the text sitting on it
+      for (const t of pg.els) if (t.type === 'text' && !t.del && !lockedFor(t) && bgBehind(pg, t) === col(e.props.fill, HEX.c10) && t.x + t.w / 2 >= e.x && t.x + t.w / 2 <= e.x + e.w && t.y + t.h / 2 >= e.y && t.y + t.h / 2 <= e.y + e.h) { fixColour(pg, t); stamp(t); }
+    }
+  }
 }
 // ======================= AI FIXER =======================
 // Turn it on, click something on the page (or nothing, for the whole page), write what should change, and add the note.
@@ -2543,6 +2592,7 @@ async function applyFixes() {
 You can rewrite, shorten, expand or restructure wording; move, resize, align and restyle anything; add new text or shapes; remove elements. Interpret requests generously and make sensible design decisions. Include only the fields you change.
 Only skip (or partly do) a request when it needs facts you weren't given (statistics, client details, names, quotes, prices) or asks to change a picture or a locked element; then say exactly what's missing. Never invent facts, figures, names, quotes or claims; keep [placeholders] for anything you don't know.
 Colours: ${SWATCHES.map(([k, , n]) => `${k} (${n})`).join(', ')}. Fonts: display (Karelia, headings, regular weight only) and sans (Funnel Sans, weight 400 or 500). Keep everything inside the page. ${R.english}, sentence case, no em dashes.
+${brandGuide(st.draft.type)}
 Requests:
 ${mine.map((f, i) => `${i + 1}. ${f.elId ? `About element ${f.elId}` : `About the whole page${f.at ? ` (clicked near x ${f.at.x}, y ${f.at.y})` : ''}`}: ${f.note}`).join('\n')}
 Elements on the page (back to front):
@@ -2570,17 +2620,19 @@ ${JSON.stringify(live.map(brief))}`;
     snapshot();
     mutate((d) => {
       const P = d.pages.find((x) => x.id === page.id); if (!P) return;
+      const touched = [], tr = (c, e) => ({ e, size: c?.props?.size != null, color: c?.props?.color != null || c?.props?.fill != null });
       for (const c of out?.changes || []) {
         const e = P.els.find((x) => x.id === c.id && !x.del); if (!e || lockedFor(e)) continue;
-        clampBox(e, c); e.props = { ...e.props, ...styleProps(e, c.props, c.text) }; stamp(e); n += 1;
+        clampBox(e, c); e.props = { ...e.props, ...styleProps(e, c.props, c.text) }; touched.push(tr(c, e)); stamp(e); n += 1;
       }
       for (const id of out?.remove || []) { const e = P.els.find((x) => x.id === id && !x.del); if (e && !lockedFor(e)) { e.del = true; stamp(e); removed += 1; } }
       let z = Math.max(0, ...P.els.map((x) => x.z ?? 0));
       for (const a of (out?.add || []).slice(0, 12)) {
         const kind = a.type === 'shape' ? 'shape' : 'text';
         const e = kind === 'text' ? textEl(st.draft.type, 'body', 0, 0, 100, 40, String(a.text || '').slice(0, 2000) || '[Text]', 'charcoal') : shapeEl(0, 0, 100, 100, 'c10', {});
-        clampBox(e, a); e.props = { ...e.props, ...styleProps(e, a.props, a.text) }; e.z = ++z; P.els.push(stamp(e)); added += 1;
+        clampBox(e, a); e.props = { ...e.props, ...styleProps(e, a.props, a.text) }; e.z = ++z; P.els.push(stamp(e)); touched.push({ e, size: true, color: true }); added += 1;
       }
+      brandFix(d, touched);
     }, false);
     const skipped = new Map((out?.skipped || []).map((x) => [+x.n, String(x.reason || 'skipped').slice(0, 200)]));
     ed.fixes = ed.fixes.filter((f) => f.pageId !== page.id || skipped.has(mine.indexOf(f) + 1)).map((f) => (skipped.has(mine.indexOf(f) + 1) ? { ...f, skipped: skipped.get(mine.indexOf(f) + 1) } : f));

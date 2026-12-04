@@ -86,7 +86,8 @@ function mockRuntime({ uid, people }) {
     search: async (s) => Object.keys(people).filter((i) => people[i].name.toLowerCase().includes(s.toLowerCase())).map(prof),
   };
   const db = { doc, collection: (p) => q(p) };
-  const sample = { json: async (prompt) => prompt.startsWith('You write the one-line welcome headline') ? ({ headline: prompt.includes('Golden Visi') ? 'Golden Visi still missing, Alice. Make a deck.' : null }) : prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample0 = { json: async (prompt) => prompt.startsWith('You write the one-line welcome headline') ? ({ headline: prompt.includes('Golden Visi') ? 'Golden Visi still missing, Alice. Make a deck.' : null }) : prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample = { json: async (prompt, o) => { window.__lastPrompt = prompt; if (prompt.includes('Request: Make it green')) return { changes: [{ id: window.__fixTarget, props: { color: 'green', size: 70 } }], add: [], skipped: [], summary: 'Made it green' }; return sample0.json(prompt, o); } };
   // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
   // Consent lasts across reloads, as it does in Claude.
   const granted = new Set(JSON.parse(sessionStorage.getItem('mock-granted') || '[]')); const _add = granted.add.bind(granted); granted.add = (v) => { _add(v); try { sessionStorage.setItem('mock-granted', JSON.stringify([...granted])); } catch {} return granted; };
@@ -380,6 +381,18 @@ function mockRuntime({ uid, people }) {
   ok((await alice.textContent('#chat-log')).includes('Set the heading in capitals') && (await liveText(alice)).includes('HARBOUR TOWER') && (await liveText(alice)).includes('Added by AI'), 'sending a chat message makes the changes on the page and VisiKit replies');
   if (process.env.SHOTS) await alice.screenshot({ path: `${process.env.SHOTS}/chat.png` });
   await alice.click('#chat-close'); await alice.click('#undo'); ok(!(await liveText(alice)).includes('HARBOUR TOWER') && !(await liveText(alice)).includes('Added by AI'), 'one undo reverses the AI changes');
+  {
+    // AI edits follow the VisiKit Brand System: the rules go with every request, Electric Green text on a light page
+    // becomes Mid Green, and sizes snap to the type scale.
+    await alice.click('#ed-chat [data-scope="page"]').catch(() => {});
+    await alice.fill('#chat-in', 'Make it green'); await alice.press('#chat-in', 'Enter');
+    await alice.waitForSelector('#chat-log .cm.ai:not(.busy):has-text("Made it green")');
+    const [colr, size] = await alice.evaluate((id) => { const n = document.querySelector(`#pg-live .el[data-id="${id}"]`); return [n.style.color, n.style.fontSize]; }, textEl);
+    const pr = await alice.evaluate(() => window.__lastPrompt);
+    ok(pr.includes('Follow the VisiKit Brand System') && pr.includes('Type scale') && pr.includes('4.5:1'), 'AI requests carry the VisiKit Brand System rules');
+    ok(colr === 'rgb(0, 110, 87)' && size === '56px', 'AI changes stay on brand: no Electric Green text on light, sizes from the type scale');
+    await alice.click('#chat-close').catch(() => {}); await alice.click('#undo');
+  }
   await alice.click('#ed-chat [data-scope="all"]'); ok((await alice.getAttribute('#chat-in', 'placeholder')).includes('every page'), 'All pages switches the chat to the whole document');
   await alice.click('#ed-chat [data-scope="page"]');
   await alice.click('#ed-stage', { position: { x: 5, y: 5 } }); await wait(100);
