@@ -127,6 +127,8 @@ function mockRuntime({ uid, people }) {
 
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
   ok((await alice.textContent('#chip-name')) === 'Alice Ng', 'profile chip shows the Claude account');
+  await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 3000 });
+  ok(true, 'the start-up splash (Visibuild mark, one loading cycle) clears once connected');
   ok((await alice.textContent('.topbar .brand')) === 'VisiKit™' && (await alice.title()) === 'VisiKit™' && !(await alice.$('#side .ws')), 'app is called VisiKit™, and the sidebar has no workspace header');
   {
     const h1 = await alice.textContent('h1'); let prev = h1; const seen = new Set([h1]); let repeat = false;
@@ -396,6 +398,11 @@ function mockRuntime({ uid, people }) {
   await dean.click('.way:has-text("Company Collateral")');
   await dean.waitForSelector('#pg-body .dcard:has-text("Harbour Tower proposal")', { timeout: 5000 });
   ok(true, 'admin reaches Company Collateral from the profile chip and sees the document unshared');
+  {
+    const heads = await dean.$$eval('#pg-body .dayh', (e) => e.map((x) => x.textContent));
+    const firstIsDay = await dean.$eval('#pg-body', (b) => b.firstElementChild?.classList.contains('dayh'));
+    ok(heads.length >= 1 && firstIsDay && /^(Today|Yesterday|[A-Z][a-z]+day \d{1,2} [A-Z][a-z]+)/.test(heads[0]), 'Company Collateral is grouped under creation-date headings, newest first');
+  }
   await dean.click('.seg button:has-text("List")'); await dean.waitForSelector('#pg-body .listv .row:has-text("Harbour Tower proposal")');
   ok(true, 'list view toggle works');
   {
