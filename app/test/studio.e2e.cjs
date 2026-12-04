@@ -545,7 +545,9 @@ function mockRuntime({ uid, people }) {
   await alice.click('#choice [data-choice="template"]'); await alice.waitForSelector('#tlist .tpick:has-text("Client proposal")');
   ok(!(await alice.$('#tq')), 'templates show first, questions come after picking one');
   await alice.click('#tlist .tpick:has-text("Client proposal")');   await alice.waitForSelector('#tq #q-client');
-  ok(!!(await alice.$('#tq .q-div#q-extras')) && (await alice.$eval('#q-extras', (d) => !!(d.compareDocumentPosition(document.getElementById('q-stage')) & 4))), 'stage, projects, CS lead and security sit under More details (optional), after the five questions');
+  ok((await alice.getAttribute('#q-extras', 'aria-expanded')) === 'false' && !(await alice.$('#q-stage')) && !(await alice.$('#q-security')), 'More details (optional) is collapsed by default');
+  await alice.click('#q-extras'); await alice.waitForSelector('#q-stage');
+  ok((await alice.$eval('#q-extras', (d) => !!(d.compareDocumentPosition(document.getElementById('q-stage')) & 4))) && !!(await alice.$('#q-cs')), 'opening it shows stage, projects, CS lead and security, after the five questions');
   ok((await alice.$$('#tq .q')).length >= 6 && (await alice.$('#q-modules')) && (await alice.$('#q-security')), 'picking a proposal template brings down its questions');
   await alice.click('#tq-go'); await alice.waitForSelector('#tq-missing');
   ok((await alice.textContent('#tq-missing')).includes('Still needed: Client, Modules and features.'), 'proposals need only the client and the modules and features');
@@ -575,7 +577,7 @@ function mockRuntime({ uid, people }) {
   await alice.setInputFiles('.logo-q input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
   await alice.waitForSelector('#q-logo img');
   ok(true, 'a logo can be dropped or chosen, with a preview');
-  ok(!!(await alice.$('#logo-pick')) && !!(await alice.$('#logo-paste')) && !(await alice.$('#logo-find')), 'I’ll attach it shows Search computer and Click to paste, once each');
+  ok(!!(await alice.$('#logo-pick')) && !(await alice.$('#logo-paste')) && !(await alice.$('#logo-find')), 'I’ll attach it shows Search computer once, with the box to paste into');
   await alice.click('#q-logoWay [data-v="online"]'); await alice.waitForSelector('#logo-find');
   ok(!(await alice.$('#logo-pick')) && (await alice.$$('#tq .logo-q button, #tq .logo-q a')).length === new Set(await alice.$$eval('#tq .logo-q button, #tq .logo-q a', (e) => e.map((x) => x.textContent))).size && (await alice.textContent('.logo-steps')).includes('Copy image'), 'Search online shows the steps: find it on the web, copy it, paste it, with no repeated buttons');
   { const href = await alice.getAttribute('#logo-find', 'href');
@@ -588,22 +590,33 @@ function mockRuntime({ uid, people }) {
     await alice.click('#q-logoWay [data-v="attach"]'); await alice.waitForSelector('#logo-pick');
     const [chooser] = await Promise.all([alice.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null), alice.click('#logo-pick')]);
     ok(!!chooser, 'Search computer opens the file picker for the logo');
-    await alice.evaluate(() => { const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)); window.__clipRead = 0; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { window.__clipRead += 1; return [{ types: ['image/png'], getType: async () => new Blob([png], { type: 'image/png' }) }]; } } }); });
-    await alice.click('#logo-paste'); await alice.waitForFunction(() => /-logo\.png$/.test(window.__lastUpload || ''), null, { timeout: 5000 }).catch(() => {});
-    ok((await alice.evaluate(() => window.__clipRead)) === 1 && /-logo\.png$/.test(await alice.evaluate(() => window.__lastUpload)) && !!(await alice.$('#q-logo img')) && !(await alice.$('#tq .qfee.warn')), 'Click to paste puts the copied logo in, like Cmd/Ctrl+V');
-    await alice.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { throw new DOMException('denied', 'NotAllowedError'); } } }));
-    await alice.click('#logo-paste'); await alice.waitForSelector('#tq .qfee.warn');
-    ok(/Press (⌘V|Ctrl\+V) now/.test(await alice.textContent('#tq .qfee.warn')), 'when the browser blocks the clipboard, it says to press the paste keys');
+    // The box works like a text field: click it, then paste. Typing does nothing; a paste with no image says so.
+    await alice.click('#q-logo');
+    ok((await alice.evaluate(() => document.activeElement?.id)) === 'q-logo' && /Press (⌘V|Ctrl\+V) to paste/.test(await alice.$eval('#q-logo .ld-ready', (e) => getComputedStyle(e).display !== 'none' ? e.textContent : '')), 'clicking the logo box selects it like a text field, ready to paste');
+    await alice.keyboard.type('abc');
+    ok(!(await alice.textContent('#q-logo')).includes('abc'), 'typing in the logo box does nothing');
+    await alice.evaluate(() => { const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([png], 'x.png', { type: 'image/png' })); document.getElementById('q-logo').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); });
+    await alice.waitForFunction(() => /-logo\.png$/.test(window.__lastUpload || ''), null, { timeout: 5000 }).catch(() => {});
+    ok(/-logo\.png$/.test(await alice.evaluate(() => window.__lastUpload)) && !!(await alice.$('#q-logo img')), 'pasting into the box puts the copied logo in');
+    await alice.evaluate(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'hello'); document.getElementById('q-logo').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); });
+    await alice.waitForSelector('#tq .qfee.warn');
+    ok((await alice.textContent('#tq .qfee.warn')).includes('no image on your clipboard'), 'pasting text instead of an image says to copy the logo first');
   }
   {
     // Question 4: a starter set for the client type, the menu by area, or typed numbers and names, with page order.
-    const order = () => alice.$$eval('#mod-order li > span:first-child', (e) => e.map((x) => x.textContent));
+    const order = () => alice.$$eval('#mod-order li .fn', (e) => e.map((x) => x.textContent));
     await alice.click('#q-modWay [data-v="own"]'); await alice.waitForSelector('#mod-own');
     ok((await alice.textContent('#mod-own-box .feat-cat')).includes('Location tree') && (await alice.$$('#mod-own-box .feat-cat li')).length === 19, 'I’ll type my own shows the grouped catalogue of 19 pictures');
     await alice.fill('#mod-own', 'start with 2, then 8 and site diary'); await alice.press('#mod-own', 'Tab'); await alice.waitForSelector('#mod-order');
     ok((await order()).join(' | ') === 'Live inspection (hold points) | Defect workflow | Site diary' && (await alice.textContent('#mod-order')).includes('no product picture yet'), 'typed numbers and names become picks in that order; unknown ones are flagged');
     await alice.click('#mod-order li >> nth=1 >> button[aria-label^="Move"][aria-label$="up"]');
     ok((await order())[0] === 'Defect workflow', 'the arrows change the page order');
+    {
+      const g = await (await alice.$('#mod-order li >> nth=2 >> .grip')).boundingBox(), top = await (await alice.$('#mod-order li >> nth=0')).boundingBox();
+      await alice.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await alice.mouse.down();
+      await alice.mouse.move(g.x + g.width / 2, top.y + 4, { steps: 8 }); await alice.mouse.up(); await wait(200);
+      ok((await order()).join(' | ') === 'Site diary | Defect workflow | Live inspection (hold points)', 'dragging a row by its handle on the left reorders the pages');
+    }
     await alice.click('#q-modWay [data-v="menu"]'); await alice.click('#mod-areas [data-area="Inspections"]'); await alice.click('#mod-menu .feat-round [data-f="Set reviewers"]');
     ok((await alice.textContent('#mod-menu .feat-round .status')) === '1 of 1: Inspections' && (await order()).includes('Set reviewers'), 'Pick from the menu: choose areas, then pick from each, one round per area');
     await alice.click('#q-modWay [data-v="starter"]'); await alice.click('#mod-use');

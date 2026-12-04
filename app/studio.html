@@ -103,13 +103,20 @@ body.templating .stage{align-items:start;padding-top:48px}
 @media (max-width:600px){.logo-panel{grid-template-columns:1fr}}
 .feats{display:grid;gap:10px;justify-items:start}.feats>.feat-box,.feats>.feat-order{justify-self:stretch}
 .feat-box{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--canvas)}
-.feat-list,.feat-order ol,.feat-cat ol,.feat-files{margin:0;padding-left:22px;display:grid;gap:3px;font-size:13.5px}
+.feat-list,.feat-cat ol,.feat-files{margin:0;padding-left:22px;display:grid;gap:3px;font-size:13.5px}
+.feat-order ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13.5px}
+.feat-order li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.feat-order .fnum{color:var(--soft);min-width:1.4em;font-variant-numeric:tabular-nums}.feat-order .ord{margin-left:auto}
+.grip{border:0;background:none;padding:2px 3px;color:var(--soft);cursor:grab;touch-action:none;display:grid;place-items:center;border-radius:5px}.grip:hover{color:var(--ink);background:var(--line)}
+.feat-order li.dragging{box-shadow:0 4px 14px rgba(0,0,0,.14);border-color:var(--focus)}.feat-order ol.sorting,.feat-order ol.sorting .grip{cursor:grabbing;user-select:none}
 .feat-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px;font-size:13px}.feat-cat b{font-size:12px;font-weight:500;color:var(--soft)}
 .feat-round{display:grid;gap:6px}.feat-order{display:grid;gap:6px}.feat-order em{color:var(--soft);font-size:12px}
 .ord{margin-left:8px;display:inline-flex;gap:2px}.ord button{border:0;background:none;padding:0 6px;border-radius:6px;color:var(--soft);cursor:pointer}.ord button:hover{background:var(--line);color:var(--ink)}
 .sel-other{display:grid;gap:8px}
-.q-div{grid-column:1/-1;display:grid;gap:2px;padding-top:14px;margin-top:4px;border-top:1px solid var(--line)}.q-div b{font-size:13.5px;font-weight:500}.q-div small{color:var(--soft)}.logo-act{display:flex;gap:8px;align-items:center}
+.q-div{grid-column:1/-1;display:grid;gap:2px;padding:14px 0 0;margin-top:4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:var(--ink)}.q-div-h{display:flex;align-items:center;gap:8px}.q-div .chev2{font-style:normal;color:var(--soft);transition:transform .15s;display:inline-block}.q-div[aria-expanded=true] .chev2{transform:rotate(90deg)}.q-div:hover b{text-decoration:underline}.q-div b{font-size:13.5px;font-weight:500}.q-div small{color:var(--soft)}.logo-act{display:flex;gap:8px;align-items:center}
 .logo-drop{height:104px;border:1.5px dashed var(--c20);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--soft);font-size:13.5px;padding:12px;cursor:pointer;background:var(--canvas)}
+.logo-drop{caret-color:var(--ink);outline:none;cursor:text}.logo-drop:focus{border-style:solid;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent)}
+.logo-drop .ld-ready,.logo-drop:focus .ld-idle{display:none}.logo-drop:focus .ld-ready{display:inline}.logo-drop.has{gap:6px;align-content:center}.logo-drop.has .ld-hint{font-size:12px}
 .logo-drop.over{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 6%,transparent)}
 .logo-drop.has{border-style:solid}.logo-drop img{max-width:70%;max-height:90px;object-fit:contain}
 .projs{display:grid;gap:8px}.proj{display:grid;grid-template-columns:minmax(0,2fr) auto auto auto;gap:8px;align-items:center}
@@ -3262,6 +3269,19 @@ ${items.map((x, i) => `#${i + 1} ${x.type} ${x.date}: ${x.text}`).join('\n')}`;
     a.hsBusy = null; renderFlow();
   } catch (e) { a.hsBusy = null; a.hsMsg = e?.code && hsErr(e).startsWith('HubSpot') ? hsErr(e) : (e?.code === 'rate_limited' ? 'You’ve reached your Claude usage limit for now.' : hsErr(e)); renderFlow(); }
 }
+// Page order: drag a row by its handle. Rows move live under the pointer; the new order is saved on release.
+function dragOrder(e, picks, put) {
+  const handle = e.currentTarget, li = handle.closest('li'), ol = li?.parentElement; if (!ol) return;
+  e.preventDefault(); li.classList.add('dragging'); ol.classList.add('sorting');
+  const move = (ev) => { const after = [...ol.children].filter((x) => x !== li).find((x) => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }); if ((after || null) !== li.nextElementSibling) ol.insertBefore(li, after || null); };
+  const end = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+    li.classList.remove('dragging'); ol.classList.remove('sorting');
+    const next = [...ol.children].map((x) => x.dataset.n);
+    if (next.join('\n') !== picks.join('\n')) put(next);
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);   // the row moves in the page, so listen on the window
+}
 // ----- Proposal notes: discovery notes draft the challenges pages; files are kept with the document -----
 function insView(ins, title) {
   const sec = (t, rows) => rows.length ? h('div', { class: 'ins-sec' }, h('b', { text: t }), h('ol', {}, ...rows.map((x) => h('li', { text: x })))) : null;
@@ -3314,20 +3334,6 @@ document.addEventListener('paste', (e) => {
 });
 const logoFile = (f, blob, type) => new File([blob], `${(f.a.client || 'client').trim()}-logo.${(type.split('/')[1] || 'png').replace('svg+xml', 'svg')}`, { type });
 const PASTE_KEYS = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V';
-// Click to paste: the same as pressing Cmd/Ctrl+V on the logo question. Where the browser won't let a page read the
-// clipboard, it says to press the keys instead (the paste listener above picks that up).
-async function pasteLogo(f) {
-  const a = f.a; a.logoMsg = null;
-  try {
-    if (!navigator.clipboard?.read) throw new Error('no clipboard');
-    for (const it of await navigator.clipboard.read()) {
-      const t = it.types.find((x) => /^image\//.test(x));
-      if (t) return logoSave(f, logoFile(f, await it.getType(t), t));
-    }
-    a.logoMsg = 'There’s no image on your clipboard. Copy their logo first (right-click it, then Copy image), then click Paste again.';
-  } catch { a.logoMsg = `Your browser didn’t let VisiKit read the clipboard. Press ${PASTE_KEYS} now to paste the logo.`; $('q-logo')?.focus(); }
-  renderFlow();
-}
 // Document name, written for them as they fill the form: "[client name] x Visibuild_[template]_[month], [year]".
 function autoTitle(tpl, a) {
   const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${d.getFullYear()}`, name = (tpl.fileName || tpl.name.replace(/^One-pager: /, '').split(':')[0]).trim();
@@ -3358,10 +3364,10 @@ function questionsFor(tpl) {
       { k: 'hubspot', type: 'hubspot', label: 'HubSpot link', wide: true, when: (a) => a.notesWay === 'notes' },
       { k: 'turnover', type: 'text', label: 'Pricing: annual construction turnover, $M AUD', ph: 'e.g. 450', help: 'Works out the rate and annual fee on "Your commercial position" from the pricing saved in VisiKit by an administrator. Check before sending.', when: (a) => a.notesWay === 'notes' && pricingKind(a.ctype) === 'gc' },
       { k: 'extras', type: 'divider', label: 'More details (optional)', help: 'Not part of the five questions. These were on the proposal form before and also appear on the pitch deck form. Leave them blank if you don’t need them.' },
-      { k: 'stage', type: 'choice', label: 'Stage', opts: [['pilot', 'Pilot'], ['enterprise', 'Enterprise'], ['unknown', 'Unknown']] },
-      { k: 'projects', type: 'projects', label: 'Projects', wide: true, help: tpl.type === 'pitch_deck' ? 'Up to three show on the onboarding programme slide.' : 'The first project goes on the cover.' },
-      { k: 'cs', type: 'cs', label: 'CS / account lead', wide: true, help: `Customer Success team for ${REGIONS[st.region].label}, from the Team Contact List in Notion. The support slide fits you plus up to two of them; each one adds a card.` },
-      { k: 'security', type: 'choice', label: 'Security and data governance page', opts: [['keep', 'Keep'], ['drop', 'Leave out']], def: 'keep', help: 'Leave out only if the client asked.' });
+      { k: 'stage', extra: true, type: 'choice', label: 'Stage', opts: [['pilot', 'Pilot'], ['enterprise', 'Enterprise'], ['unknown', 'Unknown']] },
+      { k: 'projects', extra: true, type: 'projects', label: 'Projects', wide: true, help: tpl.type === 'pitch_deck' ? 'Up to three show on the onboarding programme slide.' : 'The first project goes on the cover.' },
+      { k: 'cs', extra: true, type: 'cs', label: 'CS / account lead', wide: true, help: `Customer Success team for ${REGIONS[st.region].label}, from the Team Contact List in Notion. The support slide fits you plus up to two of them; each one adds a card.` },
+      { k: 'security', extra: true, type: 'choice', label: 'Security and data governance page', opts: [['keep', 'Keep'], ['drop', 'Leave out']], def: 'keep', help: 'Leave out only if the client asked.' });
   }
   if (tpl.type === 'one_pager') {
     if (k === 'tpl-op-techstack') Q.push({ k: 'project', type: 'text', label: 'Project name', ph: 'e.g. Harbour Tower', help: 'Fills [Project name].' });
@@ -3403,8 +3409,9 @@ function fieldNode(q, a, rerender) {
       h('input', { class: 'field', id: 'mod-own', value: a.modText || '', placeholder: 'e.g. start with 2, then 8, then 13 and 19', oninput: (e) => { a.modText = e.target.value; }, onchange: (e) => { a.modText = e.target.value; put(parseFeatures(e.target.value)); } }),
       h('small', { text: 'Numbers or names, in the order you want them. Anything not on the list, just describe it.' }));
     const move = (i, d) => { const x = [...picks]; [x[i], x[i + d]] = [x[i + d], x[i]]; put(x); };
-    const order = picks.length ? h('div', { class: 'feat-order', id: 'mod-order' }, h('span', { class: 'status', text: picks.length > 1 ? 'Page order. Use the arrows to change it.' : 'One module page:' }),
-      h('ol', {}, ...picks.map((n, i) => h('li', {}, h('span', { text: n }), known(n) ? null : h('em', { text: ' (no product picture yet: the page keeps its picture placeholder)' }),
+    const grip = (n) => { const b = h('button', { type: 'button', class: 'grip', 'aria-label': `Drag ${n} to reorder`, title: 'Drag to reorder', onpointerdown: (e) => dragOrder(e, picks, put) }); b.innerHTML = '<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></g></svg>'; return b; };
+    const order = picks.length ? h('div', { class: 'feat-order', id: 'mod-order' }, h('span', { class: 'status', text: picks.length > 1 ? 'Page order. Drag the handles, or use the arrows.' : 'One module page:' }),
+      h('ol', {}, ...picks.map((n, i) => h('li', { 'data-n': n }, picks.length > 1 ? grip(n) : null, h('span', { class: 'fnum', text: `${i + 1}.` }), h('span', { class: 'fn', text: n }), known(n) ? null : h('em', { text: ' (no product picture yet: the page keeps its picture placeholder)' }),
         h('span', { class: 'ord' }, i ? h('button', { type: 'button', 'aria-label': `Move ${n} up`, onclick: () => move(i, -1) }, '↑') : null, i < picks.length - 1 ? h('button', { type: 'button', 'aria-label': `Move ${n} down`, onclick: () => move(i, 1) }, '↓') : null, h('button', { type: 'button', 'aria-label': `Remove ${n}`, onclick: () => put(picks.filter((x) => x !== n)) }, '×')))))) : null;
     return h('div', { class: 'feats', id: 'q-modules' }, seg('q-modWay', 'modWay', [['starter', 'Suggest a starter set'], ['menu', 'Pick from the menu'], ['own', 'I’ll type my own']]), body, order);
   }
@@ -3451,19 +3458,21 @@ function fieldNode(q, a, rerender) {
     // Search online = find it on the web, copy, paste. I'll attach it = choose a file or paste. Decks get every route.
     const way = q.ask ? (a.logoWay ?? 'none') : 'all';
     const pick = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/svg+xml,image/webp', hidden: true, onchange: (e) => e.target.files[0] && logoSave(f, e.target.files[0]) });
-    const drop = h('div', { class: `logo-drop${a.logo ? ' has' : ''}`, id: 'q-logo', tabindex: 0, 'aria-label': `Client logo. Drop a file here, or press ${PASTE_KEYS} to paste one.`,
+    const drop = h('div', { class: `logo-drop${a.logo ? ' has' : ''}`, id: 'q-logo', contenteditable: 'true', spellcheck: 'false', role: 'textbox', 'aria-label': `Client logo. Click here and press ${PASTE_KEYS} to paste a copied logo, or drop a file here.`,
+      onbeforeinput: (e) => e.preventDefault(),   // it only takes pasted or dropped images, never typing
+      onpaste: (e) => { const cd = e.clipboardData, img = [...(cd?.items || [])].some((x) => x.kind === 'file' && /^image\//.test(x.type)) || [...(cd?.files || [])].some((x) => /^image\//.test(x.type)); if (!img) { e.preventDefault(); e.stopPropagation(); a.logoMsg = 'There’s no image on your clipboard. Copy their logo first (right-click it, then Copy image), then paste here.'; renderFlow(); } },
       ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); }, ondragleave: (e) => e.currentTarget.classList.remove('over'),
       ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('over'); const file = [...(e.dataTransfer?.files || [])].find((x) => /^image\//.test(x.type)); if (file) logoSave(f, file); } },
-      a.logo ? h('img', { src: safeSrc(a.logo.url) || '', alt: 'Client logo preview' }) : h('span', { text: a.logoBusy || (way === 'online' ? 'Your logo appears here' : 'Drop the logo file here') }));
+      a.logo ? h('img', { src: safeSrc(a.logo.url) || '', alt: 'Client logo preview', contenteditable: 'false' }) : null,
+      a.logoBusy ? h('span', { contenteditable: 'false', text: a.logoBusy }) : h('span', { class: 'ld-hint', contenteditable: 'false' }, h('span', { class: 'ld-idle', text: a.logo ? 'Click to paste a different logo' : 'Click here to paste' }), h('span', { class: 'ld-ready', text: `Press ${PASTE_KEYS} to paste` })));
     const url = logoSearchUrl(a);
     const find = url ? h('a', { class: `btn sm${way === 'online' && !a.logo ? ' dark' : ''}`, id: 'logo-find', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Opens an image search for their logo in a new tab' }, 'Find their logo on the web ↗')
       : h('button', { type: 'button', class: 'btn sm', id: 'logo-find', disabled: true, title: 'Enter the client name first' }, 'Find their logo on the web ↗');
-    const paste = h('button', { type: 'button', class: 'btn sm', id: 'logo-paste', title: `Paste a copied logo (same as ${PASTE_KEYS})` , onclick: () => pasteLogo(f) }, 'Click to paste');
     const choose = h('button', { type: 'button', class: `btn sm${way === 'attach' && !a.logo ? ' dark' : ''}`, id: 'logo-pick', title: 'Choose a logo file from your computer', onclick: () => pick.click() }, 'Search computer');
     const remove = a.logo ? h('button', { type: 'button', class: 'linkbtn', id: 'logo-remove', onclick: () => { a.logo = null; rerender(); } }, 'Remove logo') : null;
     const steps = way === 'online'
-      ? h('ol', { class: 'logo-steps' }, h('li', {}, find), h('li', { text: 'Right-click their logo and choose Copy image.' }), h('li', {}, paste, h('span', { class: 'status', text: ` or press ${PASTE_KEYS}` })))
-      : h('div', { class: 'logo-steps' }, h('div', { class: 'logo-act' }, choose, paste, way === 'all' ? find : null), h('span', { class: 'status', text: `Or drag the file onto the box, or press ${PASTE_KEYS}.` }));
+      ? h('ol', { class: 'logo-steps' }, h('li', {}, find), h('li', { text: 'Right-click their logo and choose Copy image.' }), h('li', { text: `Click the box and press ${PASTE_KEYS}.` }))
+      : h('div', { class: 'logo-steps' }, h('div', { class: 'logo-act' }, choose, way === 'all' ? find : null), h('span', { class: 'status', text: `Or drag the file onto the box, or click the box and press ${PASTE_KEYS}.` }));
     return h('div', { class: 'logo-q' }, q.ask ? seg('q-logoWay', 'logoWay', [['online', 'Search online'], ['attach', 'I’ll attach it'], ['none', 'No logo']], 'none', (v) => { a.logoMsg = null; if (v === 'none') a.logo = null; }) : null,
       h('div', { class: 'logo-panel' }, drop, h('div', { class: 'logo-side' }, steps, remove)), pick,
       a.logoMsg ? h('p', { class: 'qfee warn', text: a.logoMsg }) : null);
@@ -3597,7 +3606,7 @@ function renderFlow(scrollTo) {
   let qsec = null;
   if (tpl) {
     const rerender = () => renderFlow();
-    const Q = questionsFor(tpl).filter((q) => !q.when || q.when(f.a));
+    const Q = questionsFor(tpl).filter((q) => (!q.when || q.when(f.a)) && (!q.extra || f.a.extrasOpen));
     if (st.pricing === undefined) loadPricing().then(() => renderFlow());
     const fee = tpl.type === 'proposal' && pricingKind(f.a.ctype) === 'gc' ? feeFor(f.a.turnover) : null;
     const filled = (q) => (q.type === 'logo' ? !!f.a.logo : q.type === 'projects' ? true : q.type === 'features' ? !!(f.a.modules || []).length : !!String(f.a[q.k] ?? q.def ?? '').trim());
@@ -3606,7 +3615,7 @@ function renderFlow(scrollTo) {
     qsec = h('section', { class: 'tflow-sec qsec', id: 'tq' },
       f.resumed ? h('p', { class: 'qfee', id: 'tq-resumed' }, `Picked up where you left off (saved ${when(f.resumed)}). `, h('button', { type: 'button', class: 'pill', id: 'tq-reset', onclick: () => { clearDraft(f.type); f.a = {}; f.resumed = null; renderFlow(); } }, 'Start over')) : null,
       h('div', { class: 'tflow-h' }, h('h2', { text: `A few details for ${tpl.name.replace(/^One-pager: /, '')}` }), h('span', { class: 'status', text: st.audience === 'internal' ? 'Internal: no client details needed' : Q.some((q) => q.req) ? '* required. Customer logo wall follows your region.' : 'Anything you skip stays a [placeholder] to fill in the editor' })),
-      h('div', { class: 'qgrid' }, ...Q.map((q) => q.type === 'divider' ? h('div', { class: 'q-div', id: `q-${q.k}` }, h('b', { text: q.label }), h('small', { text: q.help })) : h(['text', 'select', 'title'].includes(q.type) ? 'label' : 'div', { class: `q q-${q.type}${q.wide ? ' wide' : ''}` }, h('span', { class: 'ql' }, q.label, q.req ? h('i', { class: 'req', text: ' *', 'aria-label': 'required' }) : null), fieldNode(q, f.a, rerender), q.help ? h('small', { text: q.help }) : null))),
+      h('div', { class: 'qgrid' }, ...Q.map((q) => q.type === 'divider' ? h('button', { type: 'button', class: 'q-div', id: `q-${q.k}`, 'aria-expanded': String(!!f.a.extrasOpen), onclick: () => { f.a.extrasOpen = !f.a.extrasOpen; renderFlow(); } }, h('span', { class: 'q-div-h' }, h('b', { text: q.label }), h('i', { class: 'chev2', 'aria-hidden': 'true', text: '›' })), h('small', { text: q.help })) : h(['text', 'select', 'title'].includes(q.type) ? 'label' : 'div', { class: `q q-${q.type}${q.wide ? ' wide' : ''}` }, h('span', { class: 'ql' }, q.label, q.req ? h('i', { class: 'req', text: ' *', 'aria-label': 'required' }) : null), fieldNode(q, f.a, rerender), q.help ? h('small', { text: q.help }) : null))),
       fee ? h('p', { class: 'qfee', id: 'tq-fee', text: `Your commercial position will show ${fee.turnover} turnover at ${fee.rate}: ${fee.fee} a year (AUD, ex GST). Check against Core product pricing before sending.` }) : null,
       f.a.clientType === 'partner' && tpl.type === 'proposal' ? h('p', { class: 'qfee warn', text: 'The trade partner commercial pages aren’t in the library yet, so the general contractor pages are used. Adjust them in the editor.' }) : null,
       f.a.tried && missing().length ? h('p', { class: 'qfee warn', id: 'tq-missing', text: `Still needed: ${missing().join(', ')}.${admin ? ' As an administrator you can create it anyway; anything missing stays a [placeholder].' : ''}` }) : null,
