@@ -316,7 +316,7 @@ function mockRuntime({ uid, people }) {
     await alice.click(`#pg-live .el[data-id="${im}"]`); await alice.waitForSelector('#p-crop');
     ok((await alice.textContent('#p-crop')) === 'Crop' && !(await alice.$('#p-uncrop')), 'images have a Crop option in the properties panel');
     await alice.click('#p-crop'); await alice.waitForSelector('#pg-live .cropbox');
-    ok((await alice.textContent('#p-crop')) === 'Done cropping' && !!(await alice.$('#p-crophint')) && (await alice.$$('#pg-live .cropbox .hd')).length === 4 && !!(await alice.$('#pg-live .crop-ghost')), 'cropping shows the whole image with corner handles');
+    ok((await alice.getAttribute('#p-crop', 'aria-pressed')) === 'true' && !!(await alice.$('.seg #p-crop')) && !!(await alice.$('#p-crophint')) && (await alice.$$('#pg-live .cropbox .hd')).length === 4 && !!(await alice.$('#pg-live .crop-ghost')), 'cropping shows the whole image with corner handles');
     const g0 = await geo();
     await drag('#pg-live .cropbox .hd.se', 120, 120); const g1 = await geo();
     ok(g1.w > g0.w + 50 && Math.abs(g1.w / g1.h - g0.w / g0.h) < 0.02 && g1.x <= 0 && g1.y <= 0, 'a corner resizes the image inside its frame, keeping its proportions');
@@ -330,7 +330,7 @@ function mockRuntime({ uid, people }) {
     ok(!!(await alice.$('#pg-live .cropbox')), 'it stays in crop mode while you adjust it');
     ok(!(await alice.textContent('#ed-props')).includes('null'), 'the properties panel has no stray text');
     await alice.keyboard.press('Enter'); await wait(100);
-    ok(!(await alice.$('#pg-live .cropbox')) && (await alice.textContent('#p-crop')) === 'Crop' && !!(await alice.$('#p-uncrop')), 'Enter finishes cropping and the crop stays, with Reset crop');
+    ok(!(await alice.$('#pg-live .cropbox')) && (await alice.getAttribute('#p-crop', 'aria-pressed')) === 'false' && !!(await alice.$('#p-uncrop')), 'Enter finishes cropping and the crop stays, with Reset crop');
     await alice.click('#p-uncrop'); await wait(100);
     ok(!(await alice.$('#p-uncrop')) && (await geo()).w === g0.fw, 'Reset crop puts the image back');
     await alice.dblclick(`#pg-live .el[data-id="${im}"]`); await alice.waitForSelector('#pg-live .cropbox');
@@ -347,6 +347,13 @@ function mockRuntime({ uid, people }) {
     ok(w1 > w0 + 300 && (await alice.getAttribute('#tog-left', 'aria-expanded')) === 'false' && !(await alice.isVisible('#ed-pages')), 'both side panels hide from the arrow tabs, giving the canvas the room');
     await alice.click('#tog-left'); await alice.click('#tog-right'); await wait(350);
     ok(await alice.isVisible('#ed-pages') && Math.abs((await alice.locator('#ed-stage').boundingBox()).width - w0) < 2, 'and the arrows bring them back');
+  }
+  {
+    const z0 = await alice.textContent('#zoom');
+    await alice.click('button[title="Zoom in"]'); await alice.click('button[title="Zoom in"]');
+    const z1 = await alice.textContent('#zoom');
+    await alice.click('#zoom-fit');
+    ok(z1 !== z0 && (await alice.textContent('#zoom')) === z0, 'Reset view zooms the page back to fit the window');
   }
   ok(!(await alice.$('#fix-btn')) && (await alice.getAttribute('#ed-chat [data-scope="page"]', 'aria-pressed')) === 'true' && await alice.$('#ed-chat [data-scope="all"]'), 'a chat box in the toolbar replaces the AI comments button, with This page and All pages');
   await alice.evaluate((id) => { window.__fixTarget = id; }, textEl);
