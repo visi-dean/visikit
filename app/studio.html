@@ -37,7 +37,7 @@ body.doc-mode{--gut:clamp(16px,1.6vw,28px)}
 .back{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:none;font-weight:500;color:var(--soft);padding:6px 8px;border-radius:10px}
 .back:hover{color:var(--ink);background:var(--card)}
 .stage{display:grid;place-items:center;padding:56px 16px 64px;min-height:100%}
-.hero{text-align:center;display:grid;gap:36px;justify-items:center}
+.hero{text-align:center;display:grid;gap:56px;justify-items:center}
 #resume:empty{display:none}
 h1{margin:0;font-size:clamp(24px,3vw,30px);line-height:1.08;letter-spacing:-.02em;font-weight:600}
 h1 span{display:block;color:var(--mute)}
@@ -811,7 +811,7 @@ function ungate() {
 // Slack channels with their own Slack connection, written up by Claude. Kept for the day on this device; Claude returns
 // nothing when there isn't anything kind to use, and the usual opening lines show instead.
 const JOKE_CHANNELS = 'in:#off-topic in:#melbourne-social';
-const jokeKey = () => `vk-joke-${me?.id}`;
+const jokeKey = () => `vk-joke2-${me?.id}`;
 function jokeCache() { try { const c = JSON.parse(localStorage.getItem(jokeKey()) || 'null'); return c && c.day === new Date().toDateString() ? c.text || null : undefined; } catch { return undefined; } }
 // A hidden refresh button at the end of the opening line: hovering the end of the sentence shows it, and pressing it
 // writes another personal line from the same Slack messages (or, with none, picks another of the usual lines).
@@ -857,7 +857,7 @@ async function personalJoke(avoid = []) {
   let line = null;
   if (found.trim()) {
     const prompt = `You write the one-line welcome headline on the home screen of VisiKit, Visibuild's internal collateral app. The person signed in is ${full} (call them ${first}). Below are messages from the team's public social Slack channels that mention them or that they wrote.
-Find a running joke, nickname, funny moment or something affectionate a colleague said about ${first}, and write a headline that nods to it: playful, a little cheeky, Australian English, at most 60 characters, no hashtags or emoji. It can end with a nudge to make collateral.
+Find a running joke, nickname, funny moment or something affectionate a colleague said about ${first}, and write a headline that nods to it: playful, a little cheeky, Australian English, at most 60 characters, no hashtags or emoji. Let the joke stand on its own: never mention collateral, decks, proposals, slides, VisiKit or making, building or going, and no call to action.
 Rules: use only what is in the messages. It must be something ${first} would laugh at in front of the team, never be embarrassed by. Never mention health, family, relationships, appearance, age, money, mistakes at work, complaints, HR or anything private, and never name anyone else. If nothing suitable is there, use null.
 ${avoid.length ? `Write a different one from these earlier lines, ideally about another joke or moment: ${avoid.map((x) => `"${x}"`).join('; ')}.\n` : ''}Reply only as JSON: {"headline": string or null}
 Messages:
@@ -3149,7 +3149,6 @@ function toggleChoice(card) {
     opt('template', 'Template', getDraft(type) ? `Draft saved${getDraft(type).a?.client ? `: ${getDraft(type).a.client}` : ''}` : n == null ? 'Loading…' : n ? `${n} ${st.audience} template${n === 1 ? '' : 's'}` : `No ${st.audience} templates yet`, () => openTemplates(type)));
   $('choice')?.remove(); row.append(ch);
   if (!st.lib) loadLib().then(() => { const sm = st.choice === type && $('choice')?.querySelector('[data-choice=template] small'); if (sm) { const k = tplsFor(type).length; sm.textContent = k ? `${k} ${st.audience} template${k === 1 ? '' : 's'}` : `No ${st.audience} templates yet`; } }).catch(() => {});
-  const sub = $('headline')?.querySelector('span'); if (sub) { sub.dataset.was ||= sub.textContent; sub.textContent = `${st.audience === 'internal' ? 'Internal' : 'External'} ${label}: start from scratch or a template`; }
   document.body.classList.add('choosing');
   requestAnimationFrame(() => requestAnimationFrame(() => { ch.classList.add('open'); ch.querySelector('button')?.focus({ preventScroll: true }); }));
 }
@@ -3231,8 +3230,24 @@ function logoSearchUrl(a) {
 document.addEventListener('paste', (e) => {
   const f = st.flow; if (!f || !document.getElementById('q-logo')) return;
   const cd = e.clipboardData, file = [...(cd?.files || [])].find((x) => /^image\//.test(x.type)) || [...(cd?.items || [])].find((x) => x.kind === 'file' && /^image\//.test(x.type))?.getAsFile(); if (!file) return;
-  e.preventDefault(); logoSave(f, new File([file], `${(f.a.client || 'client').trim()}-logo.${(file.type.split('/')[1] || 'png').replace('svg+xml', 'svg')}`, { type: file.type }));
+  e.preventDefault(); logoSave(f, logoFile(f, file, file.type));
 });
+const logoFile = (f, blob, type) => new File([blob], `${(f.a.client || 'client').trim()}-logo.${(type.split('/')[1] || 'png').replace('svg+xml', 'svg')}`, { type });
+const PASTE_KEYS = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V';
+// Click to paste: the same as pressing Cmd/Ctrl+V on the logo question. Where the browser won't let a page read the
+// clipboard, it says to press the keys instead (the paste listener above picks that up).
+async function pasteLogo(f) {
+  const a = f.a; a.logoMsg = null;
+  try {
+    if (!navigator.clipboard?.read) throw new Error('no clipboard');
+    for (const it of await navigator.clipboard.read()) {
+      const t = it.types.find((x) => /^image\//.test(x));
+      if (t) return logoSave(f, logoFile(f, await it.getType(t), t));
+    }
+    a.logoMsg = 'There’s no image on your clipboard. Copy their logo first (right-click it, then Copy image), then click Paste again.';
+  } catch { a.logoMsg = `Your browser didn’t let VisiKit read the clipboard. Press ${PASTE_KEYS} now to paste the logo.`; $('q-logo')?.focus(); }
+  renderFlow();
+}
 // Document name, written for them as they fill the form: "[client name] x Visibuild_[template]_[month], [year]".
 function autoTitle(tpl, a) {
   const d = new Date(), when = `${d.toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3).toUpperCase()} ${d.getFullYear()}`, name = (tpl.fileName || tpl.name.replace(/^One-pager: /, '').split(':')[0]).trim();
@@ -3298,9 +3313,12 @@ function fieldNode(q, a, rerender) {
     const drop = h('div', { class: `logo-drop${a.logo ? ' has' : ''}`, id: 'q-logo', tabindex: 0, role: 'button', 'aria-label': 'Drop or choose the client logo', onclick: () => pick.click(), onkeydown: (e) => { if (e.key === 'Enter') pick.click(); },
       ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); }, ondragleave: (e) => e.currentTarget.classList.remove('over'),
       ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('over'); const file = [...(e.dataTransfer?.files || [])].find((x) => /^image\//.test(x.type)); if (file) logoSave(f, file); } },
-      a.logo ? h('img', { src: safeSrc(a.logo.url) || '', alt: 'Client logo preview' }) : h('span', { text: a.logoBusy || 'Drag the client’s logo here, paste it (Ctrl/Cmd+V), or click to choose a file' }));
+      a.logo ? h('img', { src: safeSrc(a.logo.url) || '', alt: 'Client logo preview' }) : h('span', { text: a.logoBusy || `Drag the client’s logo here, or use Search computer or Click to paste (${PASTE_KEYS})` }));
     return h('div', { class: 'logo-q' }, drop, pick,
-      h('div', { class: 'logo-act' }, (logoSearchUrl(a) ? h('a', { class: 'btn sm', id: 'logo-find', href: logoSearchUrl(a), target: '_blank', rel: 'noopener noreferrer', title: 'Search the web for their logo', onclick: () => { a.logoMsg = 'In the search tab, right-click their logo and Copy image, then come back and paste it here (Ctrl/Cmd+V). Or save it and drag the file in.'; setTimeout(renderFlow, 0); } }, 'Find their logo on the web ↗') : h('button', { type: 'button', class: 'btn sm', id: 'logo-find', disabled: true, title: 'Enter the client name first' }, 'Find their logo on the web ↗')), a.logo ? h('button', { type: 'button', class: 'pill', onclick: () => { a.logo = null; rerender(); } }, 'Remove') : null),
+      h('div', { class: 'logo-act' },
+        h('button', { type: 'button', class: 'btn sm', id: 'logo-pick', title: 'Choose a logo file from your computer', onclick: () => pick.click() }, 'Search computer'),
+        h('button', { type: 'button', class: 'btn sm', id: 'logo-paste', title: `Paste a copied logo (same as ${PASTE_KEYS})`, onclick: () => pasteLogo(f) }, 'Click to paste'),
+        (logoSearchUrl(a) ? h('a', { class: 'btn sm', id: 'logo-find', href: logoSearchUrl(a), target: '_blank', rel: 'noopener noreferrer', title: 'Search the web for their logo', onclick: () => { a.logoMsg = 'In the search tab, right-click their logo and Copy image, then come back and paste it here (Ctrl/Cmd+V). Or save it and drag the file in.'; setTimeout(renderFlow, 0); } }, 'Find their logo on the web ↗') : h('button', { type: 'button', class: 'btn sm', id: 'logo-find', disabled: true, title: 'Enter the client name first' }, 'Find their logo on the web ↗')), a.logo ? h('button', { type: 'button', class: 'pill', onclick: () => { a.logo = null; rerender(); } }, 'Remove') : null),
       a.logoMsg ? h('p', { class: 'qfee warn', text: a.logoMsg }) : null);
   }
   if (q.type === 'projects') {

@@ -86,7 +86,7 @@ function mockRuntime({ uid, people }) {
     search: async (s) => Object.keys(people).filter((i) => people[i].name.toLowerCase().includes(s.toLowerCase())).map(prof),
   };
   const db = { doc, collection: (p) => q(p) };
-  const sample0 = { json: async (prompt) => prompt.startsWith('You write the one-line welcome headline') ? ({ headline: !prompt.includes('Golden Visi') ? null : prompt.includes('Write a different one') ? 'Alice, the Golden Visi is safe with you.' : 'Golden Visi still missing, Alice. Make a deck.' }) : prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample0 = { json: async (prompt) => prompt.startsWith('You write the one-line welcome headline') ? ({ headline: !prompt.includes('Golden Visi') ? null : prompt.includes('Write a different one') ? 'Alice, the Golden Visi is safe with you.' : 'Golden Visi still missing, Alice.' }) : prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
   const sample = { json: async (prompt, o) => { window.__lastPrompt = prompt; if (prompt.includes('Request: Make it green')) return { changes: [{ id: window.__fixTarget, props: { color: 'green', size: 70 } }], add: [], skipped: [], summary: 'Made it green' }; return sample0.json(prompt, o); } };
   // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
   // Consent lasts across reloads, as it does in Claude.
@@ -102,7 +102,7 @@ function mockRuntime({ uid, people }) {
     throw { code: 'not_in_manifest', message: 'no' };
   } };
   const permissions = { state: async (n) => (granted.has(String(n).replace('mcp:', '')) ? 'granted' : 'prompt'), request: async () => ({}), manage: async () => {} };
-  const assets = { upload: async (blob) => ({ id: 'a1', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PC9zdmc+', sizeBytes: blob.size, contentType: blob.type }) };
+  const assets = { upload: async (blob) => (window.__lastUpload = blob.name || blob.type, { id: 'a1', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PC9zdmc+', sizeBytes: blob.size, contentType: blob.type }) };
   window.claude = { use: async (n) => ({ user, db, desktop: null, sample, mcp, permissions, assets }[n] ?? null) };
 }
 
@@ -138,11 +138,11 @@ function mockRuntime({ uid, people }) {
     // A running joke about the person signed in, from the team's social Slack channels, opens the home screen.
     await alice.waitForFunction(() => document.getElementById('headline').textContent.includes('Golden Visi'), null, { timeout: 5000 }).catch(() => {});
     const hl = await alice.evaluate(() => document.getElementById('headline').firstChild.textContent);
-    const cache = await alice.evaluate(() => JSON.parse(localStorage.getItem('vk-joke-u_alice') || 'null'));
-    ok(hl === 'Golden Visi still missing, Alice. Make a deck.' && cache?.text === hl && (await alice.evaluate(() => window.__slackCalls)) === 1, 'the headline is a running joke about Alice from Slack, kept for the day');
+    const cache = await alice.evaluate(() => JSON.parse(localStorage.getItem('vk-joke2-u_alice') || 'null'));
+    ok(hl === 'Golden Visi still missing, Alice.' && cache?.text === hl && (await alice.evaluate(() => window.__slackCalls)) === 1, 'the headline is a running joke about Alice from Slack, kept for the day');
     await bob.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
     const bh = await bob.evaluate(() => document.getElementById('headline').firstChild.textContent);
-    ok(!bh.includes('Golden Visi') && bh.length > 5 && (await bob.evaluate(() => JSON.parse(localStorage.getItem('vk-joke-u_bob') || 'null')?.text)) === null, 'with nothing kind to use, the usual opening lines show');
+    ok(!bh.includes('Golden Visi') && bh.length > 5 && (await bob.evaluate(() => JSON.parse(localStorage.getItem('vk-joke2-u_bob') || 'null')?.text)) === null, 'with nothing kind to use, the usual opening lines show');
     await alice.reload(); await alice.waitForSelector('.card[data-type="pitch_deck"]'); await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
     ok((await alice.evaluate(() => document.getElementById('headline').firstChild.textContent)) === hl && !(await alice.evaluate(() => window.__slackCalls)), 'later loads that day reuse it without searching Slack again');
     // A hidden refresh button sits at the end of the sentence: invisible until hovered, it writes another line.
@@ -153,7 +153,7 @@ function mockRuntime({ uid, people }) {
     await alice.click('#hl-again');
     await alice.waitForFunction(() => document.getElementById('headline').firstChild.textContent === 'Alice, the Golden Visi is safe with you.', null, { timeout: 5000 }).catch(() => {});
     const l2 = await alice.evaluate(() => document.getElementById('headline').firstChild.textContent);
-    ok(l2 === 'Alice, the Golden Visi is safe with you.' && (await alice.evaluate(() => JSON.parse(localStorage.getItem('vk-joke-u_alice')).text)) === l2 && !!(await alice.$('#headline #hl-again')), 'refresh writes another personal line from Slack, keeps it for the day and keeps the button');
+    ok(l2 === 'Alice, the Golden Visi is safe with you.' && (await alice.evaluate(() => JSON.parse(localStorage.getItem('vk-joke2-u_alice')).text)) === l2 && !!(await alice.$('#headline #hl-again')), 'refresh writes another personal line from Slack, keeps it for the day and keeps the button');
     const calls = await alice.evaluate(() => window.__slackCalls);
     await alice.click('#hl-again'); await wait(700);
     const l3 = await alice.evaluate(() => document.getElementById('headline').firstChild.textContent);
@@ -572,6 +572,17 @@ function mockRuntime({ uid, people }) {
   await alice.evaluate(() => { const dt = new DataTransfer(); dt.items.add(new File(['<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>'], 'x.svg', { type: 'image/svg+xml' })); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true })); });
   await wait(800);
   ok(await alice.$('#q-logo img') && !(await alice.$('#tq .qfee.warn')), 'a logo image can be pasted straight in (Ctrl/Cmd+V)');
+  {
+    // Search computer opens the file picker; Click to paste does what Cmd/Ctrl+V does, or says to press the keys.
+    const [chooser] = await Promise.all([alice.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null), alice.click('#logo-pick')]);
+    ok(!!chooser, 'Search computer opens the file picker for the logo');
+    await alice.evaluate(() => { const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)); window.__clipRead = 0; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { window.__clipRead += 1; return [{ types: ['image/png'], getType: async () => new Blob([png], { type: 'image/png' }) }]; } } }); });
+    await alice.click('#logo-paste'); await alice.waitForFunction(() => /-logo\.png$/.test(window.__lastUpload || ''), null, { timeout: 5000 }).catch(() => {});
+    ok((await alice.evaluate(() => window.__clipRead)) === 1 && /-logo\.png$/.test(await alice.evaluate(() => window.__lastUpload)) && !!(await alice.$('#q-logo img')) && !(await alice.$('#tq .qfee.warn')), 'Click to paste puts the copied logo in, like Cmd/Ctrl+V');
+    await alice.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { throw new DOMException('denied', 'NotAllowedError'); } } }));
+    await alice.click('#logo-paste'); await alice.waitForSelector('#tq .qfee.warn');
+    ok(/Press (⌘V|Ctrl\+V) now/.test(await alice.textContent('#tq .qfee.warn')), 'when the browser blocks the clipboard, it says to press the paste keys');
+  }
   await alice.click('#proj-add'); await alice.fill('#q-projects .proj input[aria-label="Project 1 name"]', 'Harbourside');
   await alice.fill('#q-projects .proj input[type=date] >> nth=0', '2027-03-01'); await alice.fill('#q-projects .proj input[type=date] >> nth=1', '2028-06-30');
   await alice.waitForSelector('#q-cs-0 option:has-text("Casey Lee")', { state: 'attached' });
