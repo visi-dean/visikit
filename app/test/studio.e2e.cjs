@@ -688,6 +688,23 @@ function mockRuntime({ uid, people }) {
   await alice.click('#pg-live .el[data-type="image"]').catch(() => {});
   await alice.click('#back');
 
+  {
+    // Your own tiles in My Files have a ⋯ at the top left: Delete sends it to the archive; there it can be deleted for good.
+    await menu(alice, 'mine'); await alice.click('.tab:has-text("All")');
+    const card = '#pg-body .dcard:has-text("Tier 1 builder introduction")';
+    await alice.waitForSelector(card);
+    const before = await alice.$eval(`${card} .kebab.dk`, (b) => getComputedStyle(b).opacity);
+    await alice.hover(card); await wait(250);
+    const box = await (await alice.$(`${card} .kebab.dk`)).boundingBox(), tile = await (await alice.$(card)).boundingBox();
+    ok(before === '0' && box.x - tile.x < 40 && box.y - tile.y < 40, 'your own tiles show a ⋯ at the top left on hover');
+    await alice.click(`${card} .kebab.dk`); await alice.click(`${card} .dk-menu button:has-text("Delete")`);
+    await alice.waitForSelector(card, { state: 'detached', timeout: 5000 }).catch(() => {});
+    { const still = !!(await alice.$(card)), opened = await alice.isVisible('#pg-live').catch(() => false); ok(!still && !opened, `Delete moves the file to the archive without opening it (${still} ${opened})`); }
+    await alice.click('.tab:has-text("Archive")'); await alice.waitForSelector(card);
+    await alice.click(`${card} .kebab.dk`); await alice.click(`${card} .dk-menu button:has-text("Restore")`);
+    await alice.click('.tab:has-text("All")'); await alice.waitForSelector(card, { timeout: 5000 });
+    ok(true, 'the archive menu restores it');
+  }
   // Delete → archive → restore.
   await openMine(alice, 'Tier 1 builder introduction');
   await alice.waitForSelector('#del');

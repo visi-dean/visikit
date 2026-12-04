@@ -469,6 +469,8 @@ body.doc-mode .tb-center{display:none}
 .tc-status.lamp.warn{color:#A86400}.tc-status.lamp.warn::before{background:#E5A000;box-shadow:0 0 0 3px rgba(229,160,0,.25)}.tc-status.lamp.wait::before{background:var(--soft);box-shadow:none}
 .kebab{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:10px;border:0;background:var(--canvas);color:var(--ink);font-size:18px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .kebab:hover{background:var(--navhover)}
+.kebab.dk{top:16px;left:16px;right:auto;z-index:2;opacity:0;transition:opacity .15s}.dcard:hover .kebab.dk,.dcard:focus-within .kebab.dk,.kebab.dk[aria-expanded=true]{opacity:1}@media (hover:none){.kebab.dk{opacity:1}}
+.kmenu.dk-menu{top:52px;left:16px;right:auto}.kmenu .danger{color:#B42318}
 .kmenu{position:absolute;top:44px;right:8px;z-index:5;background:var(--canvas);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 32px -18px rgba(31,41,51,.5);padding:4px;display:grid;min-width:150px}
 .kmenu[hidden]{display:none}
 .kmenu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink)}.kmenu button:hover{background:var(--navhover)}
@@ -500,7 +502,7 @@ body.doc-mode .tb-center{display:none}
 .seg button{border:0;background:none;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--canvas);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.dcard{border:1px solid var(--line);background:var(--canvas);border-radius:20px;padding:10px;text-align:left;display:grid;gap:10px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.dcard{position:relative;border:1px solid var(--line);background:var(--canvas);border-radius:20px;padding:10px;text-align:left;display:grid;gap:10px;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .dcard:hover,.dcard:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35);outline:none}
 .prev{height:150px;border-radius:14px;background:var(--card);display:grid;place-items:center;overflow:hidden}
 .mini{background:#fff;border-radius:4px;box-shadow:0 6px 16px -8px rgba(0,0,0,.35);padding:10px;display:grid;align-content:start;gap:5px;color:#111}
@@ -1253,8 +1255,29 @@ const metaOf = (x) => [x.content?.meta?.audience === 'internal' ? 'Internal' : n
 function docCard(x, extra) {
   const c = x.content || {}, open = () => openDoc(x.owner, x.id);
   return h('div', { class: 'dcard', role: 'button', tabindex: 0, onclick: open, onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open(); } },
+    ...(x.owner === me?.id ? docMenu(x) : []),
     h('div', { class: 'prev' }, x.content ? (() => { const n = normalize(x.content, x.id); return scaledPage(livePages(n)[0], n.type, 186, 136); })() : h('div', { class: 'mini proposal' }, h('b', { text: 'Locked document' }))),
     h('div', { class: 'dinfo' }, h('span', { class: 't', text: c.title || 'Locked document' }), extra || h('span'), h('span', { class: 'm', text: metaOf(x) })));
+}
+// The ⋯ at the top left of your own tiles: Open or Delete (to the archive, restorable for 7 days); in the archive,
+// Restore or Delete permanently (asks once more on the same button).
+function docMenu(x) {
+  const del = !!x.rec?.deletedAt, menu = h('div', { class: 'kmenu dk-menu', role: 'menu', hidden: true });
+  const item = (label, fn, cls) => h('button', { type: 'button', role: 'menuitem', class: cls || '', onclick: (e) => { e.stopPropagation(); fn(e); } }, label);
+  menu.append(...(del
+    ? [item('Restore', () => { archive(false, x); x.rec.deletedAt = null; refreshPage(); }), item('Delete permanently', (e) => { const b = e.currentTarget; if (b.dataset.sure) return purgeDoc(x); b.dataset.sure = '1'; b.textContent = 'Click again to delete forever'; }, 'danger')]
+    : [item('Open', () => openDoc(x.owner, x.id)), item('Delete', () => { archive(true, x); x.rec.deletedAt = Date.now(); refreshPage(); }, 'danger')]));
+  const btn = h('button', { type: 'button', class: 'kebab dk', 'aria-label': `Actions for ${x.content?.title || 'this document'}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+    onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); },
+    onkeydown: (e) => e.stopPropagation() }, '⋯');
+  return [btn, menu];
+}
+async function purgeDoc(x) {
+  if (x.owner !== me?.id) return;
+  await db.doc(`docs/${x.owner}/d/${x.id}`).delete();
+  await db.doc(`escrow/${x.owner}/k/${x.id}`).delete().catch(() => {});
+  await db.doc(`shares/${x.owner}/g/${x.id}`).delete().catch(() => {});
+  st.mine.delete(x.id); refreshPage();
 }
 function docRow(x, extra) {
   const c = x.content || {};
