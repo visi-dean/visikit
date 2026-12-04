@@ -1103,7 +1103,7 @@ function go(page, opts = {}) {
   if (st.open) closeDocState();
   if (st.page !== page) { st.q = ''; st.tab = 'all'; st.who = ''; }
   if (opts.tab) st.tab = opts.tab;
-  st.page = page;
+  st.page = page; freshenLib();
   $('home').hidden = true; $('docv').hidden = true; $('pagev').hidden = false; $('back').hidden = true;
   if (page === 'kb' && !KB.some((k) => k.key === st.tab)) st.tab = KB[0].key;
   const def = page === 'kb' ? { title: KB.find((k) => k.key === st.tab).title, sub: '' } : POPS[page], lists = ['mine', 'shared', 'company'].includes(page);
@@ -2821,12 +2821,18 @@ function preview() {
 
 // ======================= LIBRARY (company templates and pages) =======================
 // Published by administrators; members read only (database rule: write admin). Documents copy what they use.
+// The library is cached for the session but re-read once it is a minute old, so template fixes reach open tabs
+// (new documents always build from what was read at most a minute ago).
+const LIB_FRESH = 60000;
 async function loadLib(force) {
-  if (st.lib && !force) return st.lib;
+  if (st.lib && !force && Date.now() - (st.libAt || 0) < LIB_FRESH) return st.lib;
   const q = await db.collection('library').get();
   st.lib = new Map(q.docs.map((d) => [d.id, d.data()]).filter(([, r]) => r && (r.status === 'published' || admin)));
+  st.libAt = Date.now();
   return st.lib;
 }
+// Pages that show the library refresh it in the background when it has gone stale.
+function freshenLib() { if (st.lib && Date.now() - (st.libAt || 0) >= LIB_FRESH) loadLib(true).then(() => { if (['tadmin', 'library', 'create', 'connectors'].includes(st.page)) refreshPage(); }).catch(() => {}); }
 // Regions: a template or page can be tagged for Australia, the United Kingdom and/or the United States; untagged means all.
 const LIB_REGIONS = ['AU', 'UK', 'US'];
 const inRegion = (r, reg) => !reg || !(r.regions || []).length || r.regions.includes(reg);
