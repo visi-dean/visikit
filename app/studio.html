@@ -109,6 +109,7 @@ body.templating .stage{align-items:start;padding-top:48px}
 @media(prefers-reduced-motion:reduce){.cards,.choice .card,.hero>*{transition:none!important}}
 a.card{color:inherit;text-decoration:none}
 #headline span:empty{display:none}
+#headline{transition:opacity .22s}#headline.hl-out{opacity:0}
 .dayh{margin:22px 0 10px;font-size:14px;color:var(--soft);font-weight:600}.dayh:first-child{margin-top:4px}
 /* Start-up (about 1.6s), after Claude's own thinking mark: three dots jump twice, close into a bar, and the bar opens into the Visibuild mark. */
 .splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--canvas);transition:opacity .18s ease}.splash.out{opacity:0;pointer-events:none}.spl{position:relative;width:72px;height:72px;display:grid;place-items:center}.spl-dots{position:absolute;display:flex;animation:spl-bar .1s 1.15s ease-in forwards}.spl-dots i{width:11px;height:11px;margin:0 3.5px;background:#29ff7a;border-radius:1px;animation:spl-jump .4s ease-in-out 2,spl-merge .15s 1s ease-in-out forwards}.spl-dots i:nth-child(2){animation-delay:.08s,1s}.spl-dots i:nth-child(3){animation-delay:.16s,1s}.spl svg{transform:scaleY(.08);opacity:0;animation:spl-open .32s 1.15s cubic-bezier(.3,1.5,.5,1) forwards}@keyframes spl-jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}@keyframes spl-merge{to{margin:0;width:15.7px}}@keyframes spl-bar{to{transform:scaleY(2.4);opacity:0}}@keyframes spl-open{0%{transform:scaleY(.08);opacity:1}100%{transform:scaleY(1);opacity:1}}@media(prefers-reduced-motion:reduce){.spl-dots{display:none}.spl svg{animation:none;transform:none;opacity:1}}
@@ -791,7 +792,53 @@ function greeting() {
   const hr = new Date().getHours(), daypart = hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
   return [head.replace('{name}', first).replace('{daypart}', daypart), sub || ''];
 }
-function ungate() { hideSplash(); renderAud(); const [head, sub] = greeting(); $('headline').replaceChildren(head, h('span', { text: sub })); $('cards').hidden = false; $('ask').hidden = false; }
+function ungate() {
+  renderAud(); const [head, sub] = greeting(); $('headline').replaceChildren(head, h('span', { text: sub })); $('cards').hidden = false; $('ask').hidden = false;
+  // While the splash shows, look for a running joke about this person; the splash waits up to 3.5 s for it.
+  const cached = jokeCache();
+  if (cached !== undefined) { if (cached) setHeadline(cached, false); return hideSplash(); }
+  const t = setTimeout(hideSplash, 3500);
+  personalJoke().then((line) => { if (line) setHeadline(line, !$('splash') || $('splash').classList.contains('out')); }).catch(() => {}).finally(() => { clearTimeout(t); hideSplash(); });
+}
+// ---------- personal opening line ----------
+// A running joke, nickname or something a colleague said about the person signed in, found in the team's public social
+// Slack channels with their own Slack connection, written up by Claude. Kept for the day on this device; Claude returns
+// nothing when there isn't anything kind to use, and the usual opening lines show instead.
+const JOKE_CHANNELS = 'in:#off-topic in:#melbourne-social';
+const jokeKey = () => `vk-joke-${me?.id}`;
+function jokeCache() { try { const c = JSON.parse(localStorage.getItem(jokeKey()) || 'null'); return c && c.day === new Date().toDateString() ? c.text || null : undefined; } catch { return undefined; } }
+function setHeadline(text, fade) {
+  const hl = $('headline'); if (!hl || st.page !== 'home') return;
+  const swap = () => { const node = [...hl.childNodes].find((n) => n.nodeType === 3); if (node) node.textContent = text; else hl.prepend(text); hl.classList.remove('hl-out'); };
+  if (!fade) return swap();
+  hl.classList.add('hl-out'); setTimeout(swap, 220);
+}
+async function personalJoke() {
+  const full = (me?.name || '').trim(), first = full.split(/\s+/)[0];
+  if (!first) return null;
+  const [m, smp] = await Promise.all([claude.use('mcp'), claude.use('sample')]);
+  if (!m || !smp) return null;
+  const search = async (args) => { const r = await m.callTool('Slack', 'slack_search_public', { limit: 15, response_format: 'concise', ...args }); const p = r?.payload; return String(typeof p === 'string' ? p : p?.results ?? (p ? JSON.stringify(p) : '')); };
+  let found;
+  try {
+    const about = await search({ keywords: [first], filters: JOKE_CHANNELS, natural_language_query: `Jokes and banter about ${first}` });
+    const id = about.match(new RegExp(`${full.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\(ID: (U[A-Z0-9]+)\\)`))?.[1];
+    const theirs = id ? await search({ filters: `from:<@${id}> has:reaction ${JOKE_CHANNELS}`, natural_language_query: '' }).catch(() => '') : '';
+    found = `${about}\n${theirs}`.slice(0, 9000);
+  } catch (e) { if (['rate_limited', 'network_error', 'timeout'].includes(e?.code)) return null; found = ''; }   // not connected or declined: no joke today
+  let line = null;
+  if (found.trim()) {
+    const prompt = `You write the one-line welcome headline on the home screen of VisiKit, Visibuild's internal collateral app. The person signed in is ${full} (call them ${first}). Below are messages from the team's public social Slack channels that mention them or that they wrote.
+Find a running joke, nickname, funny moment or something affectionate a colleague said about ${first}, and write a headline that nods to it: playful, a little cheeky, Australian English, at most 60 characters, no hashtags or emoji. It can end with a nudge to make collateral.
+Rules: use only what is in the messages. It must be something ${first} would laugh at in front of the team, never be embarrassed by. Never mention health, family, relationships, appearance, age, money, mistakes at work, complaints, HR or anything private, and never name anyone else. If nothing suitable is there, use null.
+Reply only as JSON: {"headline": string or null}
+Messages:
+${found}`;
+    try { const out = await smp.json(prompt, { modelTier: 'quick', cache: false }); const t = typeof out?.headline === 'string' ? out.headline.replace(/\s+/g, ' ').trim() : ''; line = t && t.length <= 80 ? t : null; } catch { return null; }
+  }
+  try { localStorage.setItem(jokeKey(), JSON.stringify({ day: new Date().toDateString(), text: line })); } catch {}
+  return line;
+}
 
 async function ensureKeys() {
   const ref = db.doc(`data/users/${me.id}/keys`);
@@ -3307,15 +3354,17 @@ function renderFlow(scrollTo) {
     const fee = tpl.type === 'proposal' && pricingKind(f.a.ctype) === 'gc' ? feeFor(f.a.turnover) : null;
     const filled = (q) => (q.type === 'logo' ? !!f.a.logo : q.type === 'projects' ? true : !!String(f.a[q.k] ?? q.def ?? '').trim());
     const missing = () => questionsFor(tpl).filter((q) => q.req && !filled(q)).map((q) => q.label);
-    const go = async (e, skip) => { if (!skip && missing().length) { f.a.tried = true; return renderFlow(); } e.currentTarget.disabled = true; try { await buildFromFlow(tpl, skip ? { rep: '' } : f.a); clearDraft(f.type); st.flow = null; closeChoice(true); } catch (err) { console.error(err); e.currentTarget.disabled = false; } };
+    const go = async (e, skip, force) => { if (!skip && !(force && admin) && missing().length) { f.a.tried = true; return renderFlow(); } e.currentTarget.disabled = true; try { await buildFromFlow(tpl, skip ? { rep: '' } : f.a); clearDraft(f.type); st.flow = null; closeChoice(true); } catch (err) { console.error(err); e.currentTarget.disabled = false; } };
     qsec = h('section', { class: 'tflow-sec qsec', id: 'tq' },
       f.resumed ? h('p', { class: 'qfee', id: 'tq-resumed' }, `Picked up where you left off (saved ${when(f.resumed)}). `, h('button', { type: 'button', class: 'pill', id: 'tq-reset', onclick: () => { clearDraft(f.type); f.a = {}; f.resumed = null; renderFlow(); } }, 'Start over')) : null,
       h('div', { class: 'tflow-h' }, h('h2', { text: `A few details for ${tpl.name.replace(/^One-pager: /, '')}` }), h('span', { class: 'status', text: st.audience === 'internal' ? 'Internal: no client details needed' : Q.some((q) => q.req) ? '* required. Customer logo wall follows your region.' : 'Anything you skip stays a [placeholder] to fill in the editor' })),
       h('div', { class: 'qgrid' }, ...Q.map((q) => h(['text', 'select', 'title'].includes(q.type) ? 'label' : 'div', { class: `q q-${q.type}${q.wide ? ' wide' : ''}` }, h('span', { class: 'ql' }, q.label, q.req ? h('i', { class: 'req', text: ' *', 'aria-label': 'required' }) : null), fieldNode(q, f.a, rerender), q.help ? h('small', { text: q.help }) : null))),
       fee ? h('p', { class: 'qfee', id: 'tq-fee', text: `Your commercial position will show ${fee.turnover} turnover at ${fee.rate}: ${fee.fee} a year (AUD, ex GST). Check against Core product pricing before sending.` }) : null,
       f.a.clientType === 'partner' && tpl.type === 'proposal' ? h('p', { class: 'qfee warn', text: 'The trade partner commercial pages aren’t in the library yet, so the general contractor pages are used. Adjust them in the editor.' }) : null,
-      f.a.tried && missing().length ? h('p', { class: 'qfee warn', id: 'tq-missing', text: `Still needed: ${missing().join(', ')}.` }) : null,
-      h('div', { class: 'btns' }, h('button', { class: 'btn dark', id: 'tq-go', onclick: (e) => go(e, false) }, `Create ${label}`), Q.some((q) => q.req) ? null : h('button', { class: 'btn', id: 'tq-skip', onclick: (e) => go(e, true) }, 'Skip and fill in later')));
+      f.a.tried && missing().length ? h('p', { class: 'qfee warn', id: 'tq-missing', text: `Still needed: ${missing().join(', ')}.${admin ? ' As an administrator you can create it anyway; anything missing stays a [placeholder].' : ''}` }) : null,
+      h('div', { class: 'btns' }, h('button', { class: 'btn dark', id: 'tq-go', onclick: (e) => go(e, false) }, `Create ${label}`),
+        Q.some((q) => q.req) ? null : h('button', { class: 'btn', id: 'tq-skip', onclick: (e) => go(e, true) }, 'Skip and fill in later'),
+        admin && missing().length ? h('button', { class: 'btn', id: 'tq-force', title: 'Administrators only: create without the required details', onclick: (e) => go(e, false, true) }, 'Create anyway') : null));
   }
   let el = $('tflow');
   if (!el) { el = h('div', { class: 'tflow', id: 'tflow' }); $('cards').after(el); }

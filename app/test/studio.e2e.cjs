@@ -86,7 +86,7 @@ function mockRuntime({ uid, people }) {
     search: async (s) => Object.keys(people).filter((i) => people[i].name.toLowerCase().includes(s.toLowerCase())).map(prof),
   };
   const db = { doc, collection: (p) => q(p) };
-  const sample = { json: async (prompt) => prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample = { json: async (prompt) => prompt.startsWith('You write the one-line welcome headline') ? ({ headline: prompt.includes('Golden Visi') ? 'Golden Visi still missing, Alice. Make a deck.' : null }) : prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
   // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
   const granted = new Set();
   const mcp = { callTool: async (server, tool) => {
@@ -94,6 +94,8 @@ function mockRuntime({ uid, people }) {
     if (server === 'HubSpot' && tool === 'search_crm_objects') return { payload: { results: [{ id: 501, properties: { name: 'Mirvac', domain: 'mirvac.com', country: 'Australia', hs_logo_url: '' } }], urlTemplate: 'https://app.hubspot.com/contacts/1/record/0-2/{id}?utm_source=x' } };
     if (server === 'HubSpot' && tool === 'search_communications') return { payload: { results: [{ objectTypeName: 'Note', createdAt: '2026-11-02T00:00:00Z', detail: { summary: 'Site teams chase defects on paper; handover packs take weeks.' } }] } };
     if (server === 'HubSpot') throw { code: 'server_not_connected', server, message: 'not connected' };
+    // Slack: Alice has a running joke in #off-topic; nobody else does.
+    if (server === 'Slack' && tool === 'slack_search_public') { window.__slackCalls = (window.__slackCalls || 0) + 1; return { payload: { results: uid === 'u_alice' ? '1. #off-topic - Pete Hill (ID: U1): Alice Ng still has the Golden Visi, nobody can prove otherwise' : '' } }; }
     throw { code: 'not_in_manifest', message: 'no' };
   } };
   const permissions = { state: async (n) => (granted.has(String(n).replace('mcp:', '')) ? 'granted' : 'prompt'), request: async () => ({}), manage: async () => {} };
@@ -129,11 +131,24 @@ function mockRuntime({ uid, people }) {
   ok((await alice.textContent('#chip-name')) === 'Alice Ng', 'profile chip shows the Claude account');
   await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
   ok(true, 'the start-up splash (Visibuild mark, one loading cycle) clears once connected');
+  {
+    // A running joke about the person signed in, from the team's social Slack channels, opens the home screen.
+    await alice.waitForFunction(() => document.getElementById('headline').textContent.includes('Golden Visi'), null, { timeout: 5000 }).catch(() => {});
+    const hl = await alice.evaluate(() => document.getElementById('headline').firstChild.textContent);
+    const cache = await alice.evaluate(() => JSON.parse(localStorage.getItem('vk-joke-u_alice') || 'null'));
+    ok(hl === 'Golden Visi still missing, Alice. Make a deck.' && cache?.text === hl && (await alice.evaluate(() => window.__slackCalls)) === 1, 'the headline is a running joke about Alice from Slack, kept for the day');
+    await bob.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
+    const bh = await bob.evaluate(() => document.getElementById('headline').firstChild.textContent);
+    ok(!bh.includes('Golden Visi') && bh.length > 5 && (await bob.evaluate(() => JSON.parse(localStorage.getItem('vk-joke-u_bob') || 'null')?.text)) === null, 'with nothing kind to use, the usual opening lines show');
+    await alice.reload(); await alice.waitForSelector('.card[data-type="pitch_deck"]'); await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
+    ok((await alice.evaluate(() => document.getElementById('headline').firstChild.textContent)) === hl && !(await alice.evaluate(() => window.__slackCalls)), 'later loads that day reuse it without searching Slack again');
+  }
   ok((await alice.textContent('.topbar .brand')) === 'VisiKit™' && (await alice.title()) === 'VisiKit™' && !(await alice.$('#side .ws')), 'app is called VisiKit™, and the sidebar has no workspace header');
   {
-    const h1 = await alice.textContent('h1'); let prev = h1; const seen = new Set([h1]); let repeat = false;
+    // Bob has no running joke on Slack, so his opening line rotates.
+    const h1 = await bob.textContent('h1'); let prev = h1; const seen = new Set([h1]); let repeat = false;
     ok(h1.length > 10 && !h1.includes('{name}'), 'opening page shows a greeting');
-    for (let k = 0; k < 4; k++) { await alice.reload(); await alice.waitForSelector('.card[data-type="pitch_deck"]:visible'); const t = await alice.textContent('h1'); if (t === prev) repeat = true; prev = t; seen.add(t); }
+    for (let k = 0; k < 4; k++) { await bob.reload(); await bob.waitForSelector('.card[data-type="pitch_deck"]:visible'); const t = await bob.textContent('h1'); if (t === prev) repeat = true; prev = t; seen.add(t); }
     ok(!repeat, 'never the same greeting twice in a row');
     ok(seen.size >= 2, 'the greeting changes between loads');
   }
@@ -504,6 +519,7 @@ function mockRuntime({ uid, people }) {
   ok((await alice.$$('#tq .q')).length >= 6 && (await alice.$('#q-modules')) && (await alice.$('#q-security')), 'picking a proposal template brings down its questions');
   await alice.click('#tq-go'); await alice.waitForSelector('#tq-missing');
   ok(/Client name, Type, Stage, HubSpot link, Client logo/.test(await alice.textContent('#tq-missing')), 'client, type, stage, HubSpot link and logo are required');
+  ok(!(await alice.$('#tq-force')), 'team members can’t skip the required details');
   ok((await alice.$$eval('#q-ctype option', (e) => e.map((x) => x.textContent))).includes('Head contractor'), 'Type uses the region’s language (Australia: head contractor)');
   ok((await alice.$eval('#tq .qgrid', (g) => g.firstElementChild.textContent)).startsWith('Document name'), 'Document name sits at the top of the form');
   await alice.fill('#q-client', 'Mirvac');
@@ -733,6 +749,19 @@ function mockRuntime({ uid, people }) {
   {
     const rc = await alice.$$eval('#home-recent .hr-card', (e) => e.length), pr = await alice.$eval('#ask', (e) => e.getBoundingClientRect().bottom), rt = await alice.$eval('#home-recent', (e) => e.getBoundingClientRect().top);
     ok(rc >= 1 && rc <= 4 && rt > pr && !(await alice.$('#side .nh:has-text("Recent")')), 'recent files sit on Home under the AI prompt, not in the sidebar');
+  }
+  {
+    // Administrators can create from a template without the required details; anything missing stays a [placeholder].
+    await dean.click('#mark'); await dean.mouse.move(640, 840); await wait(300);
+    await dean.click('.card[data-type="proposal"]'); await dean.waitForSelector('#choice.open');
+    await dean.click('#choice [data-choice="template"]'); await dean.waitForSelector('#tlist .tpick:has-text("Client proposal")');
+    await dean.click('#tlist .tpick:has-text("Client proposal")'); await dean.waitForSelector('#tq #q-client');
+    if (await dean.$('#tq-reset')) { await dean.click('#tq-reset'); await dean.waitForSelector('#tq #q-client'); }
+    await dean.click('#tq-go'); await dean.waitForSelector('#tq-missing');
+    ok((await dean.textContent('#tq-missing')).includes('As an administrator you can create it anyway') && !!(await dean.$('#tq-force')), 'administrators get Create anyway when required details are missing');
+    await dean.click('#tq-force'); await dean.waitForSelector('#pg-live', { timeout: 15000 });
+    ok((await dean.$$('.thumb-pg')).length > 1, 'Create anyway makes the document with the details left to fill in');
+    await dean.click('#mark'); await wait(300);
   }
   if (process.env.SHOTS) {
     await alice.setViewportSize({ width: 1280, height: 860 }); await alice.click('#mark'); await alice.mouse.move(640, 840); await wait(400);
