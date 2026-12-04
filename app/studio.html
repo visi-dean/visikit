@@ -96,7 +96,14 @@ body.templating .stage{align-items:start;padding-top:48px}
 .hs-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ins{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px;background:var(--card)}
 .ins-h{display:grid;gap:2px}.ins-sec b{font-size:13px}.ins-sec ol{margin:4px 0 0;padding-left:20px;display:grid;gap:4px;font-size:13.5px}
-.logo-q{display:grid;gap:8px}.logo-act{display:flex;gap:8px;align-items:center}
+.logo-q{display:grid;gap:8px;justify-items:start}.logo-q>.logo-drop{justify-self:stretch}
+.feats{display:grid;gap:10px;justify-items:start}.feats>.feat-box,.feats>.feat-order{justify-self:stretch}
+.feat-box{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--canvas)}
+.feat-list,.feat-order ol,.feat-cat ol,.feat-files{margin:0;padding-left:22px;display:grid;gap:3px;font-size:13.5px}
+.feat-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px;font-size:13px}.feat-cat b{font-size:12px;font-weight:500;color:var(--soft)}
+.feat-round{display:grid;gap:6px}.feat-order{display:grid;gap:6px}.feat-order em{color:var(--soft);font-size:12px}
+.ord{margin-left:8px;display:inline-flex;gap:2px}.ord button{border:0;background:none;padding:0 6px;border-radius:6px;color:var(--soft);cursor:pointer}.ord button:hover{background:var(--line);color:var(--ink)}
+.sel-other{display:grid;gap:8px}.logo-act{display:flex;gap:8px;align-items:center}
 .logo-drop{height:120px;border:1.5px dashed var(--c20);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--soft);font-size:13.5px;padding:12px;cursor:pointer;background:var(--canvas)}
 .logo-drop.over{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 6%,transparent)}
 .logo-drop.has{border-style:solid}.logo-drop img{max-width:70%;max-height:90px;object-fit:contain}
@@ -3159,6 +3166,42 @@ $('home').addEventListener('click', (e) => { if (st.choice && !e.composedPath().
 // [placeholder] to finish in the editor. Nothing is invented: only what the person types, the date and the
 // pricing rules from Core product pricing (Notion) are used.
 const MODULES = ['Inspections', 'Defects', 'Issues', 'Tasks', 'Milestones', 'Non-conformance', 'Documents'];
+// Proposal question 4: the product pictures in the design system's Product - Images group (19), by module. Every pick
+// becomes a module page, in the order given.
+const FEATURES = [
+  ['Inspections', ['Inspection list', 'Live inspection (hold points)', 'Inspection on mobile', 'Template library', 'Set reviewers', 'Export QR codes']],
+  ['Defects and snags', ['Defects list', 'Defect workflow', 'Incomplete works', 'Non-conformance report']],
+  ['Tickets', ['Tickets (post-completion defects)']],
+  ['Progress and commissioning', ['Multi-template tracker', 'Milestone tracker']],
+  ['Documents', ['Documents list', 'Document revisions', 'Documents on mobile']],
+  ['Project overview', ['Project dashboard', 'Company project comparison', 'Location tree']],
+];
+const FEATURE_LIST = FEATURES.flatMap(([g, xs]) => xs.map((n) => ({ n, g })));
+const FEATURE_AREAS = [
+  ['Inspections', ['Live inspection (hold points)', 'Inspection on mobile', 'Set reviewers', 'Template library']],
+  ['Issues and snags', ['Defect workflow', 'Incomplete works', 'Non-conformance report', 'Tickets (post-completion defects)']],
+  ['Progress and documents', ['Milestone tracker', 'Multi-template tracker', 'Document revisions', 'Documents list']],
+  ['Overview and location tree', ['Project dashboard', 'Company project comparison', 'Location tree']],
+];
+const STARTERS = {
+  gc: ['Live inspection (hold points)', 'Defect workflow', 'Milestone tracker', 'Location tree'],
+  sub: ['Inspection on mobile', 'Set reviewers', 'Inspection list', 'Defect workflow'],
+  owner: ['Company project comparison', 'Milestone tracker', 'Tickets (post-completion defects)', 'Location tree'],
+  consultant: ['Set reviewers', 'Document revisions', 'Documents list'],
+  other: ['Inspection list', 'Export QR codes', 'Multi-template tracker'],
+};
+const starterKind = (v) => ({ head: 'gc', main: 'gc', gc: 'gc', client: 'owner', owner: 'owner', sub: 'sub', trade: 'sub', consultant: 'consultant' })[v] || 'other';
+// "start with 2, then 8, then 13 and 19", names, or a mix. Unknown words stay as typed: they get a page with no picture yet.
+function parseFeatures(text) {
+  const out = [];
+  for (let t of String(text || '').split(/,|;|\n|\band\b|\bthen\b/i)) {
+    t = t.replace(/^\s*(start with|starting with|plus|also)\s+/i, '').trim(); if (!t) continue;
+    const lo = t.toLowerCase(), n = /^\d+$/.test(t) ? FEATURE_LIST[+t - 1]?.n : null;
+    const hit = n || FEATURE_LIST.find((x) => x.n.toLowerCase() === lo)?.n || FEATURE_LIST.find((x) => x.n.toLowerCase().includes(lo) || lo.includes(x.n.toLowerCase()))?.n;
+    out.push(hit || (/^\d+$/.test(t) ? null : t[0].toUpperCase() + t.slice(1)));
+  }
+  return [...new Set(out.filter(Boolean))];
+}
 const INDUSTRIES = ['Data centres', 'Healthcare', 'Residential', 'Commercial', 'Infrastructure'];
 const pad2 = (n) => String(n).padStart(2, '0');
 // Client types, in each region's construction language. The third value picks the pricing pages.
@@ -3214,6 +3257,38 @@ ${items.map((x, i) => `#${i + 1} ${x.type} ${x.date}: ${x.text}`).join('\n')}`;
     a.hsBusy = null; renderFlow();
   } catch (e) { a.hsBusy = null; a.hsMsg = e?.code && hsErr(e).startsWith('HubSpot') ? hsErr(e) : (e?.code === 'rate_limited' ? 'You’ve reached your Claude usage limit for now.' : hsErr(e)); renderFlow(); }
 }
+// ----- Proposal notes: discovery notes draft the challenges pages; files are kept with the document -----
+function insView(ins, title) {
+  const sec = (t, rows) => rows.length ? h('div', { class: 'ins-sec' }, h('b', { text: t }), h('ol', {}, ...rows.map((x) => h('li', { text: x })))) : null;
+  return h('div', { class: 'ins' }, h('div', { class: 'ins-h' }, h('strong', { text: title }), h('span', { class: 'status', text: 'Check these before creating. They fill the challenges and requirements pages.' })),
+    sec('Issues', ins.issues.map((x) => `${x.headline}: ${x.detail}`)), sec('Challenges', ins.challenges.map((x) => `${x.challenge}: ${x.detail}`)), sec('Requirements', ins.requirements.map((x) => `${x.requirement}: ${x.good}`)));
+}
+async function notesDraft(f) {
+  const a = f.a, text = (a.notes || '').trim();
+  if (!text) { a.notesMsg = 'Type or paste the discovery notes first.'; return renderFlow(); }
+  a.notesBusy = 'Drafting from your notes…'; a.notesMsg = null; renderFlow();
+  try {
+    const R = REGIONS[st.region], client = (a.client || '').trim() || 'the client';
+    const prompt = `You prepare Visibuild sales collateral. Read these discovery notes about ${client} and reply with only JSON:
+{"issues":[{"headline":"a few words","detail":"one or two sentences on the issue and its impact"}],"challenges":[{"challenge":"in their words","detail":"one or two sentences on how it shows up today"}],"requirements":[{"requirement":"short","good":"what good looks like for them"}]}
+Rules: use ONLY what is in the notes; never invent facts, figures, names or quotes. Keep their wording. Up to 3 issues, up to 6 challenges, up to 3 requirements. Leave an array empty when the notes don't support it. ${R.english}, sentence case, no em dashes, short.
+Notes:
+${text.slice(0, 8000)}`;
+    const out = await sampler.json(prompt, { modelTier: 'default', cache: false });
+    const arr = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
+    a.ins = { issues: arr(out?.issues, 3), challenges: arr(out?.challenges, 6), requirements: arr(out?.requirements, 3), findings: a.ins?.findings || [], source: 'Discovery notes', count: 1, fromNotes: true };
+    logAi(`[Notes draft] ${client}`, 'answered', { type: f.type });
+  } catch (e) { a.notesMsg = e?.code === 'rate_limited' ? 'You’ve reached your Claude usage limit for now.' : 'Couldn’t draft from the notes just now. They’re still saved with the document.'; }
+  a.notesBusy = null; renderFlow();
+}
+async function notesFiles(f, files) {
+  const a = f.a; a.notesMsg = null;
+  try {
+    const as = await claude.use('assets'); if (!as) throw new Error('no assets');
+    for (const file of files.slice(0, 6)) { const r = await as.upload(file); (a.files ||= []).push({ name: file.name, url: r.url }); }
+  } catch { a.notesMsg = 'Those files couldn’t be saved here. Try PDFs or images under 20 MB.'; }
+  renderFlow();
+}
 // ----- Logo: find it (HubSpot's company logo, from their website) or drop your own -----
 async function logoSave(f, blob) {
   const a = f.a; a.logoBusy = 'Saving logo…'; renderFlow();
@@ -3257,7 +3332,7 @@ function autoTitle(tpl, a) {
 const titleFor = (tpl, a) => autoTitle(tpl, a);   // set for them, not editable
 function questionsFor(tpl) {
   const ext = st.audience === 'external', k = tpl.key, Q = [];
-  if ((tpl.type === 'pitch_deck' || tpl.type === 'proposal') && ext) {
+  if (tpl.type === 'pitch_deck' && ext) {
     Q.push({ k: 'client', type: 'text', label: 'Client name', ph: 'e.g. Lendlease', req: true, help: 'Fills every [Client name] in the document.' },
       { k: 'ctype', type: 'select', label: 'Type', req: true, opts: clientTypes().map(([v, l]) => [v, l]), help: `Sets the pricing ${tpl.type === 'proposal' ? 'pages' : 'slide'}. Wording follows your region (${REGIONS[st.region].label}).` },
       { k: 'stage', type: 'choice', label: 'Stage', req: true, opts: [['pilot', 'Pilot'], ['enterprise', 'Enterprise'], ['unknown', 'Unknown']] },
@@ -3265,9 +3340,21 @@ function questionsFor(tpl) {
       { k: 'logo', type: 'logo', label: 'Client logo', req: true, wide: true },
       { k: 'projects', type: 'projects', label: 'Projects', wide: true, help: tpl.type === 'pitch_deck' ? 'Up to three show on the onboarding programme slide.' : 'The first project goes on the cover.' },
       { k: 'cs', type: 'cs', label: 'CS / account lead', wide: true, help: `Customer Success team for ${REGIONS[st.region].label}, from the Team Contact List in Notion. The support slide fits you plus up to two of them; each one adds a card.` });
-    if (tpl.type === 'proposal') Q.push(
-      { k: 'modules', type: 'chips', label: 'Modules they’re taking', opts: MODULES, help: 'One module page each, in the order you pick them. Pages renumber automatically.', wide: true },
-      { k: 'turnover', type: 'text', label: 'Annual construction turnover, $M AUD (optional)', ph: 'e.g. 450', help: 'Works out the rate and annual fee on "Your commercial position" from the pricing saved in VisiKit by an administrator. Check before sending.', when: (a) => pricingKind(a.ctype) === 'gc' },
+  }
+
+  if (tpl.type === 'proposal' && ext) {
+    // The five intake questions (client, logo, client type, modules and features, anything else), then optional extras.
+    const T0 = clientTypes()[0];
+    Q.push({ k: 'client', type: 'text', label: 'Which client is this for?', short: 'Client', ph: 'e.g. Lendlease', req: true, help: 'Fills every [Client name] in the document.' },
+      { k: 'logo', type: 'logo', ask: true, label: 'Client logo', wide: true },
+      { k: 'ctype', type: 'select', other: true, def: T0[0], label: 'What type of client are they?', opts: clientTypes().map(([v, l]) => [v, l]), help: `Default: ${T0[1]}. Sets the pricing pages and the starter set. Wording follows your region (${REGIONS[st.region].label}).` },
+      { k: 'modules', type: 'features', label: 'Which modules and features should it show?', short: 'Modules and features', req: true, wide: true, help: 'Each pick becomes a module page with its product picture, in this order. Pages renumber automatically.' },
+      { k: 'notesWay', type: 'notes', label: 'Anything else worth knowing?', wide: true },
+      { k: 'hubspot', type: 'hubspot', label: 'HubSpot link', wide: true, when: (a) => a.notesWay === 'notes' },
+      { k: 'turnover', type: 'text', label: 'Pricing: annual construction turnover, $M AUD', ph: 'e.g. 450', help: 'Works out the rate and annual fee on "Your commercial position" from the pricing saved in VisiKit by an administrator. Check before sending.', when: (a) => a.notesWay === 'notes' && pricingKind(a.ctype) === 'gc' },
+      { k: 'stage', type: 'choice', label: 'Stage (optional)', opts: [['pilot', 'Pilot'], ['enterprise', 'Enterprise'], ['unknown', 'Unknown']] },
+      { k: 'projects', type: 'projects', label: 'Projects', wide: true, help: tpl.type === 'pitch_deck' ? 'Up to three show on the onboarding programme slide.' : 'The first project goes on the cover.' },
+      { k: 'cs', type: 'cs', label: 'CS / account lead', wide: true, help: `Customer Success team for ${REGIONS[st.region].label}, from the Team Contact List in Notion. The support slide fits you plus up to two of them; each one adds a card.` },
       { k: 'security', type: 'choice', label: 'Security and data governance page', opts: [['keep', 'Keep'], ['drop', 'Leave out']], def: 'keep', help: 'Leave out only if the client asked.' });
   }
   if (tpl.type === 'one_pager') {
@@ -3282,7 +3369,52 @@ function questionsFor(tpl) {
 function fieldNode(q, a, rerender) {
   const f = st.flow;
   if (q.type === 'title') { const tpl = st.lib?.get(f.tpl); return h('input', { class: 'field locked', id: 'q-title', readonly: true, tabindex: -1, 'aria-readonly': 'true', value: tpl ? titleFor(tpl, a) : '' }); }
-  if (q.type === 'select') return h('select', { class: 'field', id: `q-${q.k}`, onchange: (e) => { a[q.k] = e.target.value; rerender(); } }, h('option', { value: '', text: 'Choose…' }), ...q.opts.map(([v, l]) => h('option', { value: v, selected: a[q.k] === v }, l)));
+  if (q.type === 'select') {
+    const cur = a[q.k] ?? q.def, sel = h('select', { class: 'field', id: `q-${q.k}`, onchange: (e) => { a[q.k] = e.target.value; rerender(); } }, q.def ? null : h('option', { value: '', text: 'Choose…' }), ...q.opts.map(([v, l]) => h('option', { value: v, selected: cur === v }, l)), q.other ? h('option', { value: 'other', selected: cur === 'other' }, 'Another type…') : null);
+    if (!q.other || cur !== 'other') return sel;
+    return h('span', { class: 'sel-other' }, sel, h('input', { class: 'field', id: `q-${q.k}-other`, placeholder: 'e.g. Supplier', value: a[`${q.k}Other`] || '', oninput: (e) => { a[`${q.k}Other`] = e.target.value; } }));
+  }
+  const seg = (id, key, opts, def, then) => h('div', { class: 'seg', id, role: 'radiogroup' }, ...opts.map(([v, l]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String((a[key] ?? def) === v), 'aria-pressed': String((a[key] ?? def) === v), 'data-v': v, onclick: () => { a[key] = v; then?.(v); rerender(); } }, l)));
+  if (q.type === 'features') {
+    const picks = a.modules || [], put = (xs) => { a.modules = [...new Set(xs)]; rerender(); };
+    const known = (n) => FEATURE_LIST.some((x) => x.n === n);
+    const kind = starterKind(a.ctype ?? clientTypes()[0][0]), set = STARTERS[kind];
+    const chip = (n) => h('button', { type: 'button', class: 'chip2', 'data-f': n, 'aria-pressed': String(picks.includes(n)), onclick: () => put(picks.includes(n) ? picks.filter((x) => x !== n) : [...picks, n]) }, picks.includes(n) ? `${picks.indexOf(n) + 1}. ${n}` : n);
+    let body = null;
+    if (a.modWay === 'starter') body = h('div', { class: 'feat-box', id: 'mod-starter' }, h('span', { class: 'status', text: `A starter set for ${a.ctype === 'other' ? (a.ctypeOther || 'this client') : (clientTypes().find(([v]) => v === (a.ctype ?? clientTypes()[0][0]))?.[1] || 'this client').toLowerCase()}:` }),
+      h('ol', { class: 'feat-list' }, ...set.map((n) => h('li', { text: n }))),
+      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn sm dark', id: 'mod-use', onclick: () => put(set) }, 'Use this set'),
+        h('button', { type: 'button', class: 'btn sm', id: 'mod-change', onclick: () => { a.modWay = 'menu'; a.modAreas = FEATURE_AREAS.filter(([, xs]) => xs.some((x) => set.includes(x))).map(([ar]) => ar); put(set); } }, 'Change it')));
+    if (a.modWay === 'menu') {
+      const areas = FEATURE_AREAS.filter(([ar]) => (a.modAreas || []).includes(ar));
+      body = h('div', { class: 'feat-box', id: 'mod-menu' }, h('span', { class: 'status', text: 'Which areas to browse?' }),
+        h('div', { class: 'qchips', id: 'mod-areas' }, ...FEATURE_AREAS.map(([ar]) => { const on = (a.modAreas || []).includes(ar); return h('button', { type: 'button', class: 'chip2', 'data-area': ar, 'aria-pressed': String(on), onclick: () => { a.modAreas = on ? a.modAreas.filter((x) => x !== ar) : [...(a.modAreas || []), ar]; rerender(); } }, ar); })),
+        ...areas.map(([ar, xs], i) => h('div', { class: 'feat-round' }, h('span', { class: 'status', text: `${i + 1} of ${areas.length}: ${ar}` }), h('div', { class: 'qchips' }, ...xs.map(chip)))),
+        areas.length ? h('input', { class: 'field', id: 'mod-extra', placeholder: 'Any other picture by name or number from the full list, e.g. 1, 16', onchange: (e) => put([...picks, ...parseFeatures(e.target.value)]) }) : null);
+    }
+    if (a.modWay === 'own') body = h('div', { class: 'feat-box', id: 'mod-own-box' },
+      h('div', { class: 'feat-cat' }, ...FEATURES.map(([g, xs]) => h('div', {}, h('b', { text: g }), h('ol', { start: String(FEATURE_LIST.findIndex((x) => x.n === xs[0]) + 1) }, ...xs.map((n) => h('li', { text: n })))))),
+      h('input', { class: 'field', id: 'mod-own', value: a.modText || '', placeholder: 'e.g. start with 2, then 8, then 13 and 19', oninput: (e) => { a.modText = e.target.value; }, onchange: (e) => { a.modText = e.target.value; put(parseFeatures(e.target.value)); } }),
+      h('small', { text: 'Numbers or names, in the order you want them. Anything not on the list, just describe it.' }));
+    const move = (i, d) => { const x = [...picks]; [x[i], x[i + d]] = [x[i + d], x[i]]; put(x); };
+    const order = picks.length ? h('div', { class: 'feat-order', id: 'mod-order' }, h('span', { class: 'status', text: picks.length > 1 ? 'Page order. Use the arrows to change it.' : 'One module page:' }),
+      h('ol', {}, ...picks.map((n, i) => h('li', {}, h('span', { text: n }), known(n) ? null : h('em', { text: ' (no product picture yet: the page keeps its picture placeholder)' }),
+        h('span', { class: 'ord' }, i ? h('button', { type: 'button', 'aria-label': `Move ${n} up`, onclick: () => move(i, -1) }, '↑') : null, i < picks.length - 1 ? h('button', { type: 'button', 'aria-label': `Move ${n} down`, onclick: () => move(i, 1) }, '↓') : null, h('button', { type: 'button', 'aria-label': `Remove ${n}`, onclick: () => put(picks.filter((x) => x !== n)) }, '×')))))) : null;
+    return h('div', { class: 'feats', id: 'q-modules' }, seg('q-modWay', 'modWay', [['starter', 'Suggest a starter set'], ['menu', 'Pick from the menu'], ['own', 'I’ll type my own']]), body, order);
+  }
+  if (q.type === 'notes') {
+    const on = a.notesWay === 'notes';
+    return h('div', { class: 'feats', id: 'q-notes' }, seg('q-notesWay', 'notesWay', [['none', 'Nothing to add'], ['notes', 'I’ll add notes']], 'none'),
+      on ? h('div', { class: 'feat-box' }, h('small', { text: 'Add any of these: discovery notes (their goals, challenges and requirements in their words), project or rollout timing, pricing, a HubSpot link, or files.' }),
+        h('textarea', { class: 'field', id: 'q-notes-text', rows: 4, placeholder: 'Discovery notes: their goals, challenges and requirements, in their own words', oninput: (e) => { a.notes = e.target.value; } }, a.notes || ''),
+        sampler ? h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn sm', id: 'notes-draft', disabled: !!a.notesBusy, onclick: () => notesDraft(f) }, a.notesBusy || 'Draft the challenges pages from these notes')) : null,
+        a.notesMsg ? h('p', { class: 'qfee warn', text: a.notesMsg }) : null,
+        a.ins?.fromNotes ? insView(a.ins, 'Drafted from your notes') : null,
+        h('input', { class: 'field', id: 'q-timing', placeholder: 'Project, pilot or rollout timing, e.g. pilot from March, rollout in Q3', value: a.timing || '', oninput: (e) => { a.timing = e.target.value; } }),
+        h('label', { class: 'btn sm', id: 'notes-files-btn' }, 'Attach files', h('input', { type: 'file', id: 'q-notes-files', multiple: true, hidden: true, onchange: (e) => notesFiles(f, [...e.target.files]) })),
+        (a.files || []).length ? h('ul', { class: 'feat-files' }, ...a.files.map((x) => h('li', { text: x.name }))) : null) : null);
+  }
+  if (q.type === 'logo' && q.ask && !a.logo && (a.logoWay ?? 'none') === 'none') return h('div', { class: 'logo-q' }, seg('q-logoWay', 'logoWay', [['online', 'Search online'], ['attach', 'I’ll attach it'], ['none', 'No logo']], 'none'), h('small', { text: 'Default: no logo. The cover keeps its logo box to fill in later.' }));
   if (q.type === 'cs') {
     if (!st.team) { loadTeam().then(rerender).catch(() => { st.team = []; rerender(); }); return h('select', { class: 'field', id: 'q-cs-0', disabled: true }, h('option', { text: 'Loading team…' })); }
     const people = teamFor(), MAX = 2;
@@ -3314,7 +3446,7 @@ function fieldNode(q, a, rerender) {
       ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); }, ondragleave: (e) => e.currentTarget.classList.remove('over'),
       ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('over'); const file = [...(e.dataTransfer?.files || [])].find((x) => /^image\//.test(x.type)); if (file) logoSave(f, file); } },
       a.logo ? h('img', { src: safeSrc(a.logo.url) || '', alt: 'Client logo preview' }) : h('span', { text: a.logoBusy || `Drag the client’s logo here, or use Search computer or Click to paste (${PASTE_KEYS})` }));
-    return h('div', { class: 'logo-q' }, drop, pick,
+    return h('div', { class: 'logo-q' }, q.ask ? seg('q-logoWay', 'logoWay', [['online', 'Search online'], ['attach', 'I’ll attach it'], ['none', 'No logo']], 'none', (v) => { if (v === 'none') a.logo = null; }) : null, drop, pick,
       h('div', { class: 'logo-act' },
         h('button', { type: 'button', class: 'btn sm', id: 'logo-pick', title: 'Choose a logo file from your computer', onclick: () => pick.click() }, 'Search computer'),
         h('button', { type: 'button', class: 'btn sm', id: 'logo-paste', title: `Paste a copied logo (same as ${PASTE_KEYS})`, onclick: () => pasteLogo(f) }, 'Click to paste'),
@@ -3346,7 +3478,8 @@ async function buildFromFlow(tpl, a) {
   await loadLib();
   const ext = st.audience === 'external', keys = [...tpl.pages], extras = {};
   const client = ext ? (a.client || '').trim() : '', projects = (a.projects || []).filter((x) => (x.name || '').trim()), project = (a.project || projects[0]?.name || '').trim();
-  if (a.ctype) a.clientType = pricingKind(a.ctype);
+  if (tpl.type === 'proposal' && ext && !a.ctype) a.ctype = clientTypes()[0][0];
+  if (a.ctype) a.clientType = pricingKind(a.ctype === 'other' && /supplier|sub|trade|consult/i.test(a.ctypeOther || '') ? 'supplier' : a.ctype);
   if (tpl.type === 'pitch_deck') {
     if (st.region === 'UK' && keys.includes('pitch-customers')) keys.splice(keys.indexOf('pitch-customers'), 1, 'pitch-customers-uk');   // logo wall follows the region
     if (a.ctype) { const want = pricingKind(a.ctype) === 'partner' ? 'pitch-partner-pricing' : 'pitch-pricing', at = keys.findIndex((x) => x === 'pitch-pricing' || x === 'pitch-partner-pricing'); if (at >= 0) keys[at] = want; }
@@ -3396,7 +3529,7 @@ async function buildFromFlow(tpl, a) {
     }
   }
   if (extras.stories) { const w = pages.findIndex((pg) => /^pitch-customers/.test(pg.source?.key || '')); if (w >= 0) for (const e of pages[w].els) if (e.type === 'text' && e.props.text === '14') e.props.text = '15'; }
-  const meta = { ...(a.hubspot ? { hubspot: a.hubspot.trim() } : {}), ...(a.hsCo ? { hubspotId: String(a.hsCo.id) } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.ctype ? { clientKind: a.ctype } : {}), ...(projects.length ? { projects: projects.map((x) => ({ name: x.name.trim(), start: x.start || '', end: x.end || '' })) } : {}), ...((a.csList || []).filter(Boolean).length ? { csTeam: a.csList.filter(Boolean) } : {}), ...(a.clientType ? { clientType: a.clientType } : {}), ...(mods.length ? { modules: mods } : {}), ...(a.industry ? { industry: a.industry } : {}), ...(a.module ? { module: a.module } : {}) };
+  const meta = { ...(a.hubspot ? { hubspot: a.hubspot.trim() } : {}), ...(a.hsCo ? { hubspotId: String(a.hsCo.id) } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.ctype ? { clientKind: a.ctype === 'other' ? (a.ctypeOther || 'other').trim() : a.ctype } : {}), ...((a.notes || '').trim() ? { notes: a.notes.trim() } : {}), ...((a.timing || '').trim() ? { timing: a.timing.trim() } : {}), ...((a.files || []).length ? { notesFiles: a.files } : {}), ...(projects.length ? { projects: projects.map((x) => ({ name: x.name.trim(), start: x.start || '', end: x.end || '' })) } : {}), ...((a.csList || []).filter(Boolean).length ? { csTeam: a.csList.filter(Boolean) } : {}), ...(a.clientType ? { clientType: a.clientType } : {}), ...(mods.length ? { modules: mods } : {}), ...(a.industry ? { industry: a.industry } : {}), ...(a.module ? { module: a.module } : {}) };
   const title = titleFor(tpl, a);
   return createDoc({ type: tpl.type, title, client, project, pages, template: { key: tpl.key, version: tpl.version }, audience: st.audience, extra: meta });
 }
@@ -3452,8 +3585,8 @@ function renderFlow(scrollTo) {
     const Q = questionsFor(tpl).filter((q) => !q.when || q.when(f.a));
     if (st.pricing === undefined) loadPricing().then(() => renderFlow());
     const fee = tpl.type === 'proposal' && pricingKind(f.a.ctype) === 'gc' ? feeFor(f.a.turnover) : null;
-    const filled = (q) => (q.type === 'logo' ? !!f.a.logo : q.type === 'projects' ? true : !!String(f.a[q.k] ?? q.def ?? '').trim());
-    const missing = () => questionsFor(tpl).filter((q) => q.req && !filled(q)).map((q) => q.label);
+    const filled = (q) => (q.type === 'logo' ? !!f.a.logo : q.type === 'projects' ? true : q.type === 'features' ? !!(f.a.modules || []).length : !!String(f.a[q.k] ?? q.def ?? '').trim());
+    const missing = () => questionsFor(tpl).filter((q) => q.req && !filled(q)).map((q) => q.short || q.label);
     const go = async (e, skip, force) => { if (!skip && !(force && admin) && missing().length) { f.a.tried = true; return renderFlow(); } e.currentTarget.disabled = true; try { await buildFromFlow(tpl, skip ? { rep: '' } : f.a); clearDraft(f.type); st.flow = null; closeChoice(true); } catch (err) { console.error(err); e.currentTarget.disabled = false; } };
     qsec = h('section', { class: 'tflow-sec qsec', id: 'tq' },
       f.resumed ? h('p', { class: 'qfee', id: 'tq-resumed' }, `Picked up where you left off (saved ${when(f.resumed)}). `, h('button', { type: 'button', class: 'pill', id: 'tq-reset', onclick: () => { clearDraft(f.type); f.a = {}; f.resumed = null; renderFlow(); } }, 'Start over')) : null,

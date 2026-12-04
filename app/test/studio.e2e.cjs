@@ -547,7 +547,11 @@ function mockRuntime({ uid, people }) {
   await alice.click('#tlist .tpick:has-text("Client proposal")');   await alice.waitForSelector('#tq #q-client');
   ok((await alice.$$('#tq .q')).length >= 6 && (await alice.$('#q-modules')) && (await alice.$('#q-security')), 'picking a proposal template brings down its questions');
   await alice.click('#tq-go'); await alice.waitForSelector('#tq-missing');
-  ok(/Client name, Type, Stage, HubSpot link, Client logo/.test(await alice.textContent('#tq-missing')), 'client, type, stage, HubSpot link and logo are required');
+  ok((await alice.textContent('#tq-missing')).includes('Still needed: Client, Modules and features.'), 'proposals need only the client and the modules and features');
+  ok((await alice.$$eval('#tq .ql', (e) => e.map((x) => x.textContent.replace(' *', '')))).slice(1, 5).join(' | ') === 'Which client is this for? | Client logo | What type of client are they? | Which modules and features should it show?' && (await alice.textContent('#tq')).includes('Anything else worth knowing?'), 'the proposal asks the five intake questions in order');
+  ok((await alice.inputValue('#q-ctype')) === 'head' && (await alice.getAttribute('#q-logoWay [data-v="none"]', 'aria-pressed')) === 'true' && !(await alice.$('#q-logo')) && !(await alice.$('#q-hubspot')), 'client type defaults to head contractor, logo to No logo, and the HubSpot link waits for notes');
+  await alice.selectOption('#q-ctype', 'other'); await alice.waitForSelector('#q-ctype-other');
+  ok(true, 'Another type… lets them type the client type, such as a supplier');
   ok(!(await alice.$('#tq-force')), 'team members can’t skip the required details');
   ok((await alice.$$eval('#q-ctype option', (e) => e.map((x) => x.textContent))).includes('Head contractor'), 'Type uses the region’s language (Australia: head contractor)');
   ok((await alice.$eval('#tq .qgrid', (g) => g.firstElementChild.textContent)).startsWith('Document name'), 'Document name sits at the top of the form');
@@ -562,9 +566,12 @@ function mockRuntime({ uid, people }) {
   ok((await alice.textContent('#choice [data-choice="template"] small')).includes('Draft saved: Mirvac'), 'the Template card shows a saved draft');
   await alice.click('#choice [data-choice="template"]'); await alice.waitForSelector('#tq-resumed');
   ok((await alice.inputValue('#q-client')) === 'Mirvac' && (await alice.inputValue('#q-ctype')) === 'head', 'coming back picks up where you left off'); await alice.click('#q-stage [data-v="pilot"]');
+  await alice.click('#q-notesWay [data-v="notes"]'); await alice.waitForSelector('#q-hubspot');
+  ok(!!(await alice.$('#q-notes-text')) && !!(await alice.$('#q-timing')) && !!(await alice.$('#q-notes-files')) && !!(await alice.$('#q-turnover')), 'I’ll add notes asks for discovery notes, timing, pricing, a HubSpot link and files');
   await alice.click('#hs-find'); await alice.waitForSelector('#tq .ins');
   ok((await alice.inputValue('#q-hubspot')).endsWith('/record/0-2/501') && (await alice.textContent('#tq .ins')).includes('Paper defect lists') && (await alice.textContent('#tq .ins')).includes('Slow handover'), 'Find in HubSpot links the company and drafts issues and challenges from its activities');
-  await alice.setInputFiles('#tq input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
+  await alice.click('#q-logoWay [data-v="attach"]'); await alice.waitForSelector('#q-logo');
+  await alice.setInputFiles('.logo-q input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
   await alice.waitForSelector('#q-logo img');
   ok(true, 'a logo can be dropped or chosen, with a preview');
   { const href = await alice.getAttribute('#logo-find', 'href');
@@ -582,6 +589,22 @@ function mockRuntime({ uid, people }) {
     await alice.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { throw new DOMException('denied', 'NotAllowedError'); } } }));
     await alice.click('#logo-paste'); await alice.waitForSelector('#tq .qfee.warn');
     ok(/Press (⌘V|Ctrl\+V) now/.test(await alice.textContent('#tq .qfee.warn')), 'when the browser blocks the clipboard, it says to press the paste keys');
+  }
+  {
+    // Question 4: a starter set for the client type, the menu by area, or typed numbers and names, with page order.
+    const order = () => alice.$$eval('#mod-order li > span:first-child', (e) => e.map((x) => x.textContent));
+    await alice.click('#q-modWay [data-v="own"]'); await alice.waitForSelector('#mod-own');
+    ok((await alice.textContent('#mod-own-box .feat-cat')).includes('Location tree') && (await alice.$$('#mod-own-box .feat-cat li')).length === 19, 'I’ll type my own shows the grouped catalogue of 19 pictures');
+    await alice.fill('#mod-own', 'start with 2, then 8 and site diary'); await alice.press('#mod-own', 'Tab'); await alice.waitForSelector('#mod-order');
+    ok((await order()).join(' | ') === 'Live inspection (hold points) | Defect workflow | Site diary' && (await alice.textContent('#mod-order')).includes('no product picture yet'), 'typed numbers and names become picks in that order; unknown ones are flagged');
+    await alice.click('#mod-order li >> nth=1 >> button[aria-label^="Move"][aria-label$="up"]');
+    ok((await order())[0] === 'Defect workflow', 'the arrows change the page order');
+    await alice.click('#q-modWay [data-v="menu"]'); await alice.click('#mod-areas [data-area="Inspections"]'); await alice.click('#mod-menu .feat-round [data-f="Set reviewers"]');
+    ok((await alice.textContent('#mod-menu .feat-round .status')) === '1 of 1: Inspections' && (await order()).includes('Set reviewers'), 'Pick from the menu: choose areas, then pick from each, one round per area');
+    await alice.click('#q-modWay [data-v="starter"]'); await alice.click('#mod-use');
+    ok((await order()).join(' | ') === 'Live inspection (hold points) | Defect workflow | Milestone tracker | Location tree', 'the starter set follows the client type (head contractor)');
+    await alice.fill('#q-notes-text', 'They lose days chasing paper defect lists.'); await alice.click('#notes-draft'); await alice.waitForSelector('#q-notes .ins');
+    ok((await alice.textContent('#q-notes .ins')).includes('Drafted from your notes'), 'discovery notes can draft the challenges pages');
   }
   await alice.click('#proj-add'); await alice.fill('#q-projects .proj input[aria-label="Project 1 name"]', 'Harbourside');
   await alice.fill('#q-projects .proj input[type=date] >> nth=0', '2027-03-01'); await alice.fill('#q-projects .proj input[type=date] >> nth=1', '2028-06-30');
