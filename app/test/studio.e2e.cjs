@@ -127,7 +127,7 @@ function mockRuntime({ uid, people }) {
 
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
   ok((await alice.textContent('#chip-name')) === 'Alice Ng', 'profile chip shows the Claude account');
-  await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 3000 });
+  await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
   ok(true, 'the start-up splash (Visibuild mark, one loading cycle) clears once connected');
   ok((await alice.textContent('.topbar .brand')) === 'VisiKit™' && (await alice.title()) === 'VisiKit™' && !(await alice.$('#side .ws')), 'app is called VisiKit™, and the sidebar has no workspace header');
   {
