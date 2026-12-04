@@ -665,6 +665,19 @@ function mockRuntime({ uid, people }) {
     await dean.click('#lib-publish-tpl'); await dean.waitForSelector('#lib-publish-tpl:has-text("No changes to publish")');
     ok(!(await dean.$('#lib-refresh')) && store.get(`library/${k}`).version === r.version && (await dean.evaluate(() => [...document.querySelectorAll('.thumb-pg')].map((n) => n.textContent).join('|'))).includes('NEWER IN LIBRARY'), 'the template copy always shows the latest published pages, without any update button');
   }
+  {
+    // Even a page changed in the template copy takes the newer published version when the template is opened again.
+    const k = store.get('library/tpl-test-proposal').pages[0], r = JSON.parse(JSON.stringify(store.get(`library/${k}`)));
+    await dean.evaluate(() => mutate((d) => { d.pages.filter((p) => !p.del).sort((a, b) => a.ord - b.ord)[0].els.push({ id: 'local-edit', type: 'text', x: 40, y: 120, w: 400, h: 40, z: 99, ts: 0, props: { text: 'LOCAL EDIT', size: 20, color: 'charcoal', font: 'sans' } }); }));
+    await wait(1500);
+    r.version = (r.version || 1) + 1; r.page.els.push({ type: 'text', x: 40, y: 80, w: 400, h: 40, z: 99, props: { text: 'NEWER AGAIN', size: 20, color: 'charcoal', font: 'sans' } });
+    store.set(`library/${k}`, r);
+    await dean.click('#back'); await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');
+    await dean.click('#pg-body .tcard2[data-key="tpl-test-proposal"] .tc-body'); await dean.waitForSelector('#lib-publish-tpl');
+    await dean.waitForFunction(() => [...document.querySelectorAll('.thumb-pg')].map((n) => n.textContent).join('|').includes('NEWER AGAIN'), null, { timeout: 5000 }).catch(() => {});
+    const thumbs = await dean.evaluate(() => [...document.querySelectorAll('.thumb-pg')].map((n) => n.textContent).join('|'));
+    ok(thumbs.includes('NEWER AGAIN') && !(await dean.$('#p-latest')), 'reopening a template shows its latest published pages, even ones changed in the copy');
+  }
   await dean.click('#back'); await menu(dean, 'mine'); await wait(300);
   ok(!(await dean.textContent('#pg-body')).includes('Library template:'), 'template working copies don’t show in My Files');
   await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');

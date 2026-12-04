@@ -1738,7 +1738,7 @@ async function editLibTemplate(t) {
 const pageSig = (pg) => { const str = `${pg.bg || ''}|${libEls(pg.els)}`; let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + str.length.toString(36); };
 function syncLibCopy() {
   const m = st.draft?.meta?.libEdit; if (!m || !st.lib || !st.draft) return 0;
-  const stale = livePages(st.draft).filter((p) => { const r = p.source?.key && st.lib.get(p.source.key); return r && (r.version || 1) > (p.source.version || 1) && (!p.source.base || p.source.base === pageSig(p)); }).map((p) => p.id);
+  const stale = livePages(st.draft).filter((p) => { const r = p.source?.key && st.lib.get(p.source.key); return r && (r.version || 1) > (p.source.version || 1); }).map((p) => p.id);   // always the latest published page
   const t = m.tplKey ? st.lib.get(m.tplKey) : st.lib.get(m.key), ver = t?.version || 1;
   if (!stale.length && (m.version || 1) >= ver) return 0;
   mutate((d) => {
@@ -2268,7 +2268,8 @@ function buildEditor() {
       h('div', { class: 'ed-rh' }, h('div', { class: 'seg', role: 'tablist' }, h('button', { id: 'tab-props', 'aria-pressed': 'false', onclick: () => { ed.right = 'props'; ed.autoProps = false; paintLib(); } }, 'Properties'), ro ? null : h('button', { id: 'tab-lib', 'aria-pressed': 'true', onclick: () => { ed.right = 'lib'; ed.autoProps = false; paintLib(); } }, 'Library'))),
       h('div', { class: 'ed-rbody', id: 'ed-props' }), h('div', { class: 'ed-rbody', id: 'ed-lib', hidden: true }))));
   applyPanels();
-  if (st.draft.meta.libEdit && admin && !ed.synced?.has(st.open?.id)) { (ed.synced ||= new Set()).add(st.open?.id); loadLib(true).then(syncLibCopy).catch(() => {}); }
+  // a template copy picks up newer library pages when it opens, and again each minute while it stays open
+  if (st.draft.meta.libEdit && admin && (ed.syncDoc !== st.open?.id || Date.now() - (ed.syncAt || 0) >= LIB_FRESH)) { ed.syncDoc = st.open?.id; ed.syncAt = Date.now(); loadLib(true).then(syncLibCopy).catch(() => {}); }
   new ResizeObserver(() => paintStage()).observe($('ed-stage'));
 }
 
@@ -2974,6 +2975,7 @@ function showDoc() {
   renderDoc();
 }
 function closeDocState() {
+  ed.syncDoc = null;   // reopening a template copy checks the library again
   ed.fix = false; ed.compose = null; ed.openPin = null; document.querySelectorAll('.fix-compose,.fix-dock,.fix-pop').forEach((n) => n.remove());
   document.body.classList.remove('doc-mode');
   for (const k of [...subs.keys()]) if (k.startsWith('open:')) unsub(k);
