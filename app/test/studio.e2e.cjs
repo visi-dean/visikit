@@ -86,7 +86,7 @@ function mockRuntime({ uid, people }) {
     search: async (s) => Object.keys(people).filter((i) => people[i].name.toLowerCase().includes(s.toLowerCase())).map(prof),
   };
   const db = { doc, collection: (p) => q(p) };
-  const sample0 = { json: async (prompt) => prompt.startsWith('You write the one-line welcome headline') ? ({ headline: prompt.includes('Golden Visi') ? 'Golden Visi still missing, Alice. Make a deck.' : null }) : prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
+  const sample0 = { json: async (prompt) => prompt.startsWith('You write the one-line welcome headline') ? ({ headline: !prompt.includes('Golden Visi') ? null : prompt.includes('Write a different one') ? 'Alice, the Golden Visi is safe with you.' : 'Golden Visi still missing, Alice. Make a deck.' }) : prompt.startsWith('You are the design assistant inside VisiKit') ? ({ changes: [{ id: window.__fixTarget, text: 'HARBOUR TOWER' }], add: [{ type: 'text', x: 40, y: 900, w: 300, h: 30, text: 'Added by AI' }], skipped: [], summary: 'Set the heading in capitals' }) : prompt.startsWith('You prepare Visibuild sales collateral') ? ({ issues: [{ headline: 'Paper defect lists', detail: 'Site teams chase defects on paper.' }], challenges: [{ challenge: 'Slow handover', detail: 'Handover packs take weeks.' }], requirements: [], findings: [], source: 'HubSpot: 1 note' }) : ({ intent: 'create', collateral_type: /proposal/i.test(prompt.split('Request:')[1]) ? 'proposal' : 'pitch_deck', title: 'Tier 1 builder introduction', client: prompt.includes('Lendlease') ? 'Lendlease' : '', project: '', reason: 'a presentation suits a first meeting', questions: [] }) };
   const sample = { json: async (prompt, o) => { window.__lastPrompt = prompt; if (prompt.includes('Request: Make it green')) return { changes: [{ id: window.__fixTarget, props: { color: 'green', size: 70 } }], add: [], skipped: [], summary: 'Made it green' }; return sample0.json(prompt, o); } };
   // Mock connectors: Notion is connected in Claude, HubSpot isn't. Consent is granted on the first call.
   // Consent lasts across reloads, as it does in Claude.
@@ -145,6 +145,19 @@ function mockRuntime({ uid, people }) {
     ok(!bh.includes('Golden Visi') && bh.length > 5 && (await bob.evaluate(() => JSON.parse(localStorage.getItem('vk-joke-u_bob') || 'null')?.text)) === null, 'with nothing kind to use, the usual opening lines show');
     await alice.reload(); await alice.waitForSelector('.card[data-type="pitch_deck"]'); await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
     ok((await alice.evaluate(() => document.getElementById('headline').firstChild.textContent)) === hl && !(await alice.evaluate(() => window.__slackCalls)), 'later loads that day reuse it without searching Slack again');
+    // A hidden refresh button sits at the end of the sentence: invisible until hovered, it writes another line.
+    const op = () => alice.evaluate(() => getComputedStyle(document.getElementById('hl-again')).opacity);
+    const before = await op();
+    await alice.hover('#hl-again'); await wait(300);
+    ok(before === '0' && (await op()) === '1', 'the refresh button at the end of the headline only shows on hover');
+    await alice.click('#hl-again');
+    await alice.waitForFunction(() => document.getElementById('headline').firstChild.textContent === 'Alice, the Golden Visi is safe with you.', null, { timeout: 5000 }).catch(() => {});
+    const l2 = await alice.evaluate(() => document.getElementById('headline').firstChild.textContent);
+    ok(l2 === 'Alice, the Golden Visi is safe with you.' && (await alice.evaluate(() => JSON.parse(localStorage.getItem('vk-joke-u_alice')).text)) === l2 && !!(await alice.$('#headline #hl-again')), 'refresh writes another personal line from Slack, keeps it for the day and keeps the button');
+    const calls = await alice.evaluate(() => window.__slackCalls);
+    await alice.click('#hl-again'); await wait(700);
+    const l3 = await alice.evaluate(() => document.getElementById('headline').firstChild.textContent);
+    ok(l3 !== l2 && l3.length > 5 && (await alice.evaluate(() => window.__slackCalls)) === calls, 'pressing it again gives another line without searching Slack again');
   }
   ok((await alice.textContent('.topbar .brand')) === 'VisiKit™' && (await alice.title()) === 'VisiKit™' && !(await alice.$('#side .ws')), 'app is called VisiKit™, and the sidebar has no workspace header');
   {
