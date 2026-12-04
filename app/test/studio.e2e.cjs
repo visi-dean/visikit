@@ -545,6 +545,7 @@ function mockRuntime({ uid, people }) {
   await alice.click('#choice [data-choice="template"]'); await alice.waitForSelector('#tlist .tpick:has-text("Client proposal")');
   ok(!(await alice.$('#tq')), 'templates show first, questions come after picking one');
   await alice.click('#tlist .tpick:has-text("Client proposal")');   await alice.waitForSelector('#tq #q-client');
+  ok(!!(await alice.$('#tq .q-div#q-extras')) && (await alice.$eval('#q-extras', (d) => !!(d.compareDocumentPosition(document.getElementById('q-stage')) & 4))), 'stage, projects, CS lead and security sit under More details (optional), after the five questions');
   ok((await alice.$$('#tq .q')).length >= 6 && (await alice.$('#q-modules')) && (await alice.$('#q-security')), 'picking a proposal template brings down its questions');
   await alice.click('#tq-go'); await alice.waitForSelector('#tq-missing');
   ok((await alice.textContent('#tq-missing')).includes('Still needed: Client, Modules and features.'), 'proposals need only the client and the modules and features');
@@ -574,6 +575,9 @@ function mockRuntime({ uid, people }) {
   await alice.setInputFiles('.logo-q input[type=file]', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
   await alice.waitForSelector('#q-logo img');
   ok(true, 'a logo can be dropped or chosen, with a preview');
+  ok(!!(await alice.$('#logo-pick')) && !!(await alice.$('#logo-paste')) && !(await alice.$('#logo-find')), 'I’ll attach it shows Search computer and Click to paste, once each');
+  await alice.click('#q-logoWay [data-v="online"]'); await alice.waitForSelector('#logo-find');
+  ok(!(await alice.$('#logo-pick')) && (await alice.$$('#tq .logo-q button, #tq .logo-q a')).length === new Set(await alice.$$eval('#tq .logo-q button, #tq .logo-q a', (e) => e.map((x) => x.textContent))).size && (await alice.textContent('.logo-steps')).includes('Copy image'), 'Search online shows the steps: find it on the web, copy it, paste it, with no repeated buttons');
   { const href = await alice.getAttribute('#logo-find', 'href');
     ok(href && href.startsWith('https://www.google.com/search?tbm=isch&q=') && decodeURIComponent(href).includes('Mirvac') && (await alice.getAttribute('#logo-find', 'target')) === '_blank', 'Find their logo searches the web (images) for the client, not HubSpot'); }
   await alice.evaluate(() => { const dt = new DataTransfer(); dt.items.add(new File(['<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>'], 'x.svg', { type: 'image/svg+xml' })); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true })); });
@@ -581,6 +585,7 @@ function mockRuntime({ uid, people }) {
   ok(await alice.$('#q-logo img') && !(await alice.$('#tq .qfee.warn')), 'a logo image can be pasted straight in (Ctrl/Cmd+V)');
   {
     // Search computer opens the file picker; Click to paste does what Cmd/Ctrl+V does, or says to press the keys.
+    await alice.click('#q-logoWay [data-v="attach"]'); await alice.waitForSelector('#logo-pick');
     const [chooser] = await Promise.all([alice.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null), alice.click('#logo-pick')]);
     ok(!!chooser, 'Search computer opens the file picker for the logo');
     await alice.evaluate(() => { const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)); window.__clipRead = 0; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { window.__clipRead += 1; return [{ types: ['image/png'], getType: async () => new Blob([png], { type: 'image/png' }) }]; } } }); });
