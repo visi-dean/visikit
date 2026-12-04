@@ -307,6 +307,40 @@ function mockRuntime({ uid, people }) {
   ok((await alice.evaluate((id) => document.querySelector(`#pg-live .el[data-id="${id}"]`)?.style.left, textEl)) === after, 'redo reapplies it');
   await alice.click('#undo');
   {
+    // Crop: an image moves and resizes inside its frame, and always fills it.
+    // a 40 × 30 photo in a square frame, so it starts cover-fitted and cropped at the sides
+    const im = await alice.evaluate((src) => { mutate((d) => { d.pages.find((p) => p.els.some((x) => x.id === document.querySelector("#pg-live .el").dataset.id)).els.push({ id: 'crop-test', type: 'image', x: 120, y: 160, w: 300, h: 300, z: 99, ts: 0, props: { src, fit: 'cover', radius: 0, alt: 'Test photo' } }); }); return 'crop-test'; }, 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAALUlEQVR4nO3NMQEAMAgAoLk2VrS8VvDzgQJEdr0L/2QVi8VisVgsFovFYvHKANyBAd6BeX8PAAAAAElFTkSuQmCC');
+    await alice.waitForSelector('#pg-live .el[data-id="crop-test"] img'); await wait(100);
+    const geo = () => alice.evaluate((id) => { const n = document.querySelector(`#pg-live .el[data-id="${id}"]`), i = n.querySelector('img'); return { fw: n.offsetWidth, fh: n.offsetHeight, x: parseFloat(i.style.left) || 0, y: parseFloat(i.style.top) || 0, w: i.offsetWidth, h: i.offsetHeight }; }, im);
+    const drag = async (sel, dx, dy) => { const b = await alice.locator(sel).boundingBox(); await alice.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await alice.mouse.down(); await alice.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 6 }); await alice.mouse.up(); await wait(120); };
+    await alice.click(`#pg-live .el[data-id="${im}"]`); await alice.waitForSelector('#p-crop');
+    ok((await alice.textContent('#p-crop')) === 'Crop' && !(await alice.$('#p-uncrop')), 'images have a Crop option in the properties panel');
+    await alice.click('#p-crop'); await alice.waitForSelector('#pg-live .cropbox');
+    ok((await alice.textContent('#p-crop')) === 'Done cropping' && !!(await alice.$('#p-crophint')) && (await alice.$$('#pg-live .cropbox .hd')).length === 4 && !!(await alice.$('#pg-live .crop-ghost')), 'cropping shows the whole image with corner handles');
+    const g0 = await geo();
+    await drag('#pg-live .cropbox .hd.se', 120, 120); const g1 = await geo();
+    ok(g1.w > g0.w + 50 && Math.abs(g1.w / g1.h - g0.w / g0.h) < 0.02 && g1.x <= 0 && g1.y <= 0, 'a corner resizes the image inside its frame, keeping its proportions');
+    await drag('#pg-live .cropbox', -40, -30); const g2 = await geo();
+    if (process.env.SHOTS) await alice.screenshot({ path: `${process.env.SHOTS}/crop.png` });
+    ok(g2.x < g1.x && g2.y < g1.y && g2.w === g1.w, 'dragging moves the image inside its frame');
+    await drag('#pg-live .cropbox', 2000, 2000); const g3 = await geo();
+    ok(g3.x === 0 && g3.y === 0, 'the image can’t be dragged so far that the frame shows a gap');
+    await drag('#pg-live .cropbox .hd.nw', 400, 400); const g4 = await geo();
+    ok(g4.x <= 0 && g4.y <= 0 && g4.x + g4.w >= g4.fw - 1 && g4.y + g4.h >= g4.fh - 1, 'and can’t be made smaller than its frame');
+    ok(!!(await alice.$('#pg-live .cropbox')), 'it stays in crop mode while you adjust it');
+    ok(!(await alice.textContent('#ed-props')).includes('null'), 'the properties panel has no stray text');
+    await alice.keyboard.press('Enter'); await wait(100);
+    ok(!(await alice.$('#pg-live .cropbox')) && (await alice.textContent('#p-crop')) === 'Crop' && !!(await alice.$('#p-uncrop')), 'Enter finishes cropping and the crop stays, with Reset crop');
+    await alice.click('#p-uncrop'); await wait(100);
+    ok(!(await alice.$('#p-uncrop')) && (await geo()).w === g0.fw, 'Reset crop puts the image back');
+    await alice.dblclick(`#pg-live .el[data-id="${im}"]`); await alice.waitForSelector('#pg-live .cropbox');
+    await alice.keyboard.press('Escape'); await wait(100);
+    ok(!(await alice.$('#pg-live .cropbox')), 'double-click starts cropping and Esc finishes it');
+    ok((await geo()).w === 400 && (await geo()).x === -50, 'a photo starts filling its frame, centred');
+    await alice.click(`#pg-live .el[data-id="${im}"]`); await alice.click('#p-del'); await wait(100);
+    await alice.click('#ed-stage', { position: { x: 5, y: 5 } }); await wait(100);
+  }
+  {
     const w0 = (await alice.locator('#ed-stage').boundingBox()).width;
     await alice.click('#tog-left'); await alice.click('#tog-right'); await wait(350);
     const w1 = (await alice.locator('#ed-stage').boundingBox()).width;
@@ -687,6 +721,7 @@ function mockRuntime({ uid, people }) {
     await alice.click('#choice [data-choice="template"]'); await wait(900); await alice.screenshot({ path: `${process.env.SHOTS}/tlist.png` });
     await alice.click('#tlist .tpick'); await wait(900); await alice.screenshot({ path: `${process.env.SHOTS}/tq.png` });
     await alice.keyboard.press('Escape'); await wait(600);
+    if (!(await alice.isVisible('.ngrp[data-grp="messaging"] .ngh'))) await alice.click('.nsec[data-sec="brand"] .nsh');
     if (!(await alice.isVisible('#side [data-nav="kb"][data-tab="messaging"]'))) await alice.click('.ngrp[data-grp="messaging"] .ngh'); await alice.click('#side [data-nav="kb"][data-tab="messaging"]'); await wait(300); await alice.screenshot({ path: `${process.env.SHOTS}/kb.png` });
     await menu(dean, 'reports'); await dean.waitForSelector('#pg-body .rtile'); await wait(300); await dean.screenshot({ path: `${process.env.SHOTS}/reports.png` });
     await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2'); await wait(300); await dean.screenshot({ path: `${process.env.SHOTS}/tadmin.png` });

@@ -193,6 +193,7 @@ a.card{color:inherit;text-decoration:none}
 .thumb img{width:32px;height:32px;border-radius:50%}
 .pill{font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--card);border:1px solid var(--line);color:var(--soft);white-space:nowrap}
 .pill.done{color:var(--ok)}
+.pill.on{color:var(--ink);border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 .empty{padding:26px 12px;text-align:center;color:var(--soft)}
 .empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
 .ways{display:grid;gap:8px;padding:0 8px}
@@ -539,6 +540,9 @@ body.doc-mode .tb-center{display:none}
 .hd{position:absolute;background:#fff;border:1.5px solid var(--focus);border-radius:2px;pointer-events:auto;transform:translate(-50%,-50%)}
 .hd.nw{left:0;top:0;cursor:nwse-resize}.hd.n{left:50%;top:0;cursor:ns-resize}.hd.ne{left:100%;top:0;cursor:nesw-resize}.hd.e{left:100%;top:50%;cursor:ew-resize}.hd.se{left:100%;top:100%;cursor:nwse-resize}.hd.s{left:50%;top:100%;cursor:ns-resize}.hd.sw{left:0;top:100%;cursor:nesw-resize}.hd.w{left:0;top:50%;cursor:ew-resize}
 .guide{position:absolute;background:var(--orange);pointer-events:none}
+.crop-ghost{position:absolute;opacity:.35;pointer-events:none;max-width:none;display:block}
+.cropbox{position:absolute;border:1px dashed var(--focus);cursor:grab;box-sizing:border-box;touch-action:none}.cropbox:active{cursor:grabbing}
+.sel.cropping{border-style:solid}
 .ed-right{border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
 .ed-rh{display:flex;align-items:center;padding:14px var(--gut,20px) 12px;border-bottom:1px solid var(--line)}
 .ed-rbody{overflow:auto;padding:6px var(--gut,20px) 96px;min-height:0}#ed-lib.ed-rbody{display:grid;gap:12px;align-content:start;padding-top:14px}#ed-lib .libpg{justify-items:stretch}#ed-lib .pg-box{justify-self:center}
@@ -2549,6 +2553,8 @@ function paintStage() {
     if (e?.locked) n.classList.add('locked');
     n.addEventListener('pointerdown', (ev) => (ed.fix ? fixClick(ev, e) : startDrag(ev, e, 'move')));
     if (e.type === 'text') n.addEventListener('dblclick', () => { if (!ed.fix) enterText(e.id); });
+    // a second press on the same image within 400 ms starts cropping (the first press re-renders the page, so dblclick can't be used)
+    if (e.type === 'image') n.addEventListener('pointerdown', (ev) => { if (ed.fix) return; const t = Date.now(), l = ed.lastDown; ed.lastDown = { id: e.id, t }; if (l?.id === e.id && t - l.t < 400) { ed.lastDown = null; ev.stopImmediatePropagation(); startCrop(e); } }, true);
   }
   root.addEventListener('pointerdown', (ev) => { if (ed.fix && ev.target === root) fixClick(ev, null); });
   if (!ed.fix) drawSelection(); fixPins(); paintFix();
@@ -2556,14 +2562,85 @@ function paintStage() {
 function drawSelection() {
   const root = $('pg-live'); if (!root) return;
   root.querySelectorAll('.sel,.guide').forEach((n) => n.remove());
-  const e = selEl(); if (!e) return;
-  const s = ed.scale, box = h('div', { class: `sel${lockedFor(e) || !canEdit() ? ' ro' : ''}` });
+  root.querySelectorAll('.crop-ghost,.cropbox').forEach((n) => n.remove());
+  const e = selEl(); if (ed.crop && (!e || ed.crop !== e.id || e.type !== 'image' || lockedFor(e) || !canEdit())) ed.crop = null;
+  if (!e) return;
+  const s = ed.scale, box = h('div', { class: `sel${lockedFor(e) || !canEdit() ? ' ro' : ''}${ed.crop ? ' cropping' : ''}` });
   Object.assign(box.style, { left: `${e.x}px`, top: `${e.y}px`, width: `${e.w}px`, height: `${e.h}px`, borderWidth: `${2 / s}px` });
+  if (ed.crop) return drawCrop(root, e, box);
   if (canEdit() && !lockedFor(e)) for (const d of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) {
     const hd = h('span', { class: `hd ${d}`, 'data-dir': d }); Object.assign(hd.style, { width: `${10 / s}px`, height: `${10 / s}px`, borderWidth: `${1.5 / s}px` });
     hd.addEventListener('pointerdown', (ev) => startDrag(ev, e, d)); box.append(hd);
   }
   root.append(box);
+}
+
+// ---------- crop: move and resize an image inside its frame ----------
+// props.inner is the image's box relative to its frame (the frame clips it). Without one, the image is cover-fitted.
+function cropOf(e) {
+  if (e.props.inner) return { ...e.props.inner };
+  const img = $('pg-live')?.querySelector(`.el[data-id="${e.id}"] img`), nw = img?.naturalWidth || e.w, nh = img?.naturalHeight || e.h;
+  const k = (e.props.fit === 'contain' ? Math.min : Math.max)(e.w / nw, e.h / nh), w = nw * k, hh = nh * k;
+  return { x: (e.w - w) / 2, y: (e.h - hh) / 2, w, h: hh };
+}
+// The image always fills its frame: scale it up if it has become too small, then keep its edges outside the frame.
+function coverClamp(c, W, H) {
+  const k = Math.max(1, W / c.w, H / c.h); if (k > 1) { const cx = c.x + c.w / 2, cy = c.y + c.h / 2; c.w *= k; c.h *= k; c.x = cx - c.w / 2; c.y = cy - c.h / 2; }
+  c.x = Math.min(0, Math.max(W - c.w, c.x)); c.y = Math.min(0, Math.max(H - c.h, c.y));
+  return c;
+}
+const roundCrop = (c) => ({ x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, w: Math.round(c.w * 10) / 10, h: Math.round(c.h * 10) / 10 });
+function startCrop(e) {
+  if (!e || e.type !== 'image' || !canEdit() || lockedFor(e) || !safeSrc(e.props.src)) return;
+  exitText(); ed.sel = e.id; ed.crop = e.id; paintProps(); drawSelection(); showCrop(e, cropOf(e));
+}
+function endCrop() { if (!ed.crop) return; ed.crop = null; paintProps(); drawSelection(); }
+function showCrop(e, c) {   // live: the image inside its frame
+  const img = $('pg-live')?.querySelector(`.el[data-id="${e.id}"] img`); if (!img) return;
+  Object.assign(img.style, { position: 'absolute', left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px`, objectFit: 'cover', borderRadius: '0' });
+}
+function drawCrop(root, e, frame) {
+  const s = ed.scale, c = ed.cdrag?.c || cropOf(e), X = e.x + c.x, Y = e.y + c.y;
+  // the parts of the image outside the frame, faded
+  const ghost = h('img', { class: 'crop-ghost', src: safeSrc(e.props.src), alt: '', draggable: 'false' });
+  Object.assign(ghost.style, { left: `${X}px`, top: `${Y}px`, width: `${c.w}px`, height: `${c.h}px`, filter: safeFilter(e.props.filter) || 'none',
+    clipPath: `path(evenodd, 'M0 0H${c.w}V${c.h}H0Z M${-c.x} ${-c.y}H${-c.x + e.w}V${-c.y + e.h}H${-c.x}Z')` });
+  const cb = h('div', { class: 'cropbox', title: 'Drag to move the image. Drag a corner to resize it.' });
+  Object.assign(cb.style, { left: `${X}px`, top: `${Y}px`, width: `${c.w}px`, height: `${c.h}px`, borderWidth: `${1.5 / s}px` });
+  cb.addEventListener('pointerdown', (ev) => cropDrag(ev, e, 'move'));
+  for (const d of ['nw', 'ne', 'se', 'sw']) {
+    const hd = h('span', { class: `hd ${d}`, 'data-dir': d }); Object.assign(hd.style, { width: `${12 / s}px`, height: `${12 / s}px`, borderWidth: `${1.5 / s}px`, borderRadius: '50%' });
+    hd.addEventListener('pointerdown', (ev) => cropDrag(ev, e, d)); cb.append(hd);
+  }
+  root.append(ghost, frame, cb);
+}
+function cropDrag(ev, e, mode) {
+  ev.stopPropagation(); ev.preventDefault();
+  const c0 = cropOf(e), snap = JSON.stringify(st.draft), sx = ev.clientX, sy = ev.clientY, s = ed.scale;
+  let moved = false;
+  const move = (m) => {
+    const dx = (m.clientX - sx) / s, dy = (m.clientY - sy) / s;
+    if (!moved && Math.abs(dx) + Math.abs(dy) < 2 / s) return;
+    moved = true;
+    let c;
+    if (mode === 'move') c = { ...c0, x: c0.x + dx, y: c0.y + dy };
+    else {   // resize from the opposite corner, keeping the image's proportions
+      const W = mode.includes('w'), N = mode.includes('n');
+      const k = Math.max(0.05, Math.max((c0.w + (W ? -dx : dx)) / c0.w, (c0.h + (N ? -dy : dy)) / c0.h));
+      const w = c0.w * k, hh = c0.h * k;
+      c = { w, h: hh, x: W ? c0.x + c0.w - w : c0.x, y: N ? c0.y + c0.h - hh : c0.y };
+    }
+    ed.cdrag = { c: coverClamp(c, e.w, e.h) };
+    showCrop(e, ed.cdrag.c); drawSelection();
+  };
+  const up = () => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    const c = ed.cdrag?.c; ed.cdrag = null;
+    if (!moved || !c) return drawSelection();
+    ed.undo.push(snap); if (ed.undo.length > 100) ed.undo.shift(); ed.redo = [];
+    setEl(e.id, null, { inner: roundCrop(c), fit: 'cover' }, false);
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
 }
 
 // ---------- move / resize with snapping ----------
@@ -2616,7 +2693,8 @@ function dragEnd() {
   const d = ed.drag; ed.drag = null;
   if (!d?.moved || !d.r) return paint();
   ed.undo.push(d.snap); if (ed.undo.length > 100) ed.undo.shift(); ed.redo = [];
-  setEl(d.id, d.r, null, false);
+  const e = curPage()?.els.find((x) => x.id === d.id), inn = e?.type === 'image' && d.mode !== 'move' ? e.props.inner : null;
+  setEl(d.id, d.r, inn ? { inner: roundCrop(coverClamp({ ...inn, x: inn.x + d.o.x - d.r.x, y: inn.y + d.o.y - d.r.y }, d.r.w, d.r.h)) } : null, false);
 }
 
 // ---------- inline text editing ----------
@@ -2676,14 +2754,19 @@ function paintProps() {
       h('div', { class: 'pgrid' }, num('Corner', p.radius || 0, (v) => set({ radius: Math.max(0, v) }), { min: 0 }), num('Opacity %', p.opacity ?? 1, (v) => set({ opacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 }))),
     sec('Fill', swatches(p.fill, (k) => set({ fill: k }))));
   } else if (e.type === 'image') {
-    out.push(sec('Image', h('div', { class: 'seg' }, ...[['cover', 'Fill'], ['contain', 'Fit']].map(([k, l]) => h('button', { 'aria-pressed': String((p.fit || 'cover') === k), disabled: ro, onclick: () => set({ fit: k }) }, l))),
+    const cropping = ed.crop === e.id;
+    out.push(sec('Image', h('div', { class: 'seg' }, ...[['cover', 'Fill'], ['contain', 'Fit']].map(([k, l]) => h('button', { 'aria-pressed': String((p.fit || 'cover') === k && !(k === 'contain' && p.inner)), disabled: ro, onclick: () => { ed.crop = null; set({ fit: k, inner: undefined }); } }, l))),
+      h('div', { class: 'btns' },
+        h('button', { class: `pill${cropping ? ' on' : ''}`, id: 'p-crop', 'aria-pressed': String(cropping), disabled: ro || !safeSrc(p.src), onclick: () => (cropping ? endCrop() : startCrop(e)) }, cropping ? 'Done cropping' : 'Crop'),
+        p.inner ? h('button', { class: 'pill', id: 'p-uncrop', disabled: ro, onclick: () => set({ inner: undefined, fit: 'cover' }) }, 'Reset crop') : null),
+      cropping ? h('p', { class: 'status', id: 'p-crophint', text: 'Drag the image to move it inside its frame, and drag a corner to resize it. Arrow keys nudge it. Press Enter or Esc when you’re done.' }) : null,
       h('div', { class: 'pgrid' }, num('Corner', p.radius || 0, (v) => set({ radius: Math.max(0, v) }), { min: 0 }), num('Opacity %', p.opacity ?? 1, (v) => set({ opacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 })),
       h('p', { class: 'status', text: 'Replacing images and uploading client logos come in the next update.' })));
   } else if (e.type === 'logo') {
     out.push(sec('Logo', h('p', { class: 'status', text: 'The official Visibuild mark. Use Blue Charcoal on light backgrounds and Electric Green or White on dark ones.' }),
       swatches(p.variant, (k) => set({ variant: k }), SWATCHES.filter(([k]) => ['charcoal', 'green', 'white'].includes(k)))));
   }
-  box.replaceChildren(...out, geo, arrange, lock);
+  box.replaceChildren(...[...out, geo, arrange, lock].filter(Boolean));
 }
 
 // ---------- keyboard ----------
@@ -2701,6 +2784,15 @@ document.addEventListener('keydown', (ev) => {
     ev.preventDefault();
     const ps = livePages(st.draft), i = ps.findIndex((p) => p.id === ed.pageId), j = Math.max(0, Math.min(ps.length - 1, Number.isFinite(nav) ? i + nav : nav < 0 ? 0 : ps.length - 1));
     if (j !== i && ps[j]) { ed.pageId = ps[j].id; exitText(); paint(); document.querySelector(`#ed-pages .thumb-pg[data-page="${ps[j].id}"]`)?.scrollIntoView({ block: 'nearest' }); }
+    return;
+  }
+  if (ed.crop === e.id) {
+    if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); endCrop(); return; }
+    if (ev.key.startsWith('Arrow')) {
+      ev.preventDefault(); const n = ev.shiftKey ? 10 : 1, c = cropOf(e);
+      c.x += ev.key === 'ArrowLeft' ? -n : ev.key === 'ArrowRight' ? n : 0; c.y += ev.key === 'ArrowUp' ? -n : ev.key === 'ArrowDown' ? n : 0;
+      setEl(e.id, null, { inner: roundCrop(coverClamp(c, e.w, e.h)), fit: 'cover' });
+    }
     return;
   }
   if (ev.key === 'Escape') { ed.sel = null; paint(); return; }
