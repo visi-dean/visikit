@@ -297,11 +297,14 @@ function mockRuntime({ uid, people }) {
   ok(shellBg === 'rgb(244, 245, 245)', 'frame uses the lightest grey');
   // Claude's frame sets data-theme on the page itself; the button must win over it.
   await alice.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+  const rock = () => alice.$eval('#theme-btn .tg-knob', (r) => getComputedStyle(r).left);
+  const upTop = await rock();
   await alice.click('#theme-btn');
   await alice.evaluate(() => { document.documentElement.dataset.theme = 'light'; });   // frame re-asserts its theme
   await wait(50);
   const darkBg = await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor);
   ok(darkBg === 'rgb(18, 24, 30)' && (await alice.getAttribute('#theme-btn', 'aria-label')) === 'Switch to light mode', 'dark mode button works even while Claude’s frame says light');
+  await wait(300); ok(upTop === '29px' && (await rock()) === '3px' && (await alice.getAttribute('#theme-btn', 'aria-checked')) === 'true' && (await alice.$$('#theme-btn .tg-ic')).length === 2, 'the theme switch has the sun and moon either side, and the knob slides across for dark mode');
   await alice.click('#theme-btn');
   ok((await alice.evaluate(() => getComputedStyle(document.querySelector('.shell')).backgroundColor)) === shellBg, 'and back to light');
   await alice.evaluate(() => { delete document.documentElement.dataset.theme; });
@@ -736,6 +739,18 @@ function mockRuntime({ uid, people }) {
   {
     const card = '#pg-body .tcard2[data-key="prop-back"]';
     ok(await dean.$('#tad-region [data-region=""]') && await dean.$('#tad-region [data-region="AU"]') && await dean.$('#tad-region [data-region="UK"]') && await dean.$('#tad-region [data-region="US"]'), 'Templates has a region toggle: All regions, Australia, United Kingdom, United States');
+    {
+      // Templates: filter by who they're for, and each card says External or Internal.
+      await dean.click('#tad-region [data-region=""]'); await dean.click('#pg-body .tab:has-text("Templates")'); await dean.waitForSelector('#tad-aud');
+      const n = () => dean.$$eval('#pg-body .tcard2', (e) => e.length), all = await n();
+      ok(all > 0 && (await dean.$$eval('#pg-body .tcard2', (cs) => cs.every((c) => c.querySelector('.pill.aud')))), 'every template card is tagged External or Internal');
+      await dean.click('#tad-aud [data-aud="internal"]'); await wait(200);
+      const ints = await n(), allInt = await dean.$$eval('#pg-body .tcard2', (cs) => cs.every((c) => c.querySelector('.pill.aud.int')));
+      await dean.click('#tad-aud [data-aud="external"]'); await wait(200);
+      const allExt = await dean.$$eval('#pg-body .tcard2', (cs) => cs.every((c) => c.querySelector('.pill.aud.ext')));
+      ok(allInt && allExt && ints < all, 'the External / Internal filter narrows the templates');
+      await dean.click('#tad-aud [data-aud=""]');
+    }
     await dean.click('#tad-region [data-region=""]'); await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector(card);
     await dean.click(`${card} .rg[data-rg="UK"]`); await dean.waitForSelector(`${card} .rg[data-rg="UK"][aria-pressed="true"]`);
     ok(JSON.stringify(store.get('library/prop-back').regions) === '["UK"]' && store.get('library/prop-back').version === 1, 'a page can be tagged for a region from its card, without a new version');

@@ -217,7 +217,7 @@ a.card{color:inherit;text-decoration:none}
 .thumb i{display:block;border-radius:3px;background:var(--navy)}
 .thumb.pitch_deck i{width:28px;height:16px}.thumb.proposal i{width:18px;height:25px;background:var(--mint);box-shadow:0 0 0 1px #0001}.thumb.one_pager i{width:20px;height:27px;background:linear-gradient(var(--navy) 40%,var(--sky) 40%)}
 .thumb img{width:32px;height:32px;border-radius:50%}
-.pill{font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;background:var(--card);border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;line-height:16px;font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);color:var(--soft);white-space:nowrap}
 .pill.done{color:var(--ok)}
 .pill.on{color:var(--ink);border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 .empty{padding:26px 12px;text-align:center;color:var(--soft)}
@@ -279,8 +279,14 @@ body{padding:0;background:var(--shell)}
 .iconbtn{width:38px;height:38px;border-radius:10px;border:0;background:none;color:var(--ink);display:grid;place-items:center;flex:none}
 .iconbtn:hover{background:var(--navhover)}
 .menu-btn{display:none}
-#theme-btn .sun{display:none}
-:root[data-vcs-theme=dark] #theme-btn .sun{display:block}:root[data-vcs-theme=dark] #theme-btn .moon{display:none}
+/* Theme switch: a grey pill with the sun on the left and the moon on the right. The knob covers the mode not in use. */
+#theme-btn{width:auto;padding:0 4px}
+.tgl{position:relative;display:flex;align-items:center;justify-content:space-between;width:54px;height:28px;padding:0 7px;border-radius:99px;background:var(--line);box-sizing:border-box;color:var(--soft)}
+.tg-ic{width:14px;height:14px;position:relative;z-index:0}
+.tg-knob{position:absolute;top:3px;left:29px;width:22px;height:22px;border-radius:50%;background:var(--canvas);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .22s cubic-bezier(.3,1.3,.5,1);z-index:1}
+:root[data-vcs-theme=dark] .tg-knob{left:3px}
+:root[data-vcs-theme=dark] .tgl{background:var(--c80, #4B5560)}
+#theme-btn:hover{background:none}#theme-btn:hover .tgl{filter:brightness(.96)}#theme-btn:focus-visible{outline:none}#theme-btn:focus-visible .tgl{box-shadow:0 0 0 2px var(--focus)}
 .newbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border:0;border-radius:10px;background:var(--green);color:var(--charcoal);font-weight:600;flex:none}
 .newbtn:hover{filter:brightness(.96)}
 .topbar .chip{justify-self:auto;flex:none}
@@ -432,6 +438,7 @@ body.doc-mode .tb-center{display:none}
 @keyframes cdot{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.cdot.checking{animation:none}}
 .tad-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.pill.aud{color:var(--ink);gap:5px}.pill.aud::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--soft)}.pill.aud.ext::before{background:var(--ink)}.pill.aud.int::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--soft)}
 .rg-tags{display:inline-flex;align-items:center;gap:3px;padding:2px;border:1px solid var(--line);border-radius:99px}.rg-tags .rg{border:0;background:none;border-radius:99px;font-size:11px;font-weight:600;padding:3px 7px;color:var(--soft);min-height:0}.rg-tags .rg[aria-pressed=true]{background:var(--ink);color:var(--canvas)}.rg-tags .rg:hover{color:var(--ink)}.rg-tags .rg[aria-pressed=true]:hover{color:var(--canvas)}.rg-all{font-size:11px;color:var(--soft);padding:0 6px 0 2px}
 .tad-card{display:grid;gap:8px;padding-bottom:12px;align-content:start}
 .tad-card .dinfo{grid-template-columns:1fr auto;align-items:start}.tad-card .dinfo .t{white-space:normal;overflow:visible}.tad-card .dinfo .m{grid-column:1/-1;white-space:normal}.tad-tags,.tad-act{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px}
@@ -475,7 +482,7 @@ body.doc-mode .tb-center{display:none}
 .kmenu[hidden]{display:none}
 .kmenu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink)}.kmenu button:hover{background:var(--navhover)}
 .tc-body{padding:12px 14px 14px;display:grid;gap:8px}.tc-body .t{font-size:15px}
-.tc-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tc-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tb.fixer{color:var(--midgreen);padding:6px 9px}:root[data-vcs-theme=dark] .tb.fixer{color:var(--green)}
 .tb.fixer[aria-pressed=true]{background:var(--ink);color:var(--canvas)}
 .ed-stage.commenting,.ed-stage.commenting .el{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h8A2.5 2.5 0 0 1 17 5.5V11a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5A2.5 2.5 0 0 1 4 11Z' fill='%23FF7A00' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 4 20,crosshair}
@@ -618,7 +625,7 @@ body.doc-mode .tb-center{display:none}
   </div>
   <div class="topact" id="topact"></div>
   <span class="clwrap"><button class="iconbtn" id="cl-btn" aria-label="What’s new" title="What’s new" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/></svg><i class="cl-dot" id="cl-dot" hidden></i></button><div class="clpop" id="cl-pop" hidden role="dialog" aria-label="What’s new"></div></span>
-  <button class="iconbtn" id="theme-btn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <button class="iconbtn" id="theme-btn" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tgl" aria-hidden="true"><svg class="tg-ic tg-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="tg-ic tg-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/></svg><span class="tg-knob"></span></span></button>
   <button class="iconbtn tvbtn" id="tv-btn" hidden aria-pressed="false" aria-label="Team member view" title="Team member view: see VisiKit as your team does"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.4.1 4.1 1.7 4.7 4.8"/></svg></button>
   <button class="chip" id="chip" hidden><img id="chip-av" alt=""><span id="chip-name"></span></button>
 </header>
@@ -1105,7 +1112,7 @@ function applyTheme() {
   root.dataset.vcsTheme = t;
   if (userTheme) root.style.setProperty('color-scheme', t, 'important'); else root.style.removeProperty('color-scheme');
   const label = `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`;
-  $('theme-btn').setAttribute('aria-label', label); $('theme-btn').title = label;
+  $('theme-btn').setAttribute('aria-label', label); $('theme-btn').title = label; $('theme-btn').setAttribute('aria-checked', String(t === 'dark'));
 }
 function setTheme(t) { userTheme = t; try { localStorage.setItem('vcs.theme', t); } catch {} applyTheme(); }
 try { userTheme = localStorage.getItem('vcs.theme'); } catch {}
@@ -1262,13 +1269,13 @@ function docCard(x, extra) {
 // The ⋯ at the top left of your own tiles: Open or Delete (to the archive, restorable for 7 days); in the archive,
 // Restore or Delete permanently (asks once more on the same button).
 function docMenu(x) {
-  const del = !!x.rec?.deletedAt, menu = h('div', { class: 'kmenu dk-menu', role: 'menu', hidden: true });
-  const item = (label, fn, cls) => h('button', { type: 'button', role: 'menuitem', class: cls || '', onclick: (e) => { e.stopPropagation(); fn(e); } }, label);
+  const del = !!x.rec?.deletedAt, menu = h('div', { class: 'kmenu dk-menu', role: 'menu', hidden: st.docMenu !== x.id });   // stays open if the list redraws underneath it
+  const item = (label, fn, cls) => h('button', { type: 'button', role: 'menuitem', class: cls || '', onclick: (e) => { e.stopPropagation(); if (!e.currentTarget.textContent.startsWith('Delete perm')) st.docMenu = null; fn(e); } }, label);
   menu.append(...(del
     ? [item('Restore', () => { archive(false, x); x.rec.deletedAt = null; refreshPage(); }), item('Delete permanently', (e) => { const b = e.currentTarget; if (b.dataset.sure) return purgeDoc(x); b.dataset.sure = '1'; b.textContent = 'Click again to delete forever'; }, 'danger')]
     : [item('Open', () => openDoc(x.owner, x.id)), item('Delete', () => { archive(true, x); x.rec.deletedAt = Date.now(); refreshPage(); }, 'danger')]));
-  const btn = h('button', { type: 'button', class: 'kebab dk', 'aria-label': `Actions for ${x.content?.title || 'this document'}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false',
-    onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); },
+  const btn = h('button', { type: 'button', class: 'kebab dk', 'aria-label': `Actions for ${x.content?.title || 'this document'}`, 'aria-haspopup': 'menu', 'aria-expanded': String(st.docMenu === x.id),
+    onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; st.docMenu = menu.hidden ? null : x.id; btn.setAttribute('aria-expanded', String(!menu.hidden)); },
     onkeydown: (e) => e.stopPropagation() }, '⋯');
   return [btn, menu];
 }
@@ -1695,7 +1702,7 @@ function tadCard({ key, prev, title, status, tags = [], actions, open }) {
       actions.length ? h('button', { class: 'kebab', 'aria-label': `Actions for ${title}`, 'aria-haspopup': 'menu', onclick: (e) => { e.stopPropagation(); for (const m of document.querySelectorAll('.kmenu')) if (m !== menu) m.hidden = true; menu.hidden = !menu.hidden; } }, '⋯') : null, actions.length ? menu : null),
     h('div', { class: 'tc-body' }, h('strong', { class: 't', text: title }), tags.length ? h('div', { class: 'tc-tags' }, ...tags) : null));
 }
-document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.kmenu, .kebab')) for (const m of document.querySelectorAll('.kmenu')) m.hidden = true; });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.kmenu, .kebab')) { st.docMenu = null; for (const m of document.querySelectorAll('.kmenu')) m.hidden = true; } });
 // Library: what staff can build from, laid out like Administration, Templates: Templates and Pages tabs, large cards grouped
 // under collapsible headings by collateral type. Template groups start open; page groups start collapsed.
 // Browsing never creates anything: Create on a template starts it on Home.
@@ -1746,16 +1753,18 @@ function tadminView() {
     return d;
   }));
   const live = (r) => r.status !== 'retired';
-  const tpls = all.filter((r) => r.kind === 'template' && live(r) && byType(r)).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
+  st.taud ||= '';
+  const tpls = all.filter((r) => r.kind === 'template' && live(r) && byType(r) && (!st.taud || tplAud(r).includes(st.taud))).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
   const pages = all.filter((r) => r.kind === 'page' && live(r) && byType(r)).sort((a, b) => a.type.localeCompare(b.type) || String(a.category).localeCompare(String(b.category)) || a.name.localeCompare(b.name));
   const retired = all.filter((r) => !live(r) && byType(r));
   const tabsEl = h('div', { class: 'tabs' }, ...[['tpl', `Templates ${tpls.length}`], ['pages', `Pages ${pages.length}`], ['retired', `Retired ${retired.length}`]].map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; st.tedit = null; refreshPage(); } }, l)));
   const regSeg = h('div', { class: 'seg', id: 'tad-region', role: 'group', 'aria-label': 'Region' }, ...[['', 'All regions'], ...LIB_REGIONS.map((k) => [k, REGIONS[k].label])].map(([k, l]) => h('button', { 'data-region': k, 'aria-pressed': String(st.tregion === k), onclick: () => { st.tregion = k; refreshPage(); } }, l)));
-  const filt = h('div', { class: 'tad-bar' }, tabsEl, regSeg,
+  const audSeg = st.tab === 'tpl' ? h('div', { class: 'seg', id: 'tad-aud', role: 'group', 'aria-label': 'Who it’s for' }, ...[['', 'External and internal'], ['external', 'External'], ['internal', 'Internal']].map(([k, l]) => h('button', { 'data-aud': k, 'aria-pressed': String(st.taud === k), onclick: () => { st.taud = k; refreshPage(); } }, l))) : null;
+  const filt = h('div', { class: 'tad-bar' }, tabsEl, regSeg, audSeg,
     h('span', { class: 'tb-sp' }),
     h('button', { class: 'btn sm', id: 'tad-newpage', onclick: () => newLibPage() }, '+ New page'),
     h('button', { class: 'btn dark sm', id: 'tad-newtpl', onclick: () => { st.tab = 'tpl'; st.tedit = { key: null, d: { name: '', description: '', type: 'pitch_deck', audience: ['external'], pages: [], status: 'draft' } }; refreshPage(); } }, '+ New template'));
-  const audPills = (r) => tplAud(r).map((x) => h('span', { class: 'pill', text: x === 'internal' ? 'Internal' : 'External' }));
+  const audPills = (r) => tplAud(r).map((x) => h('span', { class: `pill aud ${x === 'internal' ? 'int' : 'ext'}`, title: x === 'internal' ? 'Internal template: for the Visibuild team' : 'External template: for clients and prospects', text: x === 'internal' ? 'Internal' : 'External' }));
   const regTags = (r) => h('span', { class: 'rg-tags', title: 'Regions this is for. None ticked means every region.' }, ...LIB_REGIONS.map((k) => h('button', { class: 'rg', 'data-rg': k, 'aria-pressed': String((r.regions || []).includes(k)), title: REGIONS[k].label,
     onclick: async (e) => { e.stopPropagation(); const cur = new Set(r.regions || []); if (cur.has(k)) cur.delete(k); else cur.add(k); const regions = LIB_REGIONS.filter((x) => cur.has(x));
       await db.doc(`library/${r.key}`).set({ ...r, regions, updatedAt: Date.now(), updatedBy: me.id }); await loadLib(true); st.tmsg = `${r.name}: ${regions.length ? regions.map((x) => REGIONS[x].label).join(', ') : 'all regions'}.`; refreshPage(); } }, k)),
