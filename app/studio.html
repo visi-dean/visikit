@@ -757,27 +757,23 @@ async function wrapFor(pubJwk, rawB64) { const pub = await S.importKey('jwk', pu
 // Vin and Vee, the VisiKit characters: one greets you in the Home prompt, picked at random on each visit.
 // Vin is the fluffy one, Vee the block-built one.
 const MASCOTS = [['Vin', '/_blob/a7bb932a2262318115d9398530adf237'], ['Vin', '/_blob/b6fddd465f687ac2e11bc7c5438b2dc0'], ['Vin', '/_blob/d8d9a97e3076f37fb4810cfc1ecf3945'], ['Vee', '/_blob/478816bb9e72c9291438a9af98524d2b'], ['Vee', '/_blob/c331ed63adffb0c1d460d2e2332f8803'], ['Vee', '/_blob/ab196938a2da63d36b48a8c575e6bbeb']];
-{ const m = document.getElementById('ask-mascot'), [who, src] = MASCOTS[Math.floor(Math.random() * MASCOTS.length)];
-  if (m) { m.onload = () => { m.hidden = false; }; m.onerror = () => { m.hidden = true; }; m.src = src; m.title = `Hi, I’m ${who}`; m.dataset.name = who; }
-  const pr = document.getElementById('prompt'); if (pr) { pr.placeholder = `Ask ${who}: describe what you need, or search your collateral`; pr.setAttribute('aria-label', `Ask ${who} (AI) or search`); }
-  // The placeholder suits the person: their name, the time of day, what they worked on last, and the audience switch.
-  // It moves to a new suggestion every few seconds while the prompt is empty and not in use.
+const [MASCOT, MASCOT_SRC] = MASCOTS[Math.floor(Math.random() * MASCOTS.length)], MASCOT_RIVAL = MASCOT === 'Vin' ? 'Vee' : 'Vin';
+{ const m = document.getElementById('ask-mascot');
+  if (m) { m.onload = () => { m.hidden = false; }; m.onerror = () => { m.hidden = true; }; m.src = MASCOT_SRC; m.title = `Hi, I’m ${MASCOT}`; m.dataset.name = MASCOT; }
+  const pr = document.getElementById('prompt'); if (pr) { pr.placeholder = `${MASCOT}: go on, type something. I dare you.`; pr.setAttribute('aria-label', `Ask ${MASCOT} (AI) or search`); }
+  // The placeholder is the character talking trash: lines written from the same public Slack banter as the opening line
+  // (see mascotTrash), or these house lines until those arrive. A new line every few seconds while the prompt is empty
+  // and not in use.
   let i = 0;
-  const hints = () => {
+  const lines = () => {
     if (typeof me === 'undefined' || !me?.id) return [];
-    const first = (me.name || '').trim().split(/\s+/)[0], hr = new Date().getHours();
-    const hi = `${hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'}${first ? `, ${first}` : ''}`;
-    const live = [...st.mine.values()].filter((x) => x.content && x.rec && !x.rec.deletedAt).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt);
-    const last = live[0]?.content, client = live.map((x) => x.content.client).find(Boolean);
-    const out = [`${hi}. Ask ${who} for a pitch deck, proposal or one-pager`];
-    if (st.audience === 'internal') out.push(`Ask ${who} for an internal deck, like the next State of the ship`);
-    if (client) out.push(`Ask ${who} for a one-pager for ${client}`);
-    if (last?.title) out.push(`Search “${last.title.slice(0, 40)}”, or ask ${who} for something new`);
-    out.push(admin ? `Ask ${who} which templates the team uses most` : `Ask ${who} to find a case study for your next pitch`);
-    out.push(`Ask ${who}: describe what you need, or search your collateral`);
-    return out;
+    const first = (me.name || '').trim().split(/\s+/)[0] || 'mate';
+    const house = [`Go on, type something, ${first}. I dare you.`, `Stronger than Damien’s decaf. Faster than your last deck.`, `${MASCOT_RIVAL} reckons you need help. ${MASCOT_RIVAL}’s wrong. Mostly.`,
+      `Faster than Gav round Albert Park. Faster than you, too.`, `I don’t do off-brand, ${first}. Test me.`, `Measure twice, pitch once. You usually measure zero times.`,
+      `Zero defects on site. Let’s see about your slides.`, `Hard hat on, ${first}. This could get rough.`];
+    return (st.trash?.length ? st.trash : house).map((x) => `${MASCOT}: ${x}`);
   };
-  const tick = () => { if (!pr || pr.value || document.activeElement === pr || document.getElementById('home')?.hidden) return; const hs = hints(); if (hs.length) pr.placeholder = hs[i++ % hs.length]; };
+  const tick = () => { if (!pr || pr.value || document.activeElement === pr || document.getElementById('home')?.hidden) return; const ls = lines(); if (ls.length) pr.placeholder = ls[i++ % ls.length]; };
   setTimeout(tick, 1500); setInterval(tick, 5000); }
 const st = { pop: null, open: null, mine: new Map(), shared: new Map(), company: null, keys: new Map(), names: {}, grants: new Map(), pending: false, q: '', tab: 'all', ctype: 'pitch_deck', ai: null, page: 'home', layout: (() => { try { return localStorage.getItem('vcs.layout') || 'grid'; } catch { return 'grid'; } })() };
 let db, user, me, priv, admin = false, realAdmin = false, canWrite = true, sampler = null, install = null, mcp = null;
@@ -881,7 +877,27 @@ function ungate() {
   const cached = jokeCache();
   if (cached !== undefined) { if (cached) setHeadline(cached, false); return hideSplash(); }
   const t = setTimeout(hideSplash, 3500);
-  personalJoke().then((line) => { if (line) setHeadline(line, !$('splash') || $('splash').classList.contains('out')); }).catch(() => {}).finally(() => { clearTimeout(t); hideSplash(); });
+  personalJoke().then((line) => { if (line) setHeadline(line, !$('splash') || $('splash').classList.contains('out')); }).catch(() => {}).finally(() => { clearTimeout(t); hideSplash(); mascotTrash().catch(() => {}); });
+}
+// ---------- the character's trash talk ----------
+// Vin or Vee ribs the person signed in, in the Home prompt's placeholder: short lines written by Claude from the same
+// public Slack banter as the opening line, kept for the day on this device. Without Slack, the house lines show.
+async function mascotTrash() {
+  const key = `vk-trash-${me?.id}`, today = new Date().toDateString();
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c?.day === today) { st.trash = c.lines || []; return; } } catch {}
+  const full = (me?.name || '').trim(), first = full.split(/\s+/)[0], found = st.jokeFound;
+  if (!first || !found?.trim()) return;
+  const smp = await claude.use('sample'); if (!smp) return;
+  const prompt = `You are ${MASCOT}, a cheeky mascot living in the search box of VisiKit, Visibuild's internal collateral app. Write 6 short placeholder lines in which you talk friendly trash to ${first} (${full}), the person signed in, based on running jokes, nicknames and moments in the messages below from the team's public social Slack channels.
+Style: playful ribbing between mates, Australian English, at most 70 characters each, no hashtags or emoji, don't start with your own name. A couple of lines may also dare them to type a request or search. You can rib your rival mascot ${MASCOT_RIVAL}.
+Rules: use only what is in the messages. Every line must be something ${first} would laugh at in front of the team, never be hurt or embarrassed by. Never mention health, family, relationships, appearance, age, money, mistakes at work, complaints, HR or anything private, and never name anyone else from the messages. If nothing suitable is there, return an empty list.
+Reply only as JSON: {"lines": [string]}
+Messages:
+${found}`;
+  let lines = [];
+  try { const out = await smp.json(prompt, { modelTier: 'quick', cache: false }); lines = (Array.isArray(out?.lines) ? out.lines : []).filter((x) => typeof x === 'string').map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x && x.length <= 90).slice(0, 8); } catch { return; }
+  st.trash = lines;
+  try { localStorage.setItem(key, JSON.stringify({ day: today, lines })); } catch {}
 }
 // ---------- personal opening line ----------
 // A running joke, nickname or something a colleague said about the person signed in, found in the team's public social
@@ -1548,7 +1564,7 @@ async function caDownload(it, btn) {
 // Add files: each goes to the asset store, then into this person's own record. One write at a time.
 async function caUpload(files) {
   const u = st.ca.up, kind = CA_KIND[st.tab];
-  if (kind === 'logo' && !admin) return;   // only administrators add client logos; the library is curated
+  if (!admin) return;   // only administrators add client assets; the library is curated
   const client = (u.client || '').trim();
   if (!client) { u.msg = 'Enter the client’s name first.'; return refreshPage(); }
   if (!files.length) return;
@@ -1683,7 +1699,7 @@ function clientsView() {
     const list = st.ca.items.filter((x) => x.kind === kind && caInRegion(x, reg) && (!q || `${x.client} ${x.name}`.toLowerCase().includes(q)))
       .sort((a, b) => a.client.localeCompare(b.client) || (a.order ?? 999) - (b.order ?? 999) || a.name.localeCompare(b.name));
     if (!list.length) return h('div', { class: 'empty', id: 'ca-list' }, h('strong', { text: q || reg ? 'Nothing matches' : `No client ${word} yet` }),
-      q || reg ? 'Try another client name or region.' : kind === 'image' ? 'Add photos and renders a client has given us to use, such as project photography for a case study.' : 'Add brand guides, project fact sheets and other files a client has given us to use.');
+      q || reg ? 'Try another client name or region.' : !admin ? `Client ${word} appear here once an administrator adds them.` : kind === 'image' ? 'Add photos and renders a client has given us to use, such as project photography for a case study.' : 'Add brand guides, project fact sheets and other files a client has given us to use.');
     if (kind === 'logo') return h('div', { class: 'bgrid ca-grid', id: 'ca-list' }, ...list.map((it) => h('figure', { class: 'bcard', 'data-key': it.key },
       h('div', { class: 'bswatch logo white' }, h('img', { src: caSrc(it.src), alt: `${it.client} logo`, loading: 'lazy' })),
       h('figcaption', {}, h('strong', { text: it.client }), h('span', { text: `${caRegionLabel(it)} · ${meta(it)}` }), it.use ? h('span', { text: it.use }) : null, acts(it)))));
@@ -1699,7 +1715,7 @@ function clientsView() {
       acts(it))));
   }
   const note = kind === 'logo' ? h('p', { class: 'status', style: 'padding-top:16px', text: 'Logos marked Design system come from the Branded Asset Creator’s Marketing - Client Logos: single-colour Blue Charcoal on a transparent background, made for the customer logo walls. Only use a client’s logo where they have agreed to be named as a customer.' }) : null;
-  return [tabsEl, filt, kind === 'logo' && !admin ? null : add, caList(), note].filter(Boolean);
+  return [tabsEl, filt, admin ? add : null, caList(), note].filter(Boolean);
 }
 // ======================= REPORTS (administrators) =======================
 // Built only from what VisiKit records: documents (via escrow, admin-readable), their template and library-page sources, and AI logs.

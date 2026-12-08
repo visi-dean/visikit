@@ -207,7 +207,7 @@ function mockRuntime({ uid, people }) {
   await menu(alice, 'home');
 
   ok(/^\/_blob\/[0-9a-f]{32}$/.test(await alice.getAttribute('#ask-mascot', 'src')) && (await alice.getAttribute('#ask-mascot', 'alt')) === '', 'a Vin or Vee character sits in the Home prompt in place of the search icon');
-  { const nm = await alice.getAttribute('#ask-mascot', 'data-name'); ok(['Vin', 'Vee'].includes(nm) && (await alice.getAttribute('#prompt', 'placeholder')).includes(nm) && (await alice.getAttribute('#ask-mascot', 'title')) === `Hi, I’m ${nm}`, 'the prompt is named after the character showing'); }
+  { const nm = await alice.getAttribute('#ask-mascot', 'data-name'); ok(['Vin', 'Vee'].includes(nm) && (await alice.getAttribute('#prompt', 'placeholder')).startsWith(`${nm}: `) && (await alice.getAttribute('#ask-mascot', 'title')) === `Hi, I’m ${nm}`, 'the prompt is named after the character showing'); }
   ok((await alice.$eval('#ask', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(255, 255, 255)' && (await alice.$eval('#ask-mascot', (e) => e.getAttribute('width'))) === '28', 'the Home prompt is white with a small character');
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
@@ -236,30 +236,29 @@ function mockRuntime({ uid, people }) {
     await alice.fill('#ca-q', 'keltbray'); await wait(100);
     ok(await n() === 1, 'client assets can be searched by client'); await alice.fill('#ca-q', '');
     await alice.click('#side [data-nav="clients"][data-tab="imagery"]'); await alice.waitForSelector('#ca-list.empty');
-    ok((await alice.textContent('#ca-list')).includes('No client images yet'), 'Client imagery starts empty');
-    await alice.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
-    await alice.waitForSelector('#ca-add .ca-hint:has-text("Enter the client")');
-    await alice.fill('#ca-client', 'Mirvac');
-    await alice.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
-    await alice.waitForSelector('#ca-list .ca-photo img');
-    const mineRec = store.get('clientup/u_alice');
-    ok(mineRec?.items?.length === 1 && mineRec.items[0].client === 'Mirvac' && mineRec.items[0].kind === 'image' && (await alice.textContent('#ca-list')).includes('Added by You'), 'staff can add client images, saved under the client’s name');
-    alice.once('dialog', (d) => d.accept());
-    await alice.click('#ca-list [data-act="rm"]'); await alice.waitForSelector('#ca-list.empty');
-    ok(store.get('clientup/u_alice').items.length === 0, 'the person who added an image can remove it');
+    ok((await alice.textContent('#ca-list')).includes('No client images yet') && (await alice.textContent('#ca-list')).includes('once an administrator adds them'), 'Client imagery starts empty');
+    ok(!(await alice.$('#ca-add')) && !(await alice.$('#ca-file')), 'staff can’t add anything to client assets');
+    await alice.click('#pg-body .tab:has-text("Client files")').catch(() => {}); await wait(150);
+    ok(!(await alice.$('#ca-add')), 'not files either');
     ok(!(await alice.$('#pg-body .tab:has-text("Other resources")')), 'there is no Other resources tab');
-    await alice.fill('#ca-client', 'Mirvac');
-    await alice.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
-    await alice.waitForSelector('#ca-list .ca-photo img');
     ok(!(await alice.textContent('#pg-body')).includes('null'), 'no stray text under the list');
+    await menu(dean, 'mine'); if (!(await dean.isVisible('#side [data-nav="clients"][data-tab="imagery"]'))) await dean.click('.nsec[data-sec="clients"] .nsh'); await dean.click('#side [data-nav="clients"][data-tab="imagery"]'); await dean.waitForSelector('#ca-list.empty');
+    await dean.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await dean.waitForSelector('#ca-add .ca-hint:has-text("Enter the client")');
+    await dean.fill('#ca-client', 'Mirvac');
+    await dean.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await dean.waitForSelector('#ca-list .ca-photo img');
+    const mineRec = store.get('clientup/u_dean');
+    ok(mineRec?.items?.length === 1 && mineRec.items[0].client === 'Mirvac' && mineRec.items[0].kind === 'image' && (await dean.textContent('#ca-list')).includes('Added by You'), 'administrators add client images, saved under the client’s name');
+    ok(!!(await dean.$('#ca-list [data-act="rm"]')), 'administrators can remove client images');
+    dean.once('dialog', (d) => d.accept());
+    await dean.click('#ca-list [data-act="rm"]'); await dean.waitForSelector('#ca-list.empty');
+    ok(store.get('clientup/u_dean').items.length === 0, 'removing an image takes it out of the library');
     ok(!violations.length, 'client assets stay inside the access rules');
-    await menu(dean, 'mine'); if (!(await dean.isVisible('#side [data-nav="clients"][data-tab="imagery"]'))) await dean.click('.nsec[data-sec="clients"] .nsh'); await dean.click('#side [data-nav="clients"][data-tab="imagery"]'); await dean.waitForSelector('#ca-list .ca-photo');
-    ok(!!(await dean.$('#ca-list [data-act="rm"]')), 'administrators can remove what anyone has added');
     await dean.click('#side [data-nav="clients"][data-tab="logos"]'); await dean.waitForSelector('#ca-list .bcard');
     ok(!!(await dean.$('#ca-add')), 'administrators can still add client logos');
     ok(!(await dean.$('#ca-list [data-act="rm"]')) && !!(await dean.$('#ca-list [data-act="dl"]')), 'logos can only be downloaded, never removed, even by administrators');
     await dean.click('#mark'); await dean.waitForSelector('.card');
-    alice.once('dialog', (d) => d.accept()); await alice.click('#ca-list [data-act="rm"]'); await alice.waitForSelector('#ca-list.empty');
   }
   await menu(alice, 'library'); await wait(300);
   ok(!(await alice.isVisible('#ai-form')), 'there is no AI bar at the bottom of pages; AI lives in the Home prompt');
