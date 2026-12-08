@@ -181,7 +181,7 @@ a.card{color:inherit;text-decoration:none}
 @media(max-width:700px){.hrecent{width:310px}.hr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ask{display:flex;align-items:center;gap:10px;height:52px;border-radius:99px;background:var(--pill);border:1px solid color-mix(in srgb,var(--line),var(--icon) 15%);padding:0 8px 0 18px}
 .ask svg{flex:none;color:var(--soft)}
-.ask-mascot{flex:none;width:34px;height:34px;object-fit:contain;margin:0 -2px 0 -8px;filter:drop-shadow(0 4px 6px rgba(31,41,51,.18));transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ask-mascot{flex:none;width:28px;height:28px;object-fit:contain;margin:0 6px 0 2px;filter:drop-shadow(0 4px 6px rgba(31,41,51,.18));transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .home-ask:focus-within .ask-mascot,.home-ask:hover .ask-mascot{transform:rotate(-6deg) scale(1.08)}
 @media (prefers-reduced-motion:reduce){.ask-mascot{transition:none}}
 .ask input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
@@ -684,7 +684,7 @@ body.doc-mode .tb-center{display:none}
       </div>
       <div id="home-aud" class="home-aud"></div>
       <form class="ask home-ask" id="ask" autocomplete="off">
-    <img class="ask-mascot" id="ask-mascot" alt="" width="34" height="34" hidden>
+    <img class="ask-mascot" id="ask-mascot" alt="" width="28" height="28" hidden>
     <input id="prompt" placeholder="Describe what you need, or search your collateral" aria-label="Ask AI or search">
     <button class="go" id="go" type="submit" aria-label="Send" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   </form>

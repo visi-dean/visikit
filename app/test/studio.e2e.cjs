@@ -208,7 +208,7 @@ function mockRuntime({ uid, people }) {
 
   ok(/^\/_blob\/[0-9a-f]{32}$/.test(await alice.getAttribute('#ask-mascot', 'src')) && (await alice.getAttribute('#ask-mascot', 'alt')) === '', 'a Vin or Vee character sits in the Home prompt in place of the search icon');
   { const nm = await alice.getAttribute('#ask-mascot', 'data-name'); ok(['Vin', 'Vee'].includes(nm) && (await alice.getAttribute('#prompt', 'placeholder')).includes(nm) && (await alice.getAttribute('#ask-mascot', 'title')) === `Hi, I’m ${nm}`, 'the prompt is named after the character showing'); }
-  ok((await alice.$eval('#ask', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(255, 255, 255)' && (await alice.$eval('#ask-mascot', (e) => e.getAttribute('width'))) === '34', 'the Home prompt is white with a small character');
+  ok((await alice.$eval('#ask', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(255, 255, 255)' && (await alice.$eval('#ask-mascot', (e) => e.getAttribute('width'))) === '28', 'the Home prompt is white with a small character');
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
   await alice.evaluate(() => { document.querySelector('[data-nav="kb"][data-tab="quotes"]').click(); }); await alice.waitForSelector('#pg-body .kb-src');
