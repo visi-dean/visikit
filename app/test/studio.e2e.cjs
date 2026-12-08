@@ -966,13 +966,14 @@ function mockRuntime({ uid, people }) {
       ok((await dean.textContent('#p-img')) === 'Replace image', 'a filled slot offers Replace image');
       await dean.click('#p-img-clear'); await dean.waitForSelector('#pg-live .el.imgslot[data-id="slot1"]', { timeout: 5000 }).catch(() => {});
       ok(!!(await dean.$('#pg-live .el.imgslot[data-id="slot1"]')), 'Empty the slot puts the Add image box back');
-      // Brand background: the mark with an inner glow; colours editable in Properties.
-      await dean.evaluate(() => mutate((d) => { d.pages.filter((p) => !p.del).sort((a, b) => a.ord - b.ord)[0].els.push({ id: 'bbg1', type: 'shape', x: 0, y: 0, w: 400, h: 300, z: 0, ts: 0, props: { shape: 'brand', fill: 'midgreen', glow: 'glow' } }); }));
-      await dean.waitForSelector('#pg-live .el[data-id="bbg1"] svg filter', { timeout: 5000 }).catch(() => {});
-      await dean.evaluate(() => { const n = document.querySelector('#pg-live .el[data-id="bbg1"]'); n.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 1, clientY: 1 })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); });
-      await dean.waitForSelector('#ed-props:has-text("Brand background")', { timeout: 3000 }).catch(() => {});
-      ok(!!(await dean.$('#pg-live .el[data-id="bbg1"] svg path')) && (await dean.textContent('#ed-props').catch(() => '')).includes('Logo glow colour'), 'a brand background draws the Visibuild mark, with background and glow colours in Properties');
-      await dean.evaluate(() => mutate((d) => { for (const p of d.pages) p.els = p.els.filter((e) => e.id !== 'bbg1'); }));
+      // Brand background: a page background (not an element) with the mark and an inner glow, in brand colours only.
+      await dean.click('#ed-stage', { position: { x: 4, y: 4 } }); await dean.click('#tab-props'); await dean.waitForSelector('#pg-bgkind', { timeout: 3000 }).catch(() => {});
+      await dean.click('#pg-bgkind button:has-text("Brand logo")');
+      await dean.waitForSelector('#pg-live .pg-brandbg path', { timeout: 5000 }).catch(() => {});
+      const glowOk = await dean.evaluate(() => [...document.querySelectorAll('#ed-props .psec')].find((x) => x.textContent.startsWith('Logo glow colour'))?.querySelectorAll('button').length === 11 && !document.querySelector('#ed-props [title="Soft green glow"]'));
+      if (process.env.SHOT) await dean.screenshot({ path: process.env.SHOT });
+      ok(!!(await dean.$('#pg-live .pg-brandbg path')) && !(await dean.$('#pg-live .el svg filter')) && glowOk, 'the brand logo background is the page background, with brand-only glow colours in Properties');
+      await dean.click('#pg-bgkind button:has-text("Plain colour")'); await dean.waitForSelector('#pg-live .pg-brandbg', { state: 'detached', timeout: 3000 }).catch(() => {});
       // Double-clicking any text, even one that isn't selected yet, starts editing it.
       await dean.keyboard.press('Escape'); await wait(200);
       const tid = await dean.evaluate(() => [...document.querySelectorAll('#pg-live .el[data-type="text"]')].find((n) => { const r = n.getBoundingClientRect(); return r.width > 20 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.el') === n; })?.dataset.id || null);

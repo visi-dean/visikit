@@ -2174,7 +2174,7 @@ async function editLibTemplate(t) {
 // (or publish), any page that's had a newer version published since is brought up to date quietly, unless you've changed
 // that page here yourself: your edit is what gets published.
 // A short fingerprint of a page's design (FNV-1a), so the copy can tell whether you've changed a page since it was copied.
-const pageSig = (pg) => { const str = `${pg.bg || ''}|${libEls(pg.els)}`; let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + str.length.toString(36); };
+const pageSig = (pg) => { const str = `${pg.bg || ''}${pg.brand ? `|${JSON.stringify(pg.brand)}` : ''}|${libEls(pg.els)}`; let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + str.length.toString(36); };
 function syncLibCopy() {
   const m = st.draft?.meta?.libEdit; if (!m || !st.lib || !st.draft) return 0;
   const stale = livePages(st.draft).filter((p) => { const r = p.source?.key && st.lib.get(p.source.key); return r && (r.version || 1) > (p.source.version || 1); }).map((p) => p.id);   // always the latest published page
@@ -2184,7 +2184,7 @@ function syncLibCopy() {
     for (const p of d.pages) {
       if (!stale.includes(p.id)) continue;
       const fresh = copyLibPage(st.lib.get(p.source.key), p.ord, {});
-      p.bg = fresh.bg; p.source = fresh.source;
+      p.bg = fresh.bg; p.source = fresh.source; if (fresh.brand) p.brand = fresh.brand; else delete p.brand;
       p.els = fresh.els.map((e) => stamp(e));   // a template copy has one editor, so the old elements needn't be kept
       stamp(p);
     }
@@ -2209,12 +2209,12 @@ async function publishLibTemplate(btn) {
       const els = pg.els.filter((e) => !e.del).map(({ ts, by, del, ...rest }) => structuredClone(rest));
       const src = pg.source?.key && st.lib.get(pg.source.key);
       if (src) {
-        if (libEls(src.page.els) !== libEls(els) || (src.page.bg || '') !== (pg.bg || '')) { const r = await libSave(src.key, { ...src, page: { bg: pg.bg, els }, status: src.status === 'retired' ? 'published' : src.status }, 'Updated'); changed.push(r.name); newSources[pg.id] = { key: src.key, version: r.version, base: pageSig(pg) }; }
+        if (libEls(src.page.els) !== libEls(els) || (src.page.bg || '') !== (pg.bg || '') || JSON.stringify(src.page.brand || null) !== JSON.stringify(pg.brand || null)) { const r = await libSave(src.key, { ...src, page: { bg: pg.bg, ...(pg.brand ? { brand: pg.brand } : {}), els }, status: src.status === 'retired' ? 'published' : src.status }, 'Updated'); changed.push(r.name); newSources[pg.id] = { key: src.key, version: r.version, base: pageSig(pg) }; }
         keys.push(src.key);
       } else {
         const first = els.find((e) => e.type === 'text' && (e.props?.text || '').trim())?.props.text.replace(/\s+/g, ' ').trim().slice(0, 40);
         const name = first || `${tpl.name} page ${i + 1}`, key = `pg-${slug(tpl.name)}-${Math.random().toString(36).slice(2, 7)}`;
-        const r = await libSave(key, { kind: 'page', type: tpl.type, name, category: 'Added', status: 'published', source: 'VisiKit', page: { bg: pg.bg, els } }, 'Added');
+        const r = await libSave(key, { kind: 'page', type: tpl.type, name, category: 'Added', status: 'published', source: 'VisiKit', page: { bg: pg.bg, ...(pg.brand ? { brand: pg.brand } : {}), els } }, 'Added');
         added.push(r.name); keys.push(key); newSources[pg.id] = { key, version: r.version, base: pageSig(pg) };
       }
     }
@@ -2239,7 +2239,7 @@ async function publishLibPage(btn) {
     syncLibCopy();
     const old = m.key ? st.lib.get(m.key) : null, key = m.key || `pg-${slug(m.name)}-${Math.random().toString(36).slice(2, 6)}`;
     const els = pg.els.filter((e) => !e.del).map((e) => { const { ts, by, del, ...rest } = structuredClone(e); return rest; });
-    const rec = await libSave(key, { ...(old || { kind: 'page', type: st.draft.type, source: 'VisiKit' }), name: m.name, category: m.category, status: old?.status === 'retired' ? 'retired' : 'published', page: { bg: pg.bg, els } }, 'Published to the library');
+    const rec = await libSave(key, { ...(old || { kind: 'page', type: st.draft.type, source: 'VisiKit' }), name: m.name, category: m.category, status: old?.status === 'retired' ? 'retired' : 'published', page: { bg: pg.bg, ...(pg.brand ? { brand: pg.brand } : {}), els } }, 'Published to the library');
     mutate((d) => { const P = d.pages.find((x) => x.id === pg.id); if (P) { P.source = { key, version: rec.version, base: pageSig(P) }; stamp(P); } d.meta.libEdit = { ...m, key, version: rec.version }; stamp(d.meta); });
     await logLibUpdate(old ? `${rec.name} page updated` : `New page: ${rec.name}`, `${TYPES[rec.type]} page, now version ${rec.version}. Collateral already made isn’t changed.`, old ? 'updated' : 'pages');
     btn.textContent = `Published, version ${rec.version}`;
@@ -2533,14 +2533,16 @@ const safeGrad = (v) => (typeof v === 'string' && v.length < 600 && /^(linear|ra
 const safeFilter = (v) => (typeof v === 'string' && /^((grayscale|opacity|brightness|contrast|saturate)\([0-9.]+%?\)\s*)+$/.test(v) ? v : null);
 // Brand background: the Visibuild mark drawn large in the background colour, picked out by a soft inner glow
 // (the textured green on covers). Background colour, glow colour, glow strength and size are all editable.
-function brandBg(e) {
-  const p = e.props || {}, NS = 'http://www.w3.org/2000/svg', k = (p.scale || 100) / 100, fid = `bg-${String(e.id).replace(/[^a-z0-9-]/gi, '')}-${(brandBg.n = (brandBg.n || 0) + 1)}`;
+const BRAND_BG = { glow: 'green', glowOpacity: 0.45, scale: 100, dx: 0, dy: 0 };
+function brandBg(e, fill) {
+  const p = { ...BRAND_BG, ...(e.props || {}) }, NS = 'http://www.w3.org/2000/svg', k = (p.scale || 100) / 100, fid = `bg-${String(e.id).replace(/[^a-z0-9-]/gi, '')}-${(brandBg.n = (brandBg.n || 0) + 1)}`;
+  if (fill) p.fill = fill;
   const el = (t, a) => { const x = document.createElementNS(NS, t); for (const [kk, v] of Object.entries(a)) x.setAttribute(kk, v); return x; };
   const svg = el('svg', { viewBox: '0 0 1920 1080', width: '100%', height: '100%', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });
   svg.style.cssText = 'position:absolute;inset:0;pointer-events:none';
   const f = el('filter', { id: fid, x: '-5%', y: '-5%', width: '110%', height: '110%' });
   // Inner glow: the glow colour outside the mark, blurred, then clipped back inside it so it fades in from the edges.
-  f.append(el('feFlood', { 'flood-color': col(p.glow, '#2FA383'), 'flood-opacity': String(Math.min(1, Math.max(0, p.glowOpacity ?? 0.9))), result: 'c' }), el('feComposite', { in: 'c', in2: 'SourceAlpha', operator: 'out', result: 'o' }),
+  f.append(el('feFlood', { 'flood-color': col(p.glow, HEX.green), 'flood-opacity': String(Math.min(1, Math.max(0, p.glowOpacity ?? 0.45))), result: 'c' }), el('feComposite', { in: 'c', in2: 'SourceAlpha', operator: 'out', result: 'o' }),
     el('feGaussianBlur', { in: 'o', stdDeviation: '9', result: 'bl' }), el('feComposite', { in: 'bl', in2: 'SourceAlpha', operator: 'in', result: 'g' }));
   const m = el('feMerge', {}); m.append(el('feMergeNode', { in: 'SourceGraphic' }), el('feMergeNode', { in: 'g' })); f.append(m);
   const defs = el('defs', {}); defs.append(f); svg.append(defs);
@@ -2591,6 +2593,7 @@ function pageNode(page, type) {
   pgNumNow = idx >= 0 ? String(idx + 1).padStart(2, '0') : null;
   const root = h('div', { class: 'pg-root' });
   Object.assign(root.style, { width: `${W}px`, height: `${H}px`, background: col(page.bg, '#fff') });
+  if (page.brand) { const b = brandBg({ id: `pg-${page.id || 'x'}`, props: page.brand }, page.bg || 'midgreen'); b.classList.add('pg-brandbg'); root.append(b); }
   for (const e of liveEls(page)) root.append(elNode(e));
   return root;
 }
@@ -2802,11 +2805,11 @@ function paintLib() {
     libThumb(r, 220, 150), h('div', { class: 'libpg-b' }, h('span', { text: r.name }), h('button', { class: 'pill', disabled: full, onclick: () => insertLibPage(r.key, curPage()?.id) }, 'Insert'))); };
   const group = (key, title, rows, extra = '') => h('details', { class: `lgroup${extra}`, 'data-cat': key, open: ed.libOpen.has(key) || undefined, ontoggle: (e) => { if (e.target.open) ed.libOpen.add(key); else ed.libOpen.delete(key); } },
     h('summary', {}, h('span', { text: title })), h('div', { class: 'lgroup-b' }, ...rows.map(card)));
-  $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : `Pages for ${REGIONS[reg]?.label || reg}. Open a section, then click Insert or drag a page into the page list.` }),
+  $('ed-lib').replaceChildren(...[h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : `Pages for ${REGIONS[reg]?.label || reg}. Open a section, then click Insert or drag a page into the page list.` }),
     internal && !own.length ? h('p', { class: 'status', id: 'ed-lib-noint', style: 'margin:0', text: 'No internal pages for this type yet. External pages are below.' }) : null,
     ...cats.map((c) => group(c, c, own.filter((r) => r.category === c))),
     !internal && inUse.length ? group('\u0000inuse', 'In use', inUse, ' inuse') : null,
-    ext.length ? group('\u0000ext', `External pages (${ext.length})`, ext, ' ext') : null);
+    ext.length ? group('\u0000ext', `External pages (${ext.length})`, ext, ' ext') : null].filter(Boolean));
 }
 // ======================= AI CHAT =======================
 // A chat box in the editor toolbar: say what should change, on this page or across all pages, and VisiKit makes the edits
@@ -3266,12 +3269,21 @@ function paintProps() {
   const swatches = (cur, onpick, allowed = SWATCHES) => h('div', { class: 'sw' }, ...allowed.map(([k, v, n]) => h('button', { title: n, 'aria-label': n, 'aria-pressed': String(cur === k), disabled: ro, style: `background:${v}`, onclick: () => onpick(k) })));
   const num = (label, val, onset, opts = {}) => h('label', { class: 'pn' }, label, h('input', { type: 'number', value: Math.round(val * (opts.mult || 1) * 100) / 100, step: opts.step || 1, min: opts.min, max: opts.max, disabled: ro, onchange: (ev) => onset(Number(ev.target.value) / (opts.mult || 1)) }));
   if (!e) {
-    const ps = livePages(st.draft);
-    return box.replaceChildren(
+    const ps = livePages(st.draft), pb = page.brand || {};
+    const setPg = (o) => mutate((d) => { const P = d.pages.find((x) => x.id === page.id); for (const [k, v] of Object.entries(o)) { if (v === null) delete P[k]; else P[k] = v; } stamp(P); });
+    const setPb = (o) => setPg({ brand: { ...BRAND_BG, ...(page.brand || {}), ...o } });
+    return box.replaceChildren(...[
       sec('Page', h('p', { class: 'status', text: `Page ${ps.findIndex((p) => p.id === page.id) + 1} of ${ps.length} · ${DIMS[st.draft.type].join(' × ')} (set by your administrator)` })),
       sec('Document', h('p', { class: 'status', id: 'd-meta', text: `Owner: ${nameOf(st.open.owner)} · Your access: ${ACCESS[access()]}${st.open.rec ? ` · Last edited by ${nameOf(st.open.rec.updatedBy)}, ${when(st.open.rec.updatedAt)}` : ''}` })),
-      sec('Background', swatches(page.bg, (k) => mutate((d) => { const P = d.pages.find((p) => p.id === page.id); P.bg = k; stamp(P); }))),
-      ro ? sec('Access', h('p', { class: 'status', text: st.open.deleted ? 'This document is in the archive.' : 'You can view this document but not change it.' })) : sec('Tips', h('p', { class: 'status', text: 'Add elements from the toolbar. Double-click text to edit it. Drag to move, use the handles to resize, and hold Shift with the arrow keys for bigger nudges.' })));
+      sec('Background', swatches(page.bg, (k) => setPg({ bg: k })),
+        h('div', { class: 'seg', id: 'pg-bgkind', role: 'group', 'aria-label': 'Background style' },
+          h('button', { 'aria-pressed': String(!page.brand), disabled: ro, onclick: () => setPg({ brand: null }) }, 'Plain colour'),
+          h('button', { 'aria-pressed': String(!!page.brand), disabled: ro, onclick: () => setPg({ brand: { ...BRAND_BG }, ...(page.brand ? {} : { bg: ['white', 'c10', 'c20'].includes(page.bg) ? 'midgreen' : page.bg }) }) }, 'Brand logo'))),
+      page.brand ? sec('Brand logo background', h('p', { class: 'status', text: 'The Visibuild mark, drawn large in the background colour with a soft inner glow.' }),
+        h('div', { class: 'pgrid' }, num('Size %', pb.scale ?? 100, (v) => setPb({ scale: Math.max(40, Math.min(300, v)) }), { min: 40, max: 300 }), num('Glow %', pb.glowOpacity ?? 0.45, (v) => setPb({ glowOpacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 }),
+          num('Move across', pb.dx || 0, (v) => setPb({ dx: Math.max(-1500, Math.min(1500, v)) })), num('Move down', pb.dy || 0, (v) => setPb({ dy: Math.max(-1500, Math.min(1500, v)) })))) : null,
+      page.brand ? sec('Logo glow colour', swatches(pb.glow || 'green', (k) => setPb({ glow: k }))) : null,
+      ro ? sec('Access', h('p', { class: 'status', text: st.open.deleted ? 'This document is in the archive.' : 'You can view this document but not change it.' })) : sec('Tips', h('p', { class: 'status', text: 'Add elements from the toolbar. Double-click text to edit it. Drag to move, use the handles to resize, and hold Shift with the arrow keys for bigger nudges.' }))].filter(Boolean));
   }
   const p = e.props, set = (props, history = true) => setEl(e.id, null, props, history);
   const geo = sec('Position and size', h('div', { class: 'pgrid' }, num('X', e.x, (v) => setEl(e.id, { x: v })), num('Y', e.y, (v) => setEl(e.id, { y: v })), num('W', e.w, (v) => setEl(e.id, { w: Math.max(10, v) })), num('H', e.h, (v) => setEl(e.id, { h: Math.max(10, v) }))));
@@ -3297,10 +3309,10 @@ function paintProps() {
     sec('Colour', swatches(p.color, (k) => set({ color: k }))));
   } else if (e.type === 'shape' && p.shape === 'brand') {
     out.push(sec('Brand background', h('p', { class: 'status', text: 'The Visibuild mark, drawn large with a soft inner glow. Pick the background and glow colours, and move or resize the mark.' }),
-      h('div', { class: 'pgrid' }, num('Size %', p.scale || 100, (v) => set({ scale: Math.max(40, Math.min(300, v)) }), { min: 40, max: 300 }), num('Glow %', p.glowOpacity ?? 0.9, (v) => set({ glowOpacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 }),
+      h('div', { class: 'pgrid' }, num('Size %', p.scale || 100, (v) => set({ scale: Math.max(40, Math.min(300, v)) }), { min: 40, max: 300 }), num('Glow %', p.glowOpacity ?? 0.45, (v) => set({ glowOpacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 }),
         num('Move across', p.dx || 0, (v) => set({ dx: Math.max(-1500, Math.min(1500, v)) }), {}), num('Move down', p.dy || 0, (v) => set({ dy: Math.max(-1500, Math.min(1500, v)) }), {}))),
       sec('Background colour', swatches(p.fill, (k) => set({ fill: k }))),
-      sec('Logo glow colour', swatches(p.glow || 'glow', (k) => set({ glow: k }), [['glow', '#2FA383', 'Soft green glow'], ...SWATCHES])));
+      sec('Logo glow colour', swatches(p.glow || 'green', (k) => set({ glow: k }))));
   } else if (e.type === 'shape') {
     out.push(sec('Shape', h('div', { class: 'seg' }, ...[['rect', 'Rectangle'], ['ellipse', 'Circle']].map(([k, l]) => h('button', { 'aria-pressed': String(p.shape === k), disabled: ro, onclick: () => set({ shape: k }) }, l))),
       h('div', { class: 'pgrid' }, num('Corner', p.radius || 0, (v) => set({ radius: Math.max(0, v) }), { min: 0 }), num('Opacity %', p.opacity ?? 1, (v) => set({ opacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 }))),
@@ -3409,12 +3421,12 @@ function fillPlaceholders(t, v) {
 }
 // A fresh, independent copy of a library page (new ids), with placeholders filled.
 function copyLibPage(rec, ord, vals = {}) {
-  const pg = { id: nid(), ord, bg: rec.page.bg, ts: 0, source: { key: rec.key, version: rec.version },
+  const pg = { id: nid(), ord, bg: rec.page.bg, ...(rec.page.brand ? { brand: structuredClone(rec.page.brand) } : {}), ts: 0, source: { key: rec.key, version: rec.version },
     els: rec.page.els.map((e) => ({ ...structuredClone(e), id: nid(), ts: 0, props: e.type === 'text' ? { ...structuredClone(e.props), text: fillPlaceholders(e.props.text, vals) } : structuredClone(e.props) })) };
   pg.source.base = pageSig(pg);
   return pg;
 }
-function libThumb(rec, maxW, maxH) { return scaledPage({ bg: rec.page.bg, els: rec.page.els }, rec.type, maxW, maxH); }
+function libThumb(rec, maxW, maxH) { return scaledPage({ bg: rec.page.bg, brand: rec.page.brand, els: rec.page.els }, rec.type, maxW, maxH); }
 async function createFromTemplate(tpl, { title, client, project, audience }) {
   await loadLib();
   const vals = { client: client?.trim(), project: project?.trim() };
