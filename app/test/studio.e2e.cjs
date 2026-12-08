@@ -732,6 +732,31 @@ function mockRuntime({ uid, people }) {
     ok(onlyOp < created && (await dean.$$('#pg-body .rtable tbody tr')).length <= 1, 'Reports filter by collateral type and person');
     await dean.selectOption('#rf-type', ''); await dean.selectOption('#rf-user', '');
   }
+  {
+    // Product imagery (admin): add an image, request changes with a note, approve it, filter by status.
+    ok(!(await alice.isVisible('#side [data-nav="pimg"]')), 'members don’t see Product imagery');
+    await menu(dean, 'pimg'); await dean.waitForSelector('#pi-src');
+    ok((await dean.textContent('#pg-body')).includes('No product images yet') && (await dean.textContent('#pi-src')).includes('GitHub'), 'Product imagery starts empty and says GitHub isn’t connected yet');
+    await dean.click('#pi-new'); await dean.fill('#pi-name', 'Checklist on iPad'); await dean.fill('#pi-ctx', 'ITP module page');
+    await dean.selectOption('#pi-tpl', 'tpl-test-proposal');
+    await dean.setInputFiles('#pi-file', { name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await dean.click('#pi-save'); await dean.waitForSelector('#pi-panel', { timeout: 8000 });
+    const tile = '#pi-grid .tcard2';
+    ok((await dean.textContent('#pi-status')) === 'Waiting for review' && (await dean.textContent(tile)).includes('ITP module page') && (await dean.textContent(tile)).includes('You'), 'an added image shows who made it, for which template and context, waiting for review');
+    await dean.click('#pi-changes'); await wait(150);
+    ok((await dean.textContent('#pi-msg')).includes('Add a note'), 'Request changes needs a note');
+    await dean.fill('#pi-note', 'Crop tighter on the checklist'); await dean.click('#pi-changes');
+    await dean.waitForFunction(() => document.getElementById('pi-status')?.textContent === 'Changes requested');
+    ok((await dean.textContent('#pi-note-shown')).includes('Crop tighter'), 'requested changes are shown with their note');
+    await dean.fill('#pi-ename', 'Checklist on iPad, cropped'); await dean.click('#pi-savedet');
+    await dean.waitForFunction(() => document.querySelector('#pi-grid .tcard2 .t')?.textContent === 'Checklist on iPad, cropped');
+    await dean.click('#pi-approve'); await dean.waitForFunction(() => document.getElementById('pi-status')?.textContent === 'Approved');
+    await dean.click('#pi-tabs [data-f="review"]'); await wait(150);
+    const none = !(await dean.$(tile));
+    await dean.click('#pi-tabs [data-f="approved"]'); await wait(150);
+    ok(none && (await dean.$$(tile)).length === 1, 'details can be edited, the image approved, and the status tabs filter');
+    await dean.click('#pi-tabs [data-f=""]');
+  }
   // Templates (admin): edit a template's audience and pages, publish a new version; edit a page's design and publish it back.
   ok(!(await alice.isVisible('#side [data-nav="tadmin"]')), 'members don’t see Templates');
   await menu(dean, 'tadmin'); await dean.waitForSelector('#pg-body .tcard2[data-key="tpl-test-proposal"]');
@@ -841,7 +866,7 @@ function mockRuntime({ uid, people }) {
   await alice.keyboard.press('Escape');
   // Access: administrators are listed; the page explains how to give or remove access through Share.
   ok(!(await alice.isVisible('#side [data-nav="access"]')), 'members don’t see Access');
-  ok((await dean.$$eval('#nav-admin [data-nav]', (b) => b.map((x) => x.textContent))).join() === 'Access,Templates,Company Collateral,Reports', 'Administration reads Access, Templates, Company Collateral, Reports');
+  ok((await dean.$$eval('#nav-admin [data-nav]', (b) => b.map((x) => x.textContent))).join() === 'Access,Templates,Product imagery,Company Collateral,Reports', 'Administration reads Access, Templates, Product imagery, Company Collateral, Reports');
   ok(!(await alice.isVisible('#tv-btn')), 'team members don’t get the Team member view button');
   await dean.click('#tv-btn'); await wait(300);
   ok(!(await dean.isVisible('#nav-admin')) && await dean.isVisible('#tv-bar') && (await dean.getAttribute('#tv-btn', 'aria-pressed')) === 'true', 'an administrator can switch to Team member view: Administration is hidden and a bar says so');

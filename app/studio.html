@@ -464,6 +464,17 @@ body.doc-mode .tb-center{display:none}
 .tgroup[open]>summary::before{transform:rotate(45deg)}
 .tgroup>summary .gcount{font:600 12px "Funnel Sans",sans-serif;color:var(--soft);background:var(--card);border-radius:99px;padding:2px 8px}
 .tgroup>.tgrid2{padding:14px 0 18px}
+.pi-src{display:flex;gap:12px;align-items:center;padding:12px 16px;border:1px dashed var(--line);border-radius:14px;margin-bottom:16px;font-size:13.5px;color:var(--soft)}.pi-src p{margin:0}.pi-src b{color:var(--ink)}.pi-src .tc-status{position:static;flex:none}
+.pi-q{max-width:260px}.pi-thumb{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.pi-add,.pi-panel{margin-bottom:18px}.pi-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.pi-add label,.pi-side label{display:grid;gap:4px;font-size:12.5px;color:var(--soft)}
+.pi-panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:20px;align-items:start}@media(max-width:760px){.pi-panel{grid-template-columns:1fr}}
+.pi-big{background:var(--card);border-radius:14px;display:grid;place-items:center;padding:10px;min-height:220px}.pi-big img{max-width:100%;max-height:440px;object-fit:contain;border-radius:8px}
+.pi-side{display:grid;gap:10px}.pi-head{display:flex;justify-content:space-between;align-items:center}.pi-head .tc-status{position:static}
+.pi-meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}.pi-meta dt{color:var(--soft)}.pi-meta dd{margin:0}
+.pi-acts{flex-wrap:wrap}.pi-hist{display:grid;gap:6px}.pi-hist>div{display:flex;gap:6px;flex-wrap:wrap}.pi-hist img{width:64px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.linkbtn.danger{color:#B42318;justify-self:start;border:0;background:none;padding:0;font-size:13px;text-decoration:underline;cursor:pointer}
+.tcard2.sel{box-shadow:0 0 0 2px var(--focus)}
 .tgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
 .tcard2{border:1px solid var(--line);border-radius:18px;overflow:visible;background:var(--canvas);display:grid;align-content:start;transition:box-shadow .2s}
 .tcard2:hover{box-shadow:0 14px 30px -20px rgba(31,41,51,.45)}
@@ -646,7 +657,7 @@ body.doc-mode .tb-center{display:none}
   <div class="ngrp" data-grp="sales"><button class="nv ngh" aria-expanded="false" aria-controls="grp-sales"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Sales and proof</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-sales" hidden><button class="nv sub" data-nav="kb" data-tab="pricing"><span>Core product pricing</span></button><button class="nv sub" data-nav="kb" data-tab="cases"><span>Case studies</span></button><button class="nv sub" data-nav="kb" data-tab="quotes"><span>Global quotes</span></button><button class="nv sub" data-nav="kb" data-tab="projects"><span>Client projects</span></button></div></div>
   <div class="ngrp" data-grp="web"><button class="nv ngh" aria-expanded="false" aria-controls="grp-web"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span>Websites</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-web" hidden><button class="nv sub" data-nav="kb" data-tab="website"><span>Visibuild website</span></button><button class="nv sub" data-nav="kb" data-tab="helpcentre"><span>Help centre</span></button></div></div></div></div>
   <div class="nsec" data-sec="clients"><button class="nh nsh" aria-expanded="false" aria-controls="sec-clients"><span>Client assets</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="nsecb" id="sec-clients" hidden><button class="nv" data-nav="clients" data-tab="logos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8M8 9h5"/></svg><span>Client logos</span></button><button class="nv" data-nav="clients" data-tab="imagery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span>Client imagery</span></button></div></div>
-  <div id="nav-admin" hidden><div class="nh">Administration</div><button class="nv" data-nav="access"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 7l3 3M14 9l2 2"/></svg><span>Access</span></button><button class="nv" data-nav="tadmin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span>Templates</span></button><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Company Collateral</span></button><button class="nv" data-nav="reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></button></div>
+  <div id="nav-admin" hidden><div class="nh">Administration</div><button class="nv" data-nav="access"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 7l3 3M14 9l2 2"/></svg><span>Access</span></button><button class="nv" data-nav="tadmin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span>Templates</span></button><button class="nv" data-nav="pimg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Product imagery</span></button><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Company Collateral</span></button><button class="nv" data-nav="reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></button></div>
 </nav>
 <main class="canvas" id="canvas">
   <section class="stage" id="home">
@@ -787,7 +798,7 @@ function setTeamView(on) {
   st.company = null; st.rep = null; st.acc = null; st.tedit = null;
   loadLib(true).then(() => { if (st.page !== 'home') refreshPage(); }).catch(() => {});
   if (st.open) return goHome(on ? 'Team member view: this is what your team sees.' : null);
-  if (['company', 'reports', 'tadmin', 'access'].includes(st.page)) return go('home');
+  if (['company', 'reports', 'tadmin', 'access', 'pimg'].includes(st.page)) return go('home');
   st.page === 'home' ? render() : go(st.page);
 }
 $('tv-btn').addEventListener('click', () => setTeamView(admin));
@@ -1184,6 +1195,7 @@ const POPS = {
   clients: { title: 'Client assets', sub: 'Logos and imagery our clients have given us to use' },
   access: { title: 'Access', sub: 'Who can use the Administration area, and how to change it' },
   tadmin: { title: 'Templates', sub: 'Add and edit the templates and pages everyone builds from' },
+  pimg: { title: 'Product imagery', sub: 'Every product image made for collateral: who made it, for which template, and whether it’s approved to reuse' },
   reports: { title: 'Reports', sub: 'How VisiKit is being used across the company' },
   connectors: { title: 'Connectors', sub: 'What is connected, and whether it is working' },
   shared: { title: 'Shared with you', sub: 'Collateral colleagues have shared, and your access' },
@@ -1195,14 +1207,14 @@ const POPS = {
 };
 // Menu destinations are full pages; only Share and Ask/search are pop-outs.
 st.audience = 'external';
-const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand', 'clients', 'kb', 'reports', 'tadmin', 'access'];
+const ROUTES = ['mine', 'shared', 'library', 'account', 'create', 'company', 'connectors', 'brand', 'clients', 'kb', 'reports', 'tadmin', 'access', 'pimg'];
 function markDock() { $('ai-form').hidden = true; for (const b of document.querySelectorAll('#side [data-nav]')) { const on = b.dataset.nav === st.page && (b.dataset.tab ? st.tab === b.dataset.tab : !document.querySelector(`#side [data-nav="${st.page}"][data-tab="${st.tab}"]`)); if (on) { b.setAttribute('aria-current', 'page'); const g = b.closest('.ngrp'); if (g) setGrp(g.dataset.grp, true); const sc = b.closest('.nsec'); if (sc && sc.querySelector('.nsecb').hidden) setSec(sc.dataset.sec, true, false); } else b.removeAttribute('aria-current'); } if (st.page === 'account') $('chip').setAttribute('aria-current', 'page'); else $('chip').removeAttribute('aria-current'); }
 function go(page, opts = {}) {
   if (!me) return;
   closeChoice(true);
   if (st.pop) closePop();
   if (page === 'home') return goHome();
-  if (['company', 'reports', 'tadmin', 'access'].includes(page) && !admin) page = 'mine';
+  if (['company', 'reports', 'tadmin', 'access', 'pimg'].includes(page) && !admin) page = 'mine';
   if (st.open) closeDocState();
   if (st.page !== page) { st.q = ''; st.tab = 'all'; st.who = ''; }
   if (opts.tab) st.tab = opts.tab;
@@ -1355,6 +1367,7 @@ function refreshPage() {
   else if (P === 'reports') body.replaceChildren(...reportsView());
   else if (P === 'tadmin') body.replaceChildren(...tadminView());
   else if (P === 'access') body.replaceChildren(...accessView());
+  else if (P === 'pimg') body.replaceChildren(...pimgView());
 }
 // Brand guidelines, taken from the Branded Asset Creator design system (README, tokens, logo, photography and icon guidance)
 // and the Brand Guidelines (June 2025) colour sheets. Images are the design system's own files, copied into this app.
@@ -1679,6 +1692,120 @@ function accessView() {
       st.acc.team.length ? h('div', { class: 'acc-team' }, ...st.acc.team.map((id) => h('span', { class: 'pill', text: nm(id) }))) : h('p', { class: 'status', text: 'Nobody else has opened VisiKit yet.' }),
       h('p', { class: 'status', text: 'Everyone who has opened VisiKit without administrator rights. They create, share and edit their own collateral.' })),
     h('div', { class: 'btns' }, h('button', { class: 'pill', id: 'acc-refresh', onclick: () => { st.acc = null; refreshPage(); } }, 'Refresh'))];
+}
+// ======================= PRODUCT IMAGERY (administrators) =======================
+// Product images made for collateral, one record each in prodimg/<id>: the image, who made it, the template or context it
+// was made for, and its review status. Approved images are the ones collateral may reuse. Replacing an image keeps the
+// earlier ones in its history. Source is 'upload' for now; GitHub-built images will arrive with source 'github'.
+const PI_STATUS = { review: ['Waiting for review', 'wait'], approved: ['Approved', 'ok'], changes: ['Changes requested', 'warn'] };
+const PI_TABS = [['', 'All'], ['review', 'Waiting for review'], ['approved', 'Approved'], ['changes', 'Changes requested']];
+const piId = () => `pi-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+async function loadPimg() {
+  st.pi = { ...(st.pi || {}), loading: true };
+  try {
+    const q = await db.collection('prodimg').get();
+    const items = q.docs.map((d) => ({ ...d.data(), id: d.id })).filter((r) => caSrc(r.src)).sort((a, b) => (b.at || 0) - (a.at || 0));
+    await names([...new Set(items.flatMap((r) => [r.by, r.reviewedBy]).filter(Boolean))]).catch(() => {});
+    st.pi = { ...st.pi, items, loading: false, error: false };
+  } catch (e) { console.error(e); st.pi = { ...st.pi, loading: false, error: true }; }
+  if (st.page === 'pimg') refreshPage();
+}
+const piTplName = (key) => (key && st.lib?.get(key)?.name) || '';
+const piFor = (r) => [piTplName(r.template), r.context].filter(Boolean).join(' · ') || 'No template or context given';
+async function piUpload(file) {
+  if (!file || !/^image\//.test(file.type)) throw new Error('not an image');
+  const as = await claude.use('assets'); if (!as) throw new Error('no assets');
+  const r = await as.upload(file); return { src: r.url, type: r.contentType || file.type, size: r.sizeBytes || file.size, file: (file.name || 'image').slice(0, 160) };
+}
+async function piSave(id, patch, msg) {
+  const ref = db.doc(`prodimg/${id}`), cur = (await ref.get()).data() || {};
+  await ref.set({ ...cur, ...patch, updatedAt: Date.now(), updatedBy: me.id });
+  st.pi.msg = msg || null; await loadPimg();
+}
+async function piAdd(form) {
+  const u = st.pi.add, file = form.querySelector('#pi-file').files[0];
+  const name = (u.name || '').trim();
+  if (!name) { u.msg = 'Give the image a name.'; return refreshPage(); }
+  if (!file) { u.msg = 'Choose an image to add.'; return refreshPage(); }
+  u.busy = true; u.msg = null; refreshPage();
+  try {
+    const up = await piUpload(file), id = piId(), now = Date.now();
+    await db.doc(`prodimg/${id}`).set({ name: name.slice(0, 120), template: u.template || '', context: (u.context || '').trim().slice(0, 200), ...up, by: me.id, at: now, status: 'review', source: 'upload', history: [] });
+    st.pi.add = null; st.pi.open = id; st.pi.msg = `Added ${name}. It’s waiting for review.`;
+    await loadPimg();
+  } catch (e) { console.error(e); u.busy = false; u.msg = /not an image/.test(e.message) ? 'Use a PNG, JPG, WebP or GIF image.' : 'The image couldn’t be added. You may not have permission to add files to VisiKit.'; refreshPage(); }
+}
+function piAddForm() {
+  const u = st.pi.add, tpls = st.lib ? [...st.lib.values()].filter((r) => r.kind === 'template' && r.status !== 'retired').sort((a, b) => a.name.localeCompare(b.name)) : [];
+  const f = h('form', { class: 'rcard wide pi-add', id: 'pi-add', onsubmit: (e) => { e.preventDefault(); piAdd(e.currentTarget); } },
+    h('h3', { text: 'Add a product image' }),
+    h('div', { class: 'pi-fields' },
+      h('label', {}, h('span', { text: 'Name' }), h('input', { class: 'field', id: 'pi-name', value: u.name || '', placeholder: 'e.g. Inspection checklist on iPad', oninput: (e) => { u.name = e.target.value; } })),
+      h('label', {}, h('span', { text: 'Template' }), h('select', { class: 'field', id: 'pi-tpl', onchange: (e) => { u.template = e.target.value; } },
+        h('option', { value: '', text: 'None' }), ...tpls.map((t) => h('option', { value: t.key, selected: u.template === t.key, text: `${t.name} (${TYPES[t.type] || t.type})` })))),
+      h('label', {}, h('span', { text: 'Context' }), h('input', { class: 'field', id: 'pi-ctx', value: u.context || '', placeholder: 'What it’s for, e.g. module page for ITPs', oninput: (e) => { u.context = e.target.value; } })),
+      h('label', {}, h('span', { text: 'Image' }), h('input', { type: 'file', id: 'pi-file', accept: 'image/png,image/jpeg,image/webp,image/gif' }))),
+    u.msg ? h('p', { class: 'qfee warn', text: u.msg }) : null,
+    h('div', { class: 'btns' }, h('button', { type: 'submit', class: 'btn sm', id: 'pi-save', disabled: !!u.busy }, u.busy ? 'Adding…' : 'Add image'), h('button', { type: 'button', class: 'pill', onclick: () => { st.pi.add = null; refreshPage(); } }, 'Cancel')));
+  return f;
+}
+// The review panel: the image large, its details (editable), its history, and Approve / Request changes / Replace.
+function piPanel(r) {
+  const e = (st.pi.edit ||= {}), d = e[r.id] ||= { name: r.name, context: r.context || '', note: '' };
+  const [sl, tone] = PI_STATUS[r.status] || PI_STATUS.review, busy = st.pi.busy === r.id;
+  const act = async (fn) => { st.pi.busy = r.id; refreshPage(); try { await fn(); } catch (err) { console.error(err); st.pi.msg = 'That didn’t save. You may not have permission, or the connection dropped. Try again.'; } st.pi.busy = null; refreshPage(); };
+  const replace = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true, id: 'pi-replace', onchange: (ev) => { const file = ev.target.files[0]; if (file) act(async () => { const up = await piUpload(file); await piSave(r.id, { ...up, status: 'review', history: [...(r.history || []), { src: r.src, at: r.updatedAt || r.at, by: r.updatedBy || r.by }].slice(-10) }, 'Image replaced. It’s back to waiting for review.'); }); } });
+  const hist = (r.history || []).filter((x) => caSrc(x.src));
+  return h('section', { class: 'rcard wide pi-panel', id: 'pi-panel', 'data-id': r.id },
+    h('div', { class: 'pi-big' }, h('img', { src: r.src, alt: r.name })),
+    h('div', { class: 'pi-side' },
+      h('div', { class: 'pi-head' }, h('span', { class: `tc-status lamp ${tone}`, id: 'pi-status', text: sl }), h('button', { type: 'button', class: 'pill', 'aria-label': 'Close', onclick: () => { st.pi.open = null; refreshPage(); } }, 'Close')),
+      h('label', {}, h('span', { text: 'Name' }), h('input', { class: 'field', id: 'pi-ename', value: d.name, oninput: (ev) => { d.name = ev.target.value; } })),
+      h('label', {}, h('span', { text: 'Context' }), h('input', { class: 'field', id: 'pi-ectx', value: d.context, oninput: (ev) => { d.context = ev.target.value; } })),
+      h('dl', { class: 'pi-meta' },
+        h('dt', { text: 'Template' }), h('dd', { text: piTplName(r.template) || 'None' }),
+        h('dt', { text: 'Made by' }), h('dd', { text: `${nameOf(r.by)}, ${when(r.at)}` }),
+        h('dt', { text: 'Source' }), h('dd', { text: r.source === 'github' ? 'Built from the product (GitHub)' : 'Uploaded' }),
+        r.reviewedBy ? h('dt', { text: 'Reviewed' }) : null, r.reviewedBy ? h('dd', { text: `${nameOf(r.reviewedBy)}, ${when(r.reviewedAt)}` }) : null),
+      r.status === 'changes' && r.note ? h('p', { class: 'qfee warn', id: 'pi-note-shown', text: `Changes asked for: ${r.note}` }) : null,
+      h('label', {}, h('span', { text: 'Note for changes' }), h('textarea', { class: 'field', id: 'pi-note', rows: 2, placeholder: 'What should change? Needed for Request changes.', oninput: (ev) => { d.note = ev.target.value; } }, d.note)),
+      h('div', { class: 'btns pi-acts' },
+        h('button', { type: 'button', class: 'btn sm', id: 'pi-approve', disabled: busy || r.status === 'approved', onclick: () => act(() => piSave(r.id, { status: 'approved', note: '', reviewedBy: me.id, reviewedAt: Date.now() }, `${r.name} approved. Collateral can reuse it.`)) }, r.status === 'approved' ? 'Approved' : 'Approve'),
+        h('button', { type: 'button', class: 'pill', id: 'pi-changes', disabled: busy, onclick: () => { if (!d.note.trim()) { st.pi.msg = 'Add a note saying what should change.'; return refreshPage(); } act(() => piSave(r.id, { status: 'changes', note: d.note.trim().slice(0, 500), reviewedBy: me.id, reviewedAt: Date.now() }, `Changes requested on ${r.name}.`)); d.note = ''; } }, 'Request changes'),
+        h('button', { type: 'button', class: 'pill', id: 'pi-savedet', disabled: busy, onclick: () => { if (!d.name.trim()) { st.pi.msg = 'Give the image a name.'; return refreshPage(); } if (d.name.trim() === r.name && d.context.trim() === (r.context || '')) { st.pi.msg = 'Nothing has changed.'; return refreshPage(); } act(() => piSave(r.id, { name: d.name.trim().slice(0, 120), context: d.context.trim().slice(0, 200) }, 'Details saved.')); } }, 'Save details'),
+        h('button', { type: 'button', class: 'pill', id: 'pi-replace-btn', disabled: busy, onclick: () => replace.click() }, 'Replace image'), replace),
+      hist.length ? h('div', { class: 'pi-hist' }, h('span', { class: 'status', text: `Earlier versions (${hist.length})` }), h('div', {}, ...hist.slice().reverse().map((x) => h('img', { src: x.src, alt: `Earlier version from ${when(x.at)}`, title: `${nameOf(x.by)}, ${when(x.at)}` })))) : null,
+      h('button', { type: 'button', class: 'linkbtn danger', id: 'pi-delete', disabled: busy, onclick: () => { if (confirm(`Delete ${r.name}? Collateral that already uses it keeps its copy.`)) act(async () => { await db.doc(`prodimg/${r.id}`).delete(); st.pi.open = null; st.pi.msg = `${r.name} deleted.`; await loadPimg(); }); } }, 'Delete image')));
+}
+function pimgView() {
+  st.pi ||= {};
+  if (!st.lib) loadLib().then(refreshPage).catch(() => {});
+  if (!st.pi.items && !st.pi.loading && !st.pi.error) { loadPimg(); return [h('div', { class: 'empty', text: 'Loading…' })]; }
+  if (st.pi.error) return [h('div', { class: 'empty', text: 'Product imagery couldn’t be loaded. Reload and try again.' })];
+  if (!st.pi.items) return [h('div', { class: 'empty', text: 'Loading…' })];
+  st.pi.f ??= '';
+  const items = st.pi.items, q = (st.pi.q || '').toLowerCase();
+  const shown = items.filter((r) => (!st.pi.f || r.status === st.pi.f) && (!q || [r.name, r.context, piTplName(r.template), nameOf(r.by)].join(' ').toLowerCase().includes(q)));
+  const open = items.find((r) => r.id === st.pi.open);
+  const count = (k) => items.filter((r) => !k || r.status === k).length;
+  return [
+    h('div', { class: 'pi-src', id: 'pi-src' }, h('span', { class: 'tc-status lamp wait', text: 'GitHub' }),
+      h('p', {}, h('b', { text: 'Not connected yet. ' }), 'Once it is, VisiKit will build tailored product images from the product’s own parts, and each one lands here waiting for review. Until then, add images by hand.')),
+    h('div', { class: 'tad-bar' },
+      h('div', { class: 'tabs', id: 'pi-tabs' }, ...PI_TABS.map(([k, l]) => h('button', { class: 'tab', 'data-f': k, 'aria-pressed': String(st.pi.f === k), onclick: () => { st.pi.f = k; refreshPage(); } }, `${l} ${count(k)}`))),
+      h('span', { class: 'tb-sp' }),
+      h('input', { class: 'field pi-q', id: 'pi-q', placeholder: 'Search name, template or person', value: st.pi.q || '', oninput: (e) => { st.pi.q = e.target.value; const c = e.target.selectionStart; refreshPage(); const n = $('pi-q'); n?.focus(); n?.setSelectionRange(c, c); } }),
+      h('button', { class: 'btn sm', id: 'pi-new', onclick: () => { st.pi.add = { name: '', template: '', context: '' }; refreshPage(); } }, '+ Add image')),
+    st.pi.msg ? h('p', { class: 'status', id: 'pi-msg', role: 'status', text: st.pi.msg }) : null,
+    st.pi.add ? piAddForm() : null,
+    open ? piPanel(open) : null,
+    shown.length ? h('div', { class: 'tgrid2', id: 'pi-grid' }, ...shown.map((r) => {
+      const [sl, tone] = PI_STATUS[r.status] || PI_STATUS.review;
+      const tags = [h('span', { class: 'pill', text: piFor(r) }), h('span', { class: 'pill', text: `${nameOf(r.by)} · ${when(r.at)}` })];
+      const c = tadCard({ key: r.id, title: r.name, prev: h('img', { class: 'pi-thumb', src: r.src, alt: '' }), status: { text: sl, tone: `lamp ${tone}` }, tags, actions: [], open: () => { st.pi.open = r.id; refreshPage(); $('pi-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+      c.title = 'Review'; if (r.id === st.pi.open) c.classList.add('sel'); return c;
+    })) : h('div', { class: 'empty' }, h('strong', { text: items.length ? 'Nothing matches' : 'No product images yet' }), items.length ? 'Try another filter or search.' : 'Add one with + Add image. Images built from GitHub will appear here too.'),
+  ];
 }
 // ======================= TEMPLATES (administrators) =======================
 // The company library: templates (an ordered list of pages, for External, Internal or both) and pages (one designed page each).
