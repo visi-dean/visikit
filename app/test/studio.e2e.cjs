@@ -133,7 +133,7 @@ function mockRuntime({ uid, people }) {
   await alice.waitForSelector('.card[data-type="pitch_deck"]');
   ok((await alice.textContent('#chip-name')) === 'Alice Ng', 'profile chip shows the Claude account');
   await alice.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
-  ok(true, 'the start-up splash (Visibuild mark, one loading cycle) clears once connected');
+  ok(true, 'the start-up splash (Visibuild mark, looping until ready) clears once connected');
   {
     // A running joke about the person signed in, from the team's social Slack channels, opens the home screen.
     await alice.waitForFunction(() => document.getElementById('headline').textContent.includes('Golden Visi'), null, { timeout: 5000 }).catch(() => {});
