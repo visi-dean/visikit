@@ -225,6 +225,7 @@ function mockRuntime({ uid, people }) {
     const n = async () => (await alice.$$('#ca-list .bcard')).length;
     ok((await alice.textContent('#pagev h1')) === 'Client assets' && await n() === 39 && (await alice.textContent('#ca-list')).includes('BESIX Watpac') && (await alice.textContent('#ca-list')).includes('Design system'), 'Client logos starts with the 39 client logos from the design system');
     ok(!(await alice.$('#ca-list [data-act="rm"]')) && !!(await alice.$('#ca-list [data-act="dl"]')), 'staff can download the shared logos but not remove them');
+    ok(!(await alice.$('#ca-add')) && !(await alice.$('#ca-file')), 'staff can’t add their own logos to the client logo library');
     await alice.click('#ca-region [data-region="UK"]'); await wait(100); const uk = await n();
     await alice.click('#ca-region [data-region="US"]'); await wait(100); const us = await n();
     await alice.click('#ca-region [data-region=""]'); await wait(100);
@@ -252,6 +253,7 @@ function mockRuntime({ uid, people }) {
     await menu(dean, 'mine'); if (!(await dean.isVisible('#side [data-nav="clients"][data-tab="imagery"]'))) await dean.click('.nsec[data-sec="clients"] .nsh'); await dean.click('#side [data-nav="clients"][data-tab="imagery"]'); await dean.waitForSelector('#ca-list .ca-photo');
     ok(!!(await dean.$('#ca-list [data-act="rm"]')), 'administrators can remove what anyone has added');
     await dean.click('#side [data-nav="clients"][data-tab="logos"]'); await dean.waitForSelector('#ca-list .bcard');
+    ok(!!(await dean.$('#ca-add')), 'administrators can still add client logos');
     ok(!(await dean.$('#ca-list [data-act="rm"]')) && !!(await dean.$('#ca-list [data-act="dl"]')), 'logos can only be downloaded, never removed, even by administrators');
     await dean.click('#mark'); await dean.waitForSelector('.card');
     alice.once('dialog', (d) => d.accept()); await alice.click('#ca-list [data-act="rm"]'); await alice.waitForSelector('#ca-list.empty');

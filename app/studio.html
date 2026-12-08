@@ -1520,6 +1520,7 @@ async function caDownload(it, btn) {
 // Add files: each goes to the asset store, then into this person's own record. One write at a time.
 async function caUpload(files) {
   const u = st.ca.up, kind = CA_KIND[st.tab];
+  if (kind === 'logo' && !admin) return;   // only administrators add client logos; the library is curated
   const client = (u.client || '').trim();
   if (!client) { u.msg = 'Enter the client’s name first.'; return refreshPage(); }
   if (!files.length) return;
@@ -1670,7 +1671,7 @@ function clientsView() {
       acts(it))));
   }
   const note = kind === 'logo' ? h('p', { class: 'status', style: 'padding-top:16px', text: 'Logos marked Design system come from the Branded Asset Creator’s Marketing - Client Logos: single-colour Blue Charcoal on a transparent background, made for the customer logo walls. Only use a client’s logo where they have agreed to be named as a customer.' }) : null;
-  return [tabsEl, filt, add, caList(), note].filter(Boolean);
+  return [tabsEl, filt, kind === 'logo' && !admin ? null : add, caList(), note].filter(Boolean);
 }
 // ======================= REPORTS (administrators) =======================
 // Built only from what VisiKit records: documents (via escrow, admin-readable), their template and library-page sources, and AI logs.
