@@ -243,8 +243,12 @@ function mockRuntime({ uid, people }) {
     ok(!(await alice.$('#pg-body .tab:has-text("Other resources")')), 'there is no Other resources tab');
     ok(!(await alice.textContent('#pg-body')).includes('null'), 'no stray text under the list');
     await menu(dean, 'mine'); if (!(await dean.isVisible('#side [data-nav="clients"][data-tab="imagery"]'))) await dean.click('.nsec[data-sec="clients"] .nsh'); await dean.click('#side [data-nav="clients"][data-tab="imagery"]'); await dean.waitForSelector('#ca-list.empty');
-    await dean.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
-    await dean.waitForSelector('#ca-add .ca-hint:has-text("Enter the client")');
+    // With no client typed, each photo goes into a folder named from its file name.
+    await dean.setInputFiles('#ca-file', [{ name: '2Construct - site walk.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') }, { name: 'pinnacl_02.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') }]);
+    await dean.waitForSelector('#ca-list details.ca-folder[data-client="Pinnacl"]', { timeout: 5000 }).catch(() => {});
+    ok(!!(await dean.$('#ca-list details.ca-folder[data-client="2Construct"] .ca-photo img')) && !!(await dean.$('#ca-list details.ca-folder[data-client="Pinnacl"] .ca-photo img')), 'photos dropped together go into one folder per company, named from the file names');
+    for (let i = 0; i < 2; i++) { dean.once('dialog', (d) => d.accept()); await dean.click('#ca-list [data-act="rm"]'); await wait(600); }
+    await dean.waitForSelector('#ca-list.empty');
     await dean.fill('#ca-client', 'Mirvac');
     await dean.setInputFiles('#ca-file', { name: 'site.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
     await dean.waitForSelector('#ca-list .ca-photo img');
@@ -255,6 +259,13 @@ function mockRuntime({ uid, people }) {
     await dean.click('#ca-list [data-act="rm"]'); await dean.waitForSelector('#ca-list.empty');
     ok(store.get('clientup/u_dean').items.length === 0, 'removing an image takes it out of the library');
     ok(!violations.length, 'client assets stay inside the access rules');
+    // Tech stack logos: added by administrators, sorted into stack, direct and indirect competitors.
+    await dean.click('#side [data-nav="clients"][data-tab="stack"]'); await dean.waitForSelector('#ca-list.empty');
+    await dean.selectOption('#ca-group', 'direct');
+    await dean.setInputFiles('#ca-file', { name: 'aconex.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') });
+    await dean.waitForSelector('#ca-list details[data-group="direct"] .bcard', { timeout: 5000 }).catch(() => {});
+    ok((await dean.textContent('#ca-list details[data-group="direct"]').catch(() => '')).includes('Aconex') && !(await dean.$('#ca-region')), 'Tech stack logos are added under where they sit, named from the file');
+    dean.once('dialog', (d) => d.accept()); await dean.click('#ca-list [data-act="rm"]'); await dean.waitForSelector('#ca-list.empty');
     await dean.click('#side [data-nav="clients"][data-tab="logos"]'); await dean.waitForSelector('#ca-list .bcard');
     ok(!(await dean.$('#ca-add')) && !!(await dean.$('#fig-sync')), 'logos are only added through the Figma sync, even for administrators');
     ok(!(await dean.$('#ca-list [data-act="rm"]')) && !!(await dean.$('#ca-list [data-act="dl"]')), 'logos can only be downloaded, never removed, even by administrators');
@@ -955,6 +966,13 @@ function mockRuntime({ uid, people }) {
       ok((await dean.textContent('#p-img')) === 'Replace image', 'a filled slot offers Replace image');
       await dean.click('#p-img-clear'); await dean.waitForSelector('#pg-live .el.imgslot[data-id="slot1"]', { timeout: 5000 }).catch(() => {});
       ok(!!(await dean.$('#pg-live .el.imgslot[data-id="slot1"]')), 'Empty the slot puts the Add image box back');
+      // Double-clicking any text, even one that isn't selected yet, starts editing it.
+      await dean.keyboard.press('Escape'); await wait(200);
+      const tid = await dean.evaluate(() => [...document.querySelectorAll('#pg-live .el[data-type="text"]')].find((n) => { const r = n.getBoundingClientRect(); return r.width > 20 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.el') === n; })?.dataset.id || null);
+      const tsel = tid ? `#pg-live .el[data-id="${tid}"]` : '#pg-live .el';
+      await dean.dblclick(tsel); await wait(300);
+      ok(!!tid && (await dean.getAttribute('#pg-live .el.editing', 'data-id').catch(() => null)) === tid, 'double-clicking text that isn’t selected opens it for editing');
+      await dean.evaluate(() => document.activeElement?.blur()); await wait(300);
       ok((await dean.evaluate(() => fillPlaceholders('[Section number] [Section name] for [client]', { client: 'Acme', tokens: { '[Section number]': '02', '[Section name]': 'The engine room' } }))) === '02 The engine room for Acme', 'a template fills each copy of a reused page with its own text');
     }
     await dean.click('#mark'); await wait(300);
