@@ -169,7 +169,7 @@ a.card{color:inherit;text-decoration:none}
 /* dock */
 .dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 32px));transform:translateX(-50%);background:var(--dock);border-radius:36px;box-shadow:0 0 0 4px var(--ring),0 40px 80px -30px rgba(0,0,0,.35),0 8px 24px -12px rgba(0,0,0,.15);padding:14px;z-index:20;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .dock.away{transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none}
-.home-ask{width:648px;max-width:100%;height:58px;box-shadow:0 12px 30px -22px rgba(31,41,51,.5)}
+.home-ask{width:648px;max-width:100%;height:58px;}.ask.home-ask{background:light-dark(#fff,var(--c90));box-shadow:0 12px 30px -22px rgba(31,41,51,.5)}
 .hrecent{width:648px;max-width:100%;text-align:left;margin-top:4px}
 .hrecent h2{margin:0 0 10px 4px;font:500 13px "Funnel Sans",Inter,sans-serif;color:var(--soft)}
 .hr-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -181,7 +181,7 @@ a.card{color:inherit;text-decoration:none}
 @media(max-width:700px){.hrecent{width:310px}.hr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ask{display:flex;align-items:center;gap:10px;height:52px;border-radius:99px;background:var(--pill);border:1px solid color-mix(in srgb,var(--line),var(--icon) 15%);padding:0 8px 0 18px}
 .ask svg{flex:none;color:var(--soft)}
-.ask-mascot{flex:none;width:48px;height:48px;object-fit:contain;margin:-14px -4px -6px -10px;filter:drop-shadow(0 4px 6px rgba(31,41,51,.18));transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ask-mascot{flex:none;width:34px;height:34px;object-fit:contain;margin:0 -2px 0 -8px;filter:drop-shadow(0 4px 6px rgba(31,41,51,.18));transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .home-ask:focus-within .ask-mascot,.home-ask:hover .ask-mascot{transform:rotate(-6deg) scale(1.08)}
 @media (prefers-reduced-motion:reduce){.ask-mascot{transition:none}}
 .ask input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
@@ -306,6 +306,7 @@ body{padding:0;background:var(--shell)}
 .ngh[aria-expanded=true] .chev{transform:rotate(90deg)}
 .ngi{display:grid;gap:2px;padding:2px 0 4px}
 .nh{font-size:13px;color:var(--soft);padding:16px 10px 6px}
+.nh-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;padding-bottom:2px}.tvbtn.sm{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;padding:0}
 .nsh{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.nsh:hover{color:var(--ink)}.nsh .chev{flex:none;color:var(--icon);transition:transform .15s;margin-right:2px}.nsh[aria-expanded=true] .chev{transform:rotate(90deg)}
 .nhl{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.nhl:hover{color:var(--ink)}.nhl[aria-current=page]{color:var(--ink);font-weight:600}
 .shell>.canvas{grid-column:2;min-height:0;height:auto;border-radius:18px 0 0 0;overflow:auto;display:block;border:1px solid var(--line);border-width:1px 0 0 1px}
@@ -650,7 +651,6 @@ body.doc-mode .tb-center{display:none}
   <div class="topact" id="topact"></div>
   <span class="clwrap"><button class="iconbtn" id="cl-btn" aria-label="What’s new" title="What’s new" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/></svg><i class="cl-dot" id="cl-dot" hidden></i></button><div class="clpop" id="cl-pop" hidden role="dialog" aria-label="What’s new"></div></span>
   <button class="iconbtn" id="theme-btn" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tgl" aria-hidden="true"><svg class="tg-ic tg-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="tg-ic tg-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/></svg><span class="tg-knob"></span></span></button>
-  <button class="iconbtn tvbtn" id="tv-btn" hidden aria-pressed="false" aria-label="Team member view" title="Team member view: see VisiKit as your team does"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.4.1 4.1 1.7 4.7 4.8"/></svg></button>
   <button class="chip" id="chip" hidden><img id="chip-av" alt=""><span id="chip-name"></span></button>
 </header>
 <div class="tvbar" id="tv-bar" role="status" hidden><span>Team member view: this is VisiKit as your team sees it. Administration is hidden.</span><button class="pill" id="tv-exit">Back to admin view</button></div>
@@ -670,7 +670,7 @@ body.doc-mode .tb-center{display:none}
   <div class="ngrp" data-grp="sales"><button class="nv ngh" aria-expanded="false" aria-controls="grp-sales"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Sales and proof</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-sales" hidden><button class="nv sub" data-nav="kb" data-tab="pricing"><span>Core product pricing</span></button><button class="nv sub" data-nav="kb" data-tab="cases"><span>Case studies</span></button><button class="nv sub" data-nav="kb" data-tab="quotes"><span>Global quotes</span></button><button class="nv sub" data-nav="kb" data-tab="projects"><span>Client projects</span></button></div></div>
   <div class="ngrp" data-grp="web"><button class="nv ngh" aria-expanded="false" aria-controls="grp-web"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span>Websites</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="ngi" id="grp-web" hidden><button class="nv sub" data-nav="kb" data-tab="website"><span>Visibuild website</span></button><button class="nv sub" data-nav="kb" data-tab="helpcentre"><span>Help centre</span></button></div></div></div></div>
   <div class="nsec" data-sec="clients"><button class="nh nsh" aria-expanded="false" aria-controls="sec-clients"><span>Client assets</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="nsecb" id="sec-clients" hidden><button class="nv" data-nav="clients" data-tab="logos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h8M8 9h5"/></svg><span>Client logos</span></button><button class="nv" data-nav="clients" data-tab="imagery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span>Client imagery</span></button></div></div>
-  <div id="nav-admin" hidden><div class="nh">Administration</div><button class="nv" data-nav="access"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 7l3 3M14 9l2 2"/></svg><span>Access</span></button><button class="nv" data-nav="tadmin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span>Templates</span></button><button class="nv" data-nav="pimg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Product imagery</span></button><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Company Collateral</span></button><button class="nv" data-nav="reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></button></div>
+  <div id="nav-admin" hidden><div class="nh nh-row"><span>Administration</span><button class="iconbtn tvbtn sm" id="tv-btn" hidden aria-pressed="false" aria-label="Team member view" title="Team member view: see VisiKit as your team does"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.4.1 4.1 1.7 4.7 4.8"/></svg></button></div><button class="nv" data-nav="access"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 7l3 3M14 9l2 2"/></svg><span>Access</span></button><button class="nv" data-nav="tadmin"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span>Templates</span></button><button class="nv" data-nav="pimg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Product imagery</span></button><button class="nv" data-nav="company"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Company Collateral</span></button><button class="nv" data-nav="reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></button></div>
 </nav>
 <main class="canvas" id="canvas">
   <section class="stage" id="home">
@@ -684,7 +684,7 @@ body.doc-mode .tb-center{display:none}
       </div>
       <div id="home-aud" class="home-aud"></div>
       <form class="ask home-ask" id="ask" autocomplete="off">
-    <img class="ask-mascot" id="ask-mascot" alt="" width="48" height="48" hidden>
+    <img class="ask-mascot" id="ask-mascot" alt="" width="34" height="34" hidden>
     <input id="prompt" placeholder="Describe what you need, or search your collateral" aria-label="Ask AI or search">
     <button class="go" id="go" type="submit" aria-label="Send" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   </form>
@@ -755,8 +755,30 @@ async function newDocKey() { const k = await S.generateKey({ name: 'AES-GCM', le
 async function wrapFor(pubJwk, rawB64) { const pub = await S.importKey('jwk', pubJwk, RSA, false, ['encrypt']); return b64(await S.encrypt(RSA, pub, unb64(rawB64))); }
 
 // Vin and Vee, the VisiKit characters: one greets you in the Home prompt, picked at random on each visit.
-const MASCOTS = ['/_blob/a7bb932a2262318115d9398530adf237', '/_blob/b6fddd465f687ac2e11bc7c5438b2dc0', '/_blob/d8d9a97e3076f37fb4810cfc1ecf3945', '/_blob/478816bb9e72c9291438a9af98524d2b', '/_blob/c331ed63adffb0c1d460d2e2332f8803', '/_blob/ab196938a2da63d36b48a8c575e6bbeb'];
-{ const m = document.getElementById('ask-mascot'); if (m) { m.onload = () => { m.hidden = false; }; m.onerror = () => { m.hidden = true; }; m.src = MASCOTS[Math.floor(Math.random() * MASCOTS.length)]; } }
+// Vin is the fluffy one, Vee the block-built one.
+const MASCOTS = [['Vin', '/_blob/a7bb932a2262318115d9398530adf237'], ['Vin', '/_blob/b6fddd465f687ac2e11bc7c5438b2dc0'], ['Vin', '/_blob/d8d9a97e3076f37fb4810cfc1ecf3945'], ['Vee', '/_blob/478816bb9e72c9291438a9af98524d2b'], ['Vee', '/_blob/c331ed63adffb0c1d460d2e2332f8803'], ['Vee', '/_blob/ab196938a2da63d36b48a8c575e6bbeb']];
+{ const m = document.getElementById('ask-mascot'), [who, src] = MASCOTS[Math.floor(Math.random() * MASCOTS.length)];
+  if (m) { m.onload = () => { m.hidden = false; }; m.onerror = () => { m.hidden = true; }; m.src = src; m.title = `Hi, I’m ${who}`; m.dataset.name = who; }
+  const pr = document.getElementById('prompt'); if (pr) { pr.placeholder = `Ask ${who}: describe what you need, or search your collateral`; pr.setAttribute('aria-label', `Ask ${who} (AI) or search`); }
+  // The placeholder suits the person: their name, the time of day, what they worked on last, and the audience switch.
+  // It moves to a new suggestion every few seconds while the prompt is empty and not in use.
+  let i = 0;
+  const hints = () => {
+    if (typeof me === 'undefined' || !me?.id) return [];
+    const first = (me.name || '').trim().split(/\s+/)[0], hr = new Date().getHours();
+    const hi = `${hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'}${first ? `, ${first}` : ''}`;
+    const live = [...st.mine.values()].filter((x) => x.content && x.rec && !x.rec.deletedAt).sort((a, b) => b.rec.updatedAt - a.rec.updatedAt);
+    const last = live[0]?.content, client = live.map((x) => x.content.client).find(Boolean);
+    const out = [`${hi}. Ask ${who} for a pitch deck, proposal or one-pager`];
+    if (st.audience === 'internal') out.push(`Ask ${who} for an internal deck, like the next State of the ship`);
+    if (client) out.push(`Ask ${who} for a one-pager for ${client}`);
+    if (last?.title) out.push(`Search “${last.title.slice(0, 40)}”, or ask ${who} for something new`);
+    out.push(admin ? `Ask ${who} which templates the team uses most` : `Ask ${who} to find a case study for your next pitch`);
+    out.push(`Ask ${who}: describe what you need, or search your collateral`);
+    return out;
+  };
+  const tick = () => { if (!pr || pr.value || document.activeElement === pr || document.getElementById('home')?.hidden) return; const hs = hints(); if (hs.length) pr.placeholder = hs[i++ % hs.length]; };
+  setTimeout(tick, 1500); setInterval(tick, 5000); }
 const st = { pop: null, open: null, mine: new Map(), shared: new Map(), company: null, keys: new Map(), names: {}, grants: new Map(), pending: false, q: '', tab: 'all', ctype: 'pitch_deck', ai: null, page: 'home', layout: (() => { try { return localStorage.getItem('vcs.layout') || 'grid'; } catch { return 'grid'; } })() };
 let db, user, me, priv, admin = false, realAdmin = false, canWrite = true, sampler = null, install = null, mcp = null;
 const subs = new Map();
