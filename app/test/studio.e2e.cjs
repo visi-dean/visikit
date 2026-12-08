@@ -740,6 +740,15 @@ function mockRuntime({ uid, people }) {
     await dean.selectOption('#rf-type', ''); await dean.selectOption('#rf-user', '');
   }
   {
+    // Internal documents: internal library pages first, external ones folded into one collapsed External pages group.
+    await menu(dean, 'create'); await dean.click('#aud-create [data-aud="internal"]'); await dean.waitForSelector('#c-title');
+    await dean.fill('#c-title', 'Internal update'); await dean.click('#c-go'); await dean.waitForSelector('#ed-lib details.lgroup');
+    const ext = await dean.evaluate(() => { const d = document.querySelector('#ed-lib details.ext'); return { ext: !!d, open: !!d?.open, n: d?.querySelectorAll('.libpg').length || 0, label: d?.querySelector('summary')?.textContent || '', others: document.querySelectorAll('#ed-lib details.lgroup:not(.ext):not(.inuse)').length }; });
+    ok(ext.ext && !ext.open && ext.n > 0 && ext.label.startsWith('External pages') && ext.others === 0 && (await dean.isVisible('#ed-lib-noint')), 'in an internal document, external library pages sit in a collapsed External pages group');
+    await menu(dean, 'create'); await dean.click('#aud-create [data-aud="external"]'); await dean.waitForSelector('#c-client');
+    await dean.click('#mark'); await dean.waitForSelector('.card');
+  }
+  {
     // Client logos: a Figma status and sync button next to the tabs. New Figma frames → Needs sync; syncing adds them as SVG logos.
     await dean.route('https://www.figma.com/api/mcp/asset/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40" viewBox="0 0 90 40"><rect width="90" height="40" fill="#F5F5F5"/><path d="M-300 -300H900V900H-300Z" fill="white"/><path d="M10 10H80V30H10Z" fill="black"/></svg>' }));
     await menu(dean, 'clients'); await dean.waitForSelector('#fig-status');

@@ -2669,7 +2669,11 @@ function paintLib() {
   // Grouped by section, all collapsed until opened (open state kept while you work). Pages already in the document move
   // out of their section into an "In use" group at the bottom, greyed out; a section with nothing left disappears.
   const used = new Set(livePages(st.draft).map((p) => p.source?.key).filter(Boolean)), free = pgs.filter((r) => !used.has(r.key)), inUse = pgs.filter((r) => used.has(r.key));
-  const cats = [...new Set(free.map((r) => r.category))];
+  // In an internal document, internal pages come first; external pages sit in one collapsed External pages group.
+  const internal = st.draft.meta?.audience === 'internal' && !st.draft.meta?.libEdit;
+  const isExt = (r) => internal && !pageAud(r).includes('internal');
+  const own = free.filter((r) => !isExt(r)), ext = free.filter(isExt);
+  const cats = [...new Set(own.map((r) => r.category))];
   ed.libOpen = ed.libOpen || new Set();
   const word = st.draft.type === 'pitch_deck' ? 'deck' : 'document';
   const card = (r) => { const on = used.has(r.key); return h('div', { class: `libpg${on ? ' used' : ''}`, 'data-lib': r.key, draggable: String(!full), title: on ? `Already in this ${word}` : '',
@@ -2678,7 +2682,9 @@ function paintLib() {
   const group = (key, title, rows, extra = '') => h('details', { class: `lgroup${extra}`, 'data-cat': key, open: ed.libOpen.has(key) || undefined, ontoggle: (e) => { if (e.target.open) ed.libOpen.add(key); else ed.libOpen.delete(key); } },
     h('summary', {}, h('span', { text: title })), h('div', { class: 'lgroup-b' }, ...rows.map(card)));
   $('ed-lib').replaceChildren(h('p', { class: 'status', style: 'margin:0', text: full ? `A ${TYPES[st.draft.type].toLowerCase()} has ${max} page.` : `Pages for ${REGIONS[reg]?.label || reg}. Open a section, then click Insert or drag a page into the page list.` }),
-    ...cats.map((c) => group(c, c, free.filter((r) => r.category === c))),
+    internal && !own.length ? h('p', { class: 'status', id: 'ed-lib-noint', style: 'margin:0', text: 'No internal pages for this type yet. External pages are below.' }) : null,
+    ...cats.map((c) => group(c, c, own.filter((r) => r.category === c))),
+    ext.length ? group('\u0000ext', `External pages (${ext.length})`, ext, ' ext') : null,
     inUse.length ? group('\u0000inuse', 'In use', inUse, ' inuse') : null);
 }
 // ======================= AI CHAT =======================
@@ -3241,6 +3247,8 @@ function freshenLib() { if (st.lib && Date.now() - (st.libAt || 0) >= LIB_FRESH)
 const LIB_REGIONS = ['AU', 'UK', 'US'];
 const inRegion = (r, reg) => !reg || !(r.regions || []).length || r.regions.includes(reg);
 const libPages = (type, reg = st.region) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'page' && r.type === type && r.status === 'published' && inRegion(r, reg));
+// Who a library page is for: its own audience if set, otherwise the audiences of the templates it's in; external by default.
+const pageAud = (r) => { if (r?.audience) return [].concat(r.audience); const a = new Set(); for (const t of st.lib?.values() || []) if (t.kind === 'template' && t.status !== 'retired' && t.pages?.includes(r.key)) tplAud(t).forEach((x) => a.add(x)); return a.size ? [...a] : ['external']; };
 const libTemplates = (type, reg = st.region) => [...(st.lib?.values() || [])].filter((r) => r.kind === 'template' && (!type || r.type === type) && r.status === 'published' && inRegion(r, reg));
 const libPage = (key) => { const r = st.lib?.get(key); return r?.kind === 'page' ? r : null; };
 function fillPlaceholders(t, v) {
