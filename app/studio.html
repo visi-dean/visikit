@@ -400,6 +400,15 @@ button.bswatch{display:block;width:100%;border:0;border-bottom:1px solid var(--l
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:14px}
 .rcard{border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}.rcard.wide{grid-column:1/-1}
 .rcard h3{margin:0 0 12px;font-size:15px}
+.rlay{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}.rlay>.rmain{min-width:0}
+.rside{display:grid;gap:14px;position:sticky;top:12px}
+@media (max-width:980px){.rlay{grid-template-columns:minmax(0,1fr)}.rside{position:static;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}}
+.rtop{list-style:none;margin:0;padding:0;display:grid}
+.rtop li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.rtop li:last-child{border-bottom:0}
+.rtop .rn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--ink)}
+.rtop li:first-child .rn{background:light-dark(var(--midgreen),var(--green));border-color:transparent;color:var(--charcoal,#1d1d1b)}
+.rtop .rk{display:grid;min-width:0}.rtop .rk b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtop .rk small{font-size:12px;color:var(--soft)}
+.rtop .rv{font:400 22px/1 "Karelia","Funnel Sans",sans-serif;font-variant-numeric:tabular-nums}
 .rbars{display:grid;gap:8px}
 .rbar{display:grid;grid-template-columns:minmax(0,40%) 1fr auto;gap:10px;align-items:center;font-size:13.5px}
 .rbar .rk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -475,6 +484,7 @@ body.doc-mode .tb-center{display:none}
 .pi-acts{flex-wrap:wrap}.pi-hist{display:grid;gap:6px}.pi-hist>div{display:flex;gap:6px;flex-wrap:wrap}.pi-hist img{width:64px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 .linkbtn.danger{color:#B42318;justify-self:start;border:0;background:none;padding:0;font-size:13px;text-decoration:underline;cursor:pointer}
 .tcard2.sel{box-shadow:0 0 0 2px var(--focus)}
+.ca-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 0 18px}.fig-sync{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fig-sync .tc-status{position:static}
 .tgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
 .tcard2{border:1px solid var(--line);border-radius:18px;overflow:visible;background:var(--canvas);display:grid;align-content:start;transition:box-shadow .2s}
 .tcard2:hover{box-shadow:0 14px 30px -20px rgba(31,41,51,.45)}
@@ -1538,11 +1548,87 @@ async function caRemove(it) {
   } catch (e) { console.error(e); alert('That couldn’t be removed. Only the person who added it, or an administrator, can remove it.'); }
   await loadClientAssets();
 }
+// ----- Client logos from Figma -----
+// The Client Logos Figma file holds one frame per logo, grouped in sections (General Contractors, Trade Partners, Clients).
+// clientsync/figma remembers which Figma frame became which library logo (known), and the last check and sync.
+// Check: list the frames through the viewer's Figma connector; any frame not in known means the library needs a sync.
+// Sync (administrators): export each new frame as SVG, tidy it, store it, and add it to the client logo library.
+const FIG = { file: 'ozKfXqQJ9z19Pg56FLyqMC', page: '0:1' };
+const figText = (r) => { const p = r?.payload; if (typeof p === 'string') return p; if (p?.text) return p.text; if (Array.isArray(p?.content)) return p.content.map((c) => c.text || '').join('\n'); return p ? JSON.stringify(p) : ''; };
+function figFrames(xml) {
+  const doc = new DOMParser().parseFromString(xml.slice(xml.indexOf('<'), xml.lastIndexOf('>') + 1), 'text/xml');
+  return [...doc.querySelectorAll('section > frame')].map((f) => ({ id: f.getAttribute('id'), name: (f.getAttribute('name') || '').trim(), group: f.parentElement.getAttribute('name') || '' })).filter((f) => /^\d+:\d+$/.test(f.id));
+}
+async function figLoadState() { try { const d = await db.doc('clientsync/figma').get(); st.fig = { ...(st.fig || {}), doc: d.exists ? d.data() : { known: {} } }; } catch { st.fig = { ...(st.fig || {}), doc: { known: {} } }; } }
+async function figCheck(quiet) {
+  const f = (st.fig ||= {}); if (f.busy) return; f.busy = 'Checking Figma…'; f.err = null; if (!quiet) refreshPage();
+  try {
+    if (!f.doc) await figLoadState();
+    const m = mcp || await claude.use('mcp'); if (!m) throw new Error('nomcp');
+    const frames = figFrames(figText(await m.callTool('Figma', 'get_metadata', { fileKey: FIG.file, nodeId: FIG.page })));
+    if (!frames.length) throw new Error('noframes');
+    const known = f.doc.known || {};
+    f.frames = frames; f.fresh = frames.filter((x) => !known[x.id]); f.checkedAt = Date.now();
+    if (admin) { const last = { at: f.checkedAt, total: frames.length, newIds: f.fresh.map((x) => x.id) }; try { await db.doc('clientsync/figma').set({ ...f.doc, lastCheck: last }); f.doc.lastCheck = last; } catch {} }
+  } catch (e) { console.error(e); f.err = e.message === 'nomcp' || /not.?connected|server/i.test(e.code || e.message || '') ? 'Connect Figma in your Claude connectors to check for new logos.' : 'Figma couldn’t be checked just now. Try again.'; }
+  f.busy = null; if (st.page === 'clients') refreshPage();
+}
+// Remove Figma's grey canvas and the section's background, which the frame export includes.
+function figTidySvg(text) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml'), svg = doc.documentElement;
+  if (svg.nodeName !== 'svg' || doc.querySelector('parsererror')) throw new Error('not svg');
+  const W = +svg.getAttribute('width') || 0, H = +svg.getAttribute('height') || 0, lim = Math.max(W, H) + 50;
+  for (const r of [...svg.querySelectorAll(':scope > rect')]) if (/^#f5f5f5$/i.test(r.getAttribute('fill') || '')) r.remove();
+  for (const pth of [...svg.querySelectorAll('path')]) { const n = (pth.getAttribute('d') || '').match(/-?\d+\.?\d*/g)?.map(Number) || []; if (n.length && (Math.min(...n) < -50 || Math.max(...n) > lim)) pth.remove(); }
+  for (const el of [...svg.querySelectorAll('script,foreignObject')]) el.remove();
+  return new XMLSerializer().serializeToString(svg);
+}
+async function figExport(m, id) {
+  const raw = figText(await m.callTool('Figma', 'download_assets', { fileKey: FIG.file, nodeId: id, defaultFormat: 'svg' }));
+  const url = raw.match(/https:\/\/www\.figma\.com\/api\/mcp\/asset\/[A-Za-z0-9-]+\.svg/)?.[0];
+  if (url) { try { const t = await (await fetch(url)).text(); return new Blob([figTidySvg(t)], { type: 'image/svg+xml' }); } catch (e) { console.warn('svg fetch', e); } }
+  // Fallback when the SVG link can't be fetched from here: a PNG render of the frame.
+  const shot = figText(await m.callTool('Figma', 'get_screenshot', { fileKey: FIG.file, nodeId: id, enableBase64Response: true }));
+  const b64 = shot.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/)?.[1] || shot.match(/"(?:base64|data)"\s*:\s*"([A-Za-z0-9+/=]{200,})"/)?.[1];
+  if (!b64) throw new Error('no export');
+  return new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/png' });
+}
+async function figSync() {
+  const f = st.fig; if (!admin || !f?.fresh?.length || f.busy) return;
+  const m = mcp || await claude.use('mcp'), as = await claude.use('assets');
+  if (!m || !as) { f.err = 'Figma or file storage isn’t available here.'; return refreshPage(); }
+  const known = { ...(f.doc.known || {}) }, done = [], failed = [];
+  for (const [i, fr] of f.fresh.entries()) {
+    f.busy = `Adding ${fr.name} (${i + 1} of ${f.fresh.length})…`; refreshPage();
+    try {
+      const blob = await figExport(m, fr.id), svg = blob.type === 'image/svg+xml', slug = slug_(fr.name) || fr.id.replace(':', '-');
+      const up = await as.upload(new File([blob], `${slug}.${svg ? 'svg' : 'png'}`, { type: blob.type }));
+      const key = `fg-${slug}`;
+      await db.doc(`clientlib/${key}`).set({ at: Date.now(), client: fr.name.slice(0, 120), file: `${slug}.${svg ? 'svg' : 'png'}`, kind: 'logo', name: `${fr.name} logo`.slice(0, 160), order: 200 + i, regions: [], source: 'Figma', figmaNode: fr.id, src: up.url, type: blob.type, use: `From the Client Logos Figma file (${fr.group}).${svg ? ' SVG, so it scales to any size.' : ' PNG: the SVG couldn’t be fetched here.'}` });
+      known[fr.id] = key; done.push(fr.name);
+    } catch (e) { console.error(e); failed.push(fr.name); }
+  }
+  const doc = { ...f.doc, known, lastSync: { at: Date.now(), by: me.id, added: done.length } };
+  try { await db.doc('clientsync/figma').set(doc); f.doc = doc; } catch (e) { console.error(e); }
+  f.busy = null; f.msg = `${done.length ? `Added ${done.join(', ')}.` : ''}${failed.length ? ` Couldn’t add ${failed.join(', ')}.` : ''}`.trim();
+  await loadClientAssets(); await figCheck(true);
+}
+const slug_ = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+function figBar() {
+  const f = (st.fig ||= {});
+  if (!f.doc && !f.loading) { f.loading = true; figLoadState().then(() => { f.loading = false; if (!f.checkedAt) figCheck(true); else refreshPage(); }); }
+  const n = f.fresh?.length || 0, last = f.doc?.lastSync;
+  const [label, tone] = f.busy ? [f.busy, 'wait'] : f.err ? [f.err, 'warn'] : !f.checkedAt ? ['Checking Figma…', 'wait'] : n ? [`Needs sync: ${n} new logo${n === 1 ? '' : 's'} in Figma`, 'warn'] : ['Up to date with Figma', ''];
+  return h('div', { class: 'fig-sync', id: 'fig-sync' },
+    h('span', { class: `tc-status lamp ${tone}`, id: 'fig-status', title: f.checkedAt ? `Checked ${when(f.checkedAt)}${last ? `. Last synced ${when(last.at)}` : ''}` : '', text: label }),
+    admin ? h('button', { class: 'btn sm', id: 'fig-btn', disabled: !!f.busy, onclick: () => (n ? figSync() : figCheck()) }, n ? `Sync ${n} from Figma` : 'Check Figma') : null,
+    f.msg ? h('span', { class: 'status', id: 'fig-msg', text: f.msg }) : null);
+}
 function clientsView() {
   if (!TABS_C.some(([k]) => k === st.tab)) st.tab = 'logos';
   const ca = st.ca || {}, u = (st.ca ||= {}).up ||= { client: '', region: '', busy: null, msg: null };
   const kind = CA_KIND[st.tab], word = { logo: 'logos', image: 'images', file: 'files' }[kind];
-  const tabsEl = h('div', { class: 'tabs', style: 'padding:0 0 18px' }, ...TABS_C.map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; u.msg = null; refreshPage(); markDock(); } }, l)));
+  const tabsEl = h('div', { class: 'ca-top' }, h('div', { class: 'tabs' }, ...TABS_C.map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; u.msg = null; refreshPage(); markDock(); } }, l))), st.tab === 'logos' ? figBar() : null);
   const reg = st.caReg || '';
   const filt = h('div', { class: 'ca-bar' },
     h('input', { class: 'field', id: 'ca-q', type: 'search', placeholder: 'Search by client', 'aria-label': 'Search by client', value: st.q || '', oninput: (e) => { st.q = e.target.value; const el = $('ca-list'); if (el) el.replaceWith(caList()); } }),
@@ -1642,7 +1728,16 @@ function reportsView() {
     return h('tr', {}, h('td', { text: nameOf(u) }), h('td', { class: 'n', text: String(mine.length) }), ...Object.keys(TYPES).map((t) => h('td', { class: 'n', text: String(mine.filter((x) => typeOf(x) === t).length) })), h('td', { class: 'n', text: String(aiBy(u)) }), h('td', { text: last ? when(last) : '' }));
   });
   const card = (title, body, wide) => h('section', { class: `rcard${wide ? ' wide' : ''}` }, h('h3', { text: title }), body);
-  return [filters,
+  // Top 5 leaderboards beside the charts: people by documents created (AI requests break ties), templates by documents started.
+  const top = (id, rows, empty) => rows.length ? h('ol', { class: 'rtop', id }, ...rows.slice(0, 5).map(([k, v, note], i) => h('li', { title: `${k}: ${v}` }, h('span', { class: 'rn', text: String(i + 1) }), h('span', { class: 'rk' }, h('b', { text: k }), note ? h('small', { text: note }) : null), h('span', { class: 'rv', text: String(v) })))) : h('p', { class: 'status', id, text: empty });
+  const docsN = (n) => (n === 1 ? '1 document' : `${n} documents`);
+  const topUsers = [...new Set([...people.map(([u]) => u), ...ai.map((a) => a.uid)])].map((u) => [u, docs.filter((x) => x.owner === u).length, aiBy(u)])
+    .sort((a, b) => b[1] - a[1] || b[2] - a[2] || nameOf(a[0]).localeCompare(nameOf(b[0]))).map(([u, n, a]) => [nameOf(u), n, `${docsN(n)} · ${a} AI request${a === 1 ? '' : 's'}`]);
+  const topTpls = count(docs, (x) => x.content?.meta?.template?.key).map(([k, v]) => { const who = new Set(docs.filter((x) => x.content?.meta?.template?.key === k).map((x) => x.owner)).size; return [libName(k), v, `${docsN(v)} · ${who} ${who === 1 ? 'person' : 'people'}`]; });
+  const side = h('aside', { class: 'rside', 'aria-label': 'Top users and templates' },
+    card('Top users', top('rtop-users', topUsers, 'Nobody has created anything in this range.')),
+    card('Top templates', top('rtop-tpls', topTpls, 'No documents started from a template in this range.')));
+  return [filters, h('div', { class: 'rlay' }, h('div', { class: 'rmain' },
     h('div', { class: 'rtiles' }, tile(docs.length, 'Documents created'), tile(creators, 'People creating'), tile(docs.length ? `${Math.round((fromTpl / docs.length) * 100)}%` : '–', 'Started from a template', `${fromTpl} of ${docs.length}`), tile(ai.length, 'AI requests', `${aiMade} turned into a document`)),
     h('div', { class: 'rgrid' },
       card(`Created per ${weekly ? 'week' : 'month'}`, docs.length ? trend : h('p', { class: 'status', text: 'Nothing created in this range.' }), true),
@@ -1651,7 +1746,7 @@ function reportsView() {
       card('Most-used library pages', bars(pagesUsed, 'No library pages used in this range.')),
       card('AI task categories', bars(count(ai.filter((a) => a.type), (a) => TYPES[a.type]), 'No AI requests in this range.')),
       card('By employee', peopleRows.length ? h('div', { class: 'rtable' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Person' }), h('th', { class: 'n', text: 'Created' }), ...Object.values(TYPES_PL).map((l) => h('th', { class: 'n', text: l })), h('th', { class: 'n', text: 'AI requests' }), h('th', { text: 'Last active' }))), h('tbody', {}, ...peopleRows))) : h('p', { class: 'status', text: 'No activity in this range.' }), true),
-      card('Not tracked yet', h('ul', { class: 'rlist' }, ...[['Exports', 'counted once PDF and PowerPoint export is built (Stage 8)'], ['Uploads', 'counted once image and logo uploads are built'], ['Duplication and reuse', 'counted once duplicating a document is built']].map(([a, b]) => h('li', {}, h('strong', { text: a }), ` ${b}`))), true)),
+      card('Not tracked yet', h('ul', { class: 'rlist' }, ...[['Exports', 'counted once PDF and PowerPoint export is built (Stage 8)'], ['Uploads', 'counted once image and logo uploads are built'], ['Duplication and reuse', 'counted once duplicating a document is built']].map(([a, b]) => h('li', {}, h('strong', { text: a }), ` ${b}`))), true))), side),
     h('p', { class: 'status', style: 'padding-top:14px', text: `Updated ${when(st.rep.at)}. Counts cover documents that still exist, including the archive. Individual edits are not tracked.` })];
 }
 // ======================= ACCESS (administrators) =======================

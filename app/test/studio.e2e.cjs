@@ -99,6 +99,9 @@ function mockRuntime({ uid, people }) {
     // Slack: Alice has a running joke in #off-topic; nobody else does.
     if (server === 'Slack' && tool === 'slack_read_user_profile') { granted.add(server); return { payload: { result: `${people[uid].name} (x)\nVisibuild\nTitle\nsomeone@example.com\n` } }; }
     if (server === 'Slack' && tool === 'slack_search_public') { granted.add(server); window.__slackCalls = (window.__slackCalls || 0) + 1; return { payload: { results: uid === 'u_alice' ? '1. #off-topic - Pete Hill (ID: U1): Alice Ng still has the Golden Visi, nobody can prove otherwise' : '' } }; }
+    // Figma: the Client Logos file has two logo frames, in one section.
+    if (server === 'Figma' && tool === 'get_metadata') return { payload: '<canvas id="0:1" name="Client Logos"><section id="5:1" name="General Contractors"><frame id="9:1" name="Acme Build" x="0" y="0" width="90" height="40" /><frame id="9:2" name="Zed Group" x="0" y="0" width="90" height="40"><vector id="9:3" name="Vector" /></frame></section></canvas>' };
+    if (server === 'Figma' && tool === 'download_assets') return { payload: '{"export":{"url":"https://www.figma.com/api/mcp/asset/abc-1.svg","format":"svg"}}' };
     throw { code: 'not_in_manifest', message: 'no' };
   } };
   const permissions = { state: async (n) => (granted.has(String(n).replace('mcp:', '')) ? 'granted' : 'prompt'), request: async () => ({}), manage: async () => {} };
@@ -726,11 +729,25 @@ function mockRuntime({ uid, people }) {
     const created = +(await dean.textContent('#pg-body .rtile strong')), tiles = await dean.$$eval('#pg-body .rcard h3', (e) => e.map((x) => x.textContent));
     ok(!(await dean.textContent('#pg-body')).includes('Can’t be read'), 'admin can still read every document after an owner unshares and re-keys it');
     ok(created >= 3 && ['By collateral type', 'Most-used templates', 'Most-used library pages', 'AI task categories', 'By employee', 'Not tracked yet'].every((n) => tiles.includes(n)) && (await dean.textContent('#pg-body .rtable')).includes('Alice Ng'), 'admin Reports show documents, types, templates, library pages, AI use and people');
+    const tu = await dean.$$eval('#rtop-users li .rk b', (e) => e.map((x) => x.textContent)), tt = await dean.$$('#rtop-tpls li');
+    ok(tu.length >= 1 && tu.length <= 5 && tu.includes('Alice Ng') && tt.length >= 1 && tt.length <= 5 && !!(await dean.$('.rlay > .rside #rtop-users')), 'Reports show a top 5 users and top 5 templates on the right');
     await dean.selectOption('#rf-type', 'one_pager'); await wait(100);
     const onlyOp = +(await dean.textContent('#pg-body .rtile strong'));
     await dean.selectOption('#rf-user', { label: 'Alice Ng' }); await wait(100);
     ok(onlyOp < created && (await dean.$$('#pg-body .rtable tbody tr')).length <= 1, 'Reports filter by collateral type and person');
     await dean.selectOption('#rf-type', ''); await dean.selectOption('#rf-user', '');
+  }
+  {
+    // Client logos: a Figma status and sync button next to the tabs. New Figma frames → Needs sync; syncing adds them as SVG logos.
+    await dean.route('https://www.figma.com/api/mcp/asset/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40" viewBox="0 0 90 40"><rect width="90" height="40" fill="#F5F5F5"/><path d="M-300 -300H900V900H-300Z" fill="white"/><path d="M10 10H80V30H10Z" fill="black"/></svg>' }));
+    await menu(dean, 'clients'); await dean.waitForSelector('#fig-status');
+    await dean.waitForFunction(() => /Needs sync/.test(document.getElementById('fig-status')?.textContent || ''), null, { timeout: 8000 });
+    ok((await dean.textContent('#fig-status')) === 'Needs sync: 2 new logos in Figma' && (await dean.textContent('#fig-btn')) === 'Sync 2 from Figma', 'Client logos shows a Figma status next to the tabs: needs sync when Figma has logos the library lacks');
+    await dean.click('#fig-btn');
+    await dean.waitForFunction(() => document.getElementById('fig-status')?.textContent === 'Up to date with Figma', null, { timeout: 10000 });
+    const added = await dean.textContent('#ca-list');
+    ok(added.includes('Acme Build') && added.includes('Zed Group') && (await dean.textContent('#fig-msg')).includes('Added Acme Build, Zed Group') && (await dean.textContent('#fig-btn')) === 'Check Figma', 'syncing adds the new logos and the status turns up to date');
+    ok((await dean.evaluate(() => window.__lastUpload)) === 'zed-group.svg', 'synced logos are stored as SVG files');
   }
   {
     // Product imagery (admin): add an image, request changes with a note, approve it, filter by status.
