@@ -477,6 +477,8 @@ body.doc-mode .tb-center{display:none}
 .tgroup[open]>summary::before{transform:rotate(45deg)}
 .tgroup>summary .gcount{font:600 12px "Funnel Sans",sans-serif;color:var(--soft);background:var(--card);border-radius:99px;padding:2px 8px}
 .tgroup>.tgrid2{padding:14px 0 18px}
+.tsecs{display:grid;gap:22px;padding:14px 0 22px}.tsub{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--ink)}.tsub .gcount{font:600 12px "Funnel Sans",sans-serif;color:var(--soft);background:var(--card);border-radius:99px;padding:2px 8px}
+.tc-used{font-size:12px;color:var(--soft);flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc-status.int{background:var(--charcoal);color:#fff}
 .pi-src{display:flex;gap:12px;align-items:center;padding:12px 16px;border:1px dashed var(--line);border-radius:14px;margin-bottom:16px;font-size:13.5px;color:var(--soft)}.pi-src p{margin:0}.pi-src b{color:var(--ink)}.pi-src .tc-status{position:static;flex:none}
 .pi-q{max-width:260px}.pi-thumb{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
 .pi-add,.pi-panel{margin-bottom:18px}.pi-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
@@ -760,9 +762,9 @@ const MASCOTS = [['Vin', '/_blob/a7bb932a2262318115d9398530adf237'], ['Vin', '/_
 const [MASCOT, MASCOT_SRC] = MASCOTS[Math.floor(Math.random() * MASCOTS.length)], MASCOT_RIVAL = MASCOT === 'Vin' ? 'Vee' : 'Vin';
 { const m = document.getElementById('ask-mascot');
   if (m) { m.onload = () => { m.hidden = false; }; m.onerror = () => { m.hidden = true; }; m.src = MASCOT_SRC; m.title = `Hi, I’m ${MASCOT}`; m.dataset.name = MASCOT; }
-  const pr = document.getElementById('prompt'); if (pr) { pr.placeholder = `${MASCOT}: go on, type something. I dare you.`; pr.setAttribute('aria-label', `Ask ${MASCOT} (AI) or search`); }
+  const pr = document.getElementById('prompt'); if (pr) { pr.placeholder = 'Go on, type something. I dare you.'; pr.setAttribute('aria-label', `Ask ${MASCOT} (AI) or search`); }
   // The placeholder is the character talking trash: lines written from the same public Slack banter as the opening line
-  // (see mascotTrash), or these house lines until those arrive. A new line every few seconds while the prompt is empty
+  // (see mascotTrash), or these house lines until those arrive. A new line every 5 to 8 seconds while the prompt is empty
   // and not in use.
   let i = 0;
   const lines = () => {
@@ -771,10 +773,12 @@ const [MASCOT, MASCOT_SRC] = MASCOTS[Math.floor(Math.random() * MASCOTS.length)]
     const house = [`Go on, type something, ${first}. I dare you.`, `Stronger than Damien’s decaf. Faster than your last deck.`, `${MASCOT_RIVAL} reckons you need help. ${MASCOT_RIVAL}’s wrong. Mostly.`,
       `Faster than Gav round Albert Park. Faster than you, too.`, `I don’t do off-brand, ${first}. Test me.`, `Measure twice, pitch once. You usually measure zero times.`,
       `Zero defects on site. Let’s see about your slides.`, `Hard hat on, ${first}. This could get rough.`];
-    return (st.trash?.length ? st.trash : house).map((x) => `${MASCOT}: ${x}`);
+    return st.trash?.length ? st.trash : house;
   };
   const tick = () => { if (!pr || pr.value || document.activeElement === pr || document.getElementById('home')?.hidden) return; const ls = lines(); if (ls.length) pr.placeholder = ls[i++ % ls.length]; };
-  setTimeout(tick, 1500); setInterval(tick, 5000); }
+  // A new line every 5 to 8 seconds.
+  const loop = () => setTimeout(() => { tick(); loop(); }, 5000 + Math.random() * 3000);
+  setTimeout(tick, 1500); loop(); }
 const st = { pop: null, open: null, mine: new Map(), shared: new Map(), company: null, keys: new Map(), names: {}, grants: new Map(), pending: false, q: '', tab: 'all', ctype: 'pitch_deck', ai: null, page: 'home', layout: (() => { try { return localStorage.getItem('vcs.layout') || 'grid'; } catch { return 'grid'; } })() };
 let db, user, me, priv, admin = false, realAdmin = false, canWrite = true, sampler = null, install = null, mcp = null;
 const subs = new Map();
@@ -1564,7 +1568,7 @@ async function caDownload(it, btn) {
 // Add files: each goes to the asset store, then into this person's own record. One write at a time.
 async function caUpload(files) {
   const u = st.ca.up, kind = CA_KIND[st.tab];
-  if (!admin) return;   // only administrators add client assets; the library is curated
+  if (!admin || kind === 'logo') return;   // only administrators add client assets; logos come only from the Figma sync
   const client = (u.client || '').trim();
   if (!client) { u.msg = 'Enter the client’s name first.'; return refreshPage(); }
   if (!files.length) return;
@@ -1715,7 +1719,7 @@ function clientsView() {
       acts(it))));
   }
   const note = kind === 'logo' ? h('p', { class: 'status', style: 'padding-top:16px', text: 'Logos marked Design system come from the Branded Asset Creator’s Marketing - Client Logos: single-colour Blue Charcoal on a transparent background, made for the customer logo walls. Only use a client’s logo where they have agreed to be named as a customer.' }) : null;
-  return [tabsEl, filt, admin ? add : null, caList(), note].filter(Boolean);
+  return [tabsEl, filt, admin && kind !== 'logo' ? add : null, caList(), note].filter(Boolean);
 }
 // ======================= REPORTS (administrators) =======================
 // Built only from what VisiKit records: documents (via escrow, admin-readable), their template and library-page sources, and AI logs.
@@ -2022,12 +2026,17 @@ function tadminView() {
   const live = (r) => r.status !== 'retired';
   st.taud ||= '';
   const tpls = all.filter((r) => r.kind === 'template' && live(r) && byType(r) && (!st.taud || tplAud(r).includes(st.taud))).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
-  const pages = all.filter((r) => r.kind === 'page' && live(r) && byType(r)).sort((a, b) => a.type.localeCompare(b.type) || String(a.category).localeCompare(String(b.category)) || a.name.localeCompare(b.name));
+  const srcOf = (r) => r.source || 'VisiKit';
+  if (st.tsrc && !all.some((r) => r.kind === 'page' && live(r) && srcOf(r) === st.tsrc)) st.tsrc = '';
+  const pages = all.filter((r) => r.kind === 'page' && live(r) && byType(r) && (!st.taud || pageAud(r).includes(st.taud)) && (!st.tsrc || srcOf(r) === st.tsrc)).sort((a, b) => a.type.localeCompare(b.type) || String(a.category).localeCompare(String(b.category)) || a.name.localeCompare(b.name));
   const retired = all.filter((r) => !live(r) && byType(r));
   const tabsEl = h('div', { class: 'tabs' }, ...[['tpl', `Templates ${tpls.length}`], ['pages', `Pages ${pages.length}`], ['retired', `Retired ${retired.length}`]].map(([k, l]) => h('button', { class: 'tab', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; st.tedit = null; refreshPage(); } }, l)));
   const regSeg = h('div', { class: 'seg', id: 'tad-region', role: 'group', 'aria-label': 'Region' }, ...[['', 'All regions'], ...LIB_REGIONS.map((k) => [k, REGIONS[k].label])].map(([k, l]) => h('button', { 'data-region': k, 'aria-pressed': String(st.tregion === k), onclick: () => { st.tregion = k; refreshPage(); } }, l)));
-  const audSeg = st.tab === 'tpl' ? h('div', { class: 'seg', id: 'tad-aud', role: 'group', 'aria-label': 'Who it’s for' }, ...[['', 'External and internal'], ['external', 'External'], ['internal', 'Internal']].map(([k, l]) => h('button', { 'data-aud': k, 'aria-pressed': String(st.taud === k), onclick: () => { st.taud = k; refreshPage(); } }, l))) : null;
-  const filt = h('div', { class: 'tad-bar' }, tabsEl, regSeg, audSeg,
+  const audSeg = st.tab === 'tpl' || st.tab === 'pages' ? h('div', { class: 'seg', id: 'tad-aud', role: 'group', 'aria-label': 'Who it’s for' }, ...[['', 'External and internal'], ['external', 'External'], ['internal', 'Internal']].map(([k, l]) => h('button', { 'data-aud': k, 'aria-pressed': String(st.taud === k), onclick: () => { st.taud = k; refreshPage(); } }, l))) : null;
+  const srcs = [...new Set(all.filter((r) => r.kind === 'page' && live(r)).map(srcOf))].sort();
+  const srcSel = st.tab === 'pages' ? h('select', { class: 'field sm', id: 'tad-src', 'aria-label': 'Where pages come from', onchange: (e) => { st.tsrc = e.target.value; refreshPage(); } },
+    h('option', { value: '', text: 'All sources' }), ...srcs.map((x) => h('option', { value: x, selected: st.tsrc === x, text: x }))) : null;
+  const filt = h('div', { class: 'tad-bar' }, tabsEl, regSeg, audSeg, srcSel,
     h('span', { class: 'tb-sp' }),
     h('button', { class: 'btn sm', id: 'tad-newpage', onclick: () => newLibPage() }, '+ New page'),
     h('button', { class: 'btn dark sm', id: 'tad-newtpl', onclick: () => { st.tab = 'tpl'; st.tedit = { key: null, d: { name: '', description: '', type: 'pitch_deck', audience: ['external'], pages: [], status: 'draft' } }; refreshPage(); } }, '+ New template'));
@@ -2053,14 +2062,27 @@ function tadminView() {
           ['Retire', async () => { await libSave(t.key, { ...t, status: 'retired' }, 'Retired'); refreshPage(); }]] });
     }) : h('div', { class: 'empty', text: 'No templates here yet. Press + New template.' }));
   }
-  if (st.tab === 'pages') out.push(pages.length ? grouped(pages, (r) => tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), open: () => editLibPage(r),
-    status: { text: r.category || 'Page' },
-    tags: [regTags(r), h('span', { class: 'pill', text: `${TYPES[r.type]} · v${r.version || 1} · in ${all.filter((t) => t.kind === 'template' && t.status !== 'retired' && t.pages.includes(r.key)).length} template(s)` })],
-    actions: [
-      ['Edit design', () => editLibPage(r), 'design'],
-      ['Rename', async () => { const name = prompt('Page name', r.name); if (name == null) return; const category = prompt('Section (for example Cover, Pricing, Closing)', r.category || '') ?? r.category; await libSave(r.key, { ...r, name: name.trim() || r.name, category: (category || '').trim() || r.category }, 'Renamed'); refreshPage(); }],
-      ['Duplicate', async () => { await libSave(`${slug(r.name)}-copy-${Math.random().toString(36).slice(2, 6)}`, { ...structuredClone(r), name: `${r.name} (copy)`, source: 'VisiKit' }, 'Duplicated'); refreshPage(); }],
-      ['Retire', async () => { await libSave(r.key, { ...r, status: 'retired' }, 'Retired'); refreshPage(); }]] })) : h('div', { class: 'empty', text: 'No pages here yet. Press + New page.' }));
+  if (st.tab === 'pages') {
+    const usedIn = (r) => all.filter((t) => t.kind === 'template' && t.status !== 'retired' && t.pages?.includes(r.key)).map((t) => t.name);
+    const pageCard = (r) => { const used = usedIn(r); return tadCard({ key: r.key, title: r.name, prev: libThumb(r, 320, 200), open: () => editLibPage(r),
+      status: { text: pageAud(r).includes('internal') ? (pageAud(r).includes('external') ? 'Internal and external' : 'Internal') : 'External', tone: pageAud(r).includes('internal') ? 'int' : '' },
+      tags: [regTags(r), h('span', { class: 'pill', title: 'Where this page came from', text: `From ${srcOf(r)}` }), h('span', { class: 'pill', text: `${TYPES[r.type]} · v${r.version || 1}` }),
+        h('span', { class: 'tc-used', title: used.join(', '), text: used.length ? `In ${used.length > 2 ? `${used.slice(0, 2).join(', ')} and ${used.length - 2} more` : used.join(' and ')}` : 'Not in any template yet' })],
+      actions: [
+        ['Edit design', () => editLibPage(r), 'design'],
+        ['Rename', async () => { const name = prompt('Page name', r.name); if (name == null) return; const category = prompt('Section (for example Cover, Pricing, Closing)', r.category || '') ?? r.category; await libSave(r.key, { ...r, name: name.trim() || r.name, category: (category || '').trim() || r.category }, 'Renamed'); refreshPage(); }],
+        ['Duplicate', async () => { await libSave(`${slug(r.name)}-copy-${Math.random().toString(36).slice(2, 6)}`, { ...structuredClone(r), name: `${r.name} (copy)`, source: 'VisiKit' }, 'Duplicated'); refreshPage(); }],
+        ['Retire', async () => { await libSave(r.key, { ...r, status: 'retired' }, 'Retired'); refreshPage(); }]] }); };
+    // One collapsible heading per collateral type, then a sub-heading per section (Cover, Pricing, State of the ship…).
+    const bySection = h('div', { class: 'tgroups' }, ...Object.entries(TYPES_PL).filter(([k]) => pages.some((r) => r.type === k)).map(([k, l]) => {
+      const mine = pages.filter((r) => r.type === k), cats = [...new Set(mine.map((r) => r.category || 'Other'))];
+      return h('details', { class: 'tgroup', 'data-type': k, open: !st.tclosed.has(`pages:${k}`), ontoggle: (e) => { const id = `pages:${k}`; if (e.currentTarget.open) st.tclosed.delete(id); else st.tclosed.add(id); } },
+        h('summary', {}, h('span', { text: l }), h('span', { class: 'gcount', text: String(mine.length) })),
+        h('div', { class: 'tsecs' }, ...cats.map((c) => { const rows = mine.filter((r) => (r.category || 'Other') === c);
+          return h('section', { class: 'tsec', 'data-cat': c }, h('h4', { class: 'tsub' }, h('span', { text: c }), h('span', { class: 'gcount', text: String(rows.length) })), h('div', { class: 'tgrid2' }, ...rows.map(pageCard))); })));
+    }));
+    out.push(pages.length ? bySection : h('div', { class: 'empty', text: st.taud || st.tsrc ? 'No pages match these filters.' : 'No pages here yet. Press + New page.' }));
+  }
   if (st.tab === 'retired') out.push(retired.length ? grouped(retired, (r) => tadCard({ key: r.key, title: r.name,
     prev: r.kind === 'page' ? libThumb(r, 320, 200) : libPage(r.pages?.[0]) ? libThumb(libPage(r.pages[0]), 320, 200) : null,
     status: { text: 'Retired', tone: 'off' }, tags: [h('span', { class: 'pill', text: `${r.kind === 'page' ? 'Page' : 'Template'} · ${TYPES[r.type]} · v${r.version || 1}` })],

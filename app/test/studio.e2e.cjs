@@ -207,7 +207,7 @@ function mockRuntime({ uid, people }) {
   await menu(alice, 'home');
 
   ok(/^\/_blob\/[0-9a-f]{32}$/.test(await alice.getAttribute('#ask-mascot', 'src')) && (await alice.getAttribute('#ask-mascot', 'alt')) === '', 'a Vin or Vee character sits in the Home prompt in place of the search icon');
-  { const nm = await alice.getAttribute('#ask-mascot', 'data-name'); ok(['Vin', 'Vee'].includes(nm) && (await alice.getAttribute('#prompt', 'placeholder')).startsWith(`${nm}: `) && (await alice.getAttribute('#ask-mascot', 'title')) === `Hi, I’m ${nm}`, 'the prompt is named after the character showing'); }
+  { const nm = await alice.getAttribute('#ask-mascot', 'data-name'); ok(['Vin', 'Vee'].includes(nm) && !(await alice.getAttribute('#prompt', 'placeholder')).startsWith(`${nm}:`) && !!(await alice.getAttribute('#prompt', 'placeholder')) && (await alice.getAttribute('#ask-mascot', 'title')) === `Hi, I’m ${nm}`, 'the prompt is named after the character showing'); }
   ok((await alice.$eval('#ask', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(255, 255, 255)' && (await alice.$eval('#ask-mascot', (e) => e.getAttribute('width'))) === '28', 'the Home prompt is white with a small character');
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
@@ -256,7 +256,7 @@ function mockRuntime({ uid, people }) {
     ok(store.get('clientup/u_dean').items.length === 0, 'removing an image takes it out of the library');
     ok(!violations.length, 'client assets stay inside the access rules');
     await dean.click('#side [data-nav="clients"][data-tab="logos"]'); await dean.waitForSelector('#ca-list .bcard');
-    ok(!!(await dean.$('#ca-add')), 'administrators can still add client logos');
+    ok(!(await dean.$('#ca-add')) && !!(await dean.$('#fig-sync')), 'logos are only added through the Figma sync, even for administrators');
     ok(!(await dean.$('#ca-list [data-act="rm"]')) && !!(await dean.$('#ca-list [data-act="dl"]')), 'logos can only be downloaded, never removed, even by administrators');
     await dean.click('#mark'); await dean.waitForSelector('.card');
   }
@@ -807,6 +807,15 @@ function mockRuntime({ uid, people }) {
       await dean.click('#tad-aud [data-aud=""]');
     }
     await dean.click('#tad-region [data-region=""]'); await dean.click('#pg-body .tab:has-text("Pages")'); await dean.waitForSelector(card);
+    ok(!!(await dean.$(`#pg-body details.tgroup[data-type="proposal"] .tsec .tsub`)) && (await dean.textContent(card)).includes('From ') && /External|Internal/.test(await dean.textContent(`${card} .tc-status`)), 'Pages are divided by type, then by section, and each says who it’s for and where it comes from');
+    await dean.click('#tad-aud [data-aud="internal"]'); await wait(200);
+    const intOnly = !(await dean.$(card));
+    await dean.click('#tad-aud [data-aud=""]'); await dean.waitForSelector(card);
+    const src = await dean.$eval('#tad-src', (e) => [...e.options].map((o) => o.value).find((v) => v && v !== 'VisiKit') || '');
+    if (src) { await dean.selectOption('#tad-src', src); await wait(200); }
+    const srcOk = !src || (await dean.$$eval('#pg-body .tcard2', (cs, s2) => cs.every((c) => c.textContent.includes(`From ${s2}`)), src));
+    if (src) { await dean.selectOption('#tad-src', ''); await dean.waitForSelector(card); }
+    ok(intOnly && srcOk, 'Pages filter by internal or external, and by where they come from');
     await dean.click(`${card} .rg[data-rg="UK"]`); await dean.waitForSelector(`${card} .rg[data-rg="UK"][aria-pressed="true"]`);
     ok(JSON.stringify(store.get('library/prop-back').regions) === '["UK"]' && store.get('library/prop-back').version === 1, 'a page can be tagged for a region from its card, without a new version');
     await dean.click('#tad-region [data-region="AU"]'); await wait(200);
