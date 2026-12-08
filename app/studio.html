@@ -181,6 +181,12 @@ a.card{color:inherit;text-decoration:none}
 @media(max-width:700px){.hrecent{width:310px}.hr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ask{display:flex;align-items:center;gap:10px;height:52px;border-radius:99px;background:var(--pill);border:1px solid color-mix(in srgb,var(--line),var(--icon) 15%);padding:0 8px 0 18px}
 .ask svg{flex:none;color:var(--soft)}
+.el.imgslot{background:repeating-linear-gradient(135deg,rgba(138,148,158,.16) 0 18px,rgba(138,148,158,.24) 18px 36px)}
+.el.imgslot .slot-l{display:none}
+#pg-live .el.imgslot{outline:4px dashed rgba(138,148,158,.85);outline-offset:-4px;display:grid;place-items:center;text-align:center}
+#pg-live .el.imgslot .slot-l{display:grid;gap:6px;color:#5c6670;font:500 30px/1.2 "Funnel Sans",sans-serif;padding:20px;pointer-events:none}
+#pg-live .el.imgslot .slot-l small{font-size:20px;font-weight:400}
+#pg-live .el.imgslot.drop,#pg-live .el[data-type=image].drop{outline:6px solid var(--green);outline-offset:-6px}
 .ask-mascot{flex:none;width:28px;height:28px;object-fit:contain;margin:0 6px 0 2px;filter:drop-shadow(0 4px 6px rgba(31,41,51,.18));transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .home-ask:focus-within .ask-mascot,.home-ask:hover .ask-mascot{transform:rotate(-6deg) scale(1.08)}
 @media (prefers-reduced-motion:reduce){.ask-mascot{transition:none}}
@@ -2528,6 +2534,7 @@ function elNode(e) {
       Object.assign(n.style, { overflow: 'hidden', borderRadius: `${p.radius || 0}px`, opacity: p.opacity ?? 1 });
       n.append(img);
     }
+    else if (p.slot) { n.classList.add('imgslot'); Object.assign(n.style, { borderRadius: `${p.radius || 0}px` }); n.append(h('span', { class: 'slot-l' }, h('b', { text: p.label || 'Add image' }), h('small', { text: 'Drop a photo here, or double-click' }))); }
     else Object.assign(n.style, { background: HEX.c10, borderRadius: `${p.radius || 0}px` });
   } else if (e.type === 'logo') {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -2599,6 +2606,15 @@ function addEl(kind) {
   mutate((d) => { const p = d.pages.find((x) => x.id === curPage().id); e.z = Math.max(0, ...p.els.map((x) => x.z ?? 0)) + 1; p.els.push(stamp(e)); });
   ed.sel = e.id; paint();
 }
+// Image slots: fill or replace any picture by double-clicking an empty slot, dropping a photo onto it, or the Image panel.
+async function edImage(id, file) {
+  if (!file || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { setSave('Use a PNG, JPG, WebP or GIF image.', 'err'); return; }
+  const as = await claude.use('assets'); if (!as) { setSave('Image uploads aren’t available here.', 'err'); return; }
+  setSave('Uploading image…');
+  try { const r = await as.upload(file); setEl(id, null, { src: r.url, fit: 'cover', inner: undefined, alt: (file.name || '').replace(/\.[a-z0-9]+$/i, '').slice(0, 120) }); paint(); setSave('Image added'); }
+  catch (e) { console.error(e); setSave('That image couldn’t be uploaded. Try again.', 'err'); }
+}
+function pickImage(id) { const i = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true, onchange: () => { edImage(id, i.files[0]); i.remove(); } }); document.body.append(i); i.click(); }
 function setEl(id, patch, props, history = true) {
   mutate((d) => { const e = d.pages.flatMap((p) => p.els).find((x) => x.id === id); if (!e || lockedFor(e)) return; Object.assign(e, patch); if (props) e.props = { ...e.props, ...props }; stamp(e); }, history);
 }
@@ -3032,7 +3048,12 @@ function paintStage() {
     n.addEventListener('pointerdown', (ev) => (ed.fix ? fixClick(ev, e) : startDrag(ev, e, 'move')));
     if (e.type === 'text') n.addEventListener('dblclick', () => { if (!ed.fix) enterText(e.id); });
     // a second press on the same image within 400 ms starts cropping (the first press re-renders the page, so dblclick can't be used)
-    if (e.type === 'image') n.addEventListener('pointerdown', (ev) => { if (ed.fix) return; const t = Date.now(), l = ed.lastDown; ed.lastDown = { id: e.id, t }; if (l?.id === e.id && t - l.t < 400) { ed.lastDown = null; ev.stopImmediatePropagation(); startCrop(e); } }, true);
+    if (e.type === 'image') n.addEventListener('pointerdown', (ev) => { if (ed.fix) return; const t = Date.now(), l = ed.lastDown; ed.lastDown = { id: e.id, t }; if (l?.id === e.id && t - l.t < 400) { ed.lastDown = null; ev.stopImmediatePropagation(); if (!safeSrc(e.props.src)) { if (canEdit() && !lockedFor(e)) pickImage(e.id); } else startCrop(e); } }, true);
+    if (e.type === 'image' && canEdit()) {
+      n.addEventListener('dragover', (ev) => { if ([...(ev.dataTransfer?.items || [])].some((x) => x.kind === 'file')) { ev.preventDefault(); ev.stopPropagation(); n.classList.add('drop'); } });
+      n.addEventListener('dragleave', () => n.classList.remove('drop'));
+      n.addEventListener('drop', (ev) => { const f = ev.dataTransfer?.files?.[0]; if (!f) return; ev.preventDefault(); ev.stopPropagation(); n.classList.remove('drop'); if (!lockedFor(e)) { ed.sel = e.id; edImage(e.id, f); } });
+    }
   }
   root.addEventListener('pointerdown', (ev) => { if (ed.fix && ev.target === root) fixClick(ev, null); });
   if (!ed.fix) drawSelection(); fixPins(); paintFix();
@@ -3238,7 +3259,9 @@ function paintProps() {
       p.inner ? h('div', { class: 'btns' }, h('button', { class: 'pill', id: 'p-uncrop', disabled: ro, onclick: () => set({ inner: undefined, fit: 'cover' }) }, 'Reset crop')) : null,
       cropping ? h('p', { class: 'status', id: 'p-crophint', text: 'Drag the image to move it inside its frame, and drag a corner to resize it. Arrow keys nudge it. Press Enter or Esc when you’re done.' }) : null,
       h('div', { class: 'pgrid' }, num('Corner', p.radius || 0, (v) => set({ radius: Math.max(0, v) }), { min: 0 }), num('Opacity %', p.opacity ?? 1, (v) => set({ opacity: Math.min(1, Math.max(0, v)) }), { mult: 100, min: 0, max: 100 })),
-      h('p', { class: 'status', text: 'Replacing images and uploading client logos come in the next update.' })));
+      h('div', { class: 'btns' }, h('button', { class: 'pill', id: 'p-img', disabled: ro, onclick: () => pickImage(e.id) }, safeSrc(p.src) ? 'Replace image' : 'Add image'),
+        safeSrc(p.src) && p.slot ? h('button', { class: 'pill', id: 'p-img-clear', disabled: ro, onclick: () => set({ src: '', inner: undefined }) }, 'Empty the slot') : null),
+      h('p', { class: 'status', text: 'You can also drop a photo straight onto the picture.' })));
   } else if (e.type === 'logo') {
     out.push(sec('Logo', h('p', { class: 'status', text: 'The official Visibuild mark. Use Blue Charcoal on light backgrounds and Electric Green or White on dark ones.' }),
       swatches(p.variant, (k) => set({ variant: k }), SWATCHES.filter(([k]) => ['charcoal', 'green', 'white'].includes(k)))));
@@ -3319,6 +3342,8 @@ const libTemplates = (type, reg = st.region) => [...(st.lib?.values() || [])].fi
 const libPage = (key) => { const r = st.lib?.get(key); return r?.kind === 'page' ? r : null; };
 function fillPlaceholders(t, v) {
   if (typeof t !== 'string') return t;
+  // Per-page tokens from the template (pageFill): the same library page can appear several times, each filled differently.
+  if (v.tokens) for (const [k, val] of Object.entries(v.tokens)) if (k && typeof val === 'string') t = t.split(k).join(val);
   if (v.client) t = t.replace(/\[(client name|client company|client)\]/gi, v.client);
   if (v.project) t = t.replace(/\[(project name|proposed project|project)\]/gi, v.project);
   if (v.module) t = t.replace(/\[module name\]/gi, v.module);
@@ -3340,7 +3365,7 @@ function libThumb(rec, maxW, maxH) { return scaledPage({ bg: rec.page.bg, els: r
 async function createFromTemplate(tpl, { title, client, project, audience }) {
   await loadLib();
   const vals = { client: client?.trim(), project: project?.trim() };
-  const pages = tpl.pages.map((k, i) => libPage(k)).filter(Boolean).map((r, i) => copyLibPage(r, i + 1, vals));
+  const pages = tpl.pages.map((k, i) => [libPage(k), tpl.pageFill?.[i]]).filter(([r]) => r).map(([r, f], i) => copyLibPage(r, i + 1, { ...vals, tokens: f || null }));
   if (!pages.length) throw new Error('template pages missing');
   return createDoc({ type: tpl.type, title: title?.trim() || (client ? `${tpl.name.replace(/^One-pager: /, '')} for ${client}` : tpl.name), client: client || '', project: project || '', pages, template: { key: tpl.key, version: tpl.version }, audience });
 }
@@ -3842,10 +3867,11 @@ async function buildFromFlow(tpl, a) {
   const mods = tpl.type === 'proposal' ? (a.modules || []) : [];
   const vals = { client, project, clientLead: (a.clientLead || '').trim(), rep: (a.rep ?? me?.name ?? '').trim(), monthYear: new Date().toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }), fee: a.clientType !== 'partner' ? (await loadPricing(), feeFor(a.turnover)) : null };
   const pages = [];
-  for (const key of keys) {
+  const same = keys.length === tpl.pages.length && keys.every((k, j) => k === tpl.pages[j]);
+  for (const [j, key] of keys.entries()) {
     const rec = libPage(key); if (!rec) continue;
     const copies = key === 'prop-module' && mods.length ? mods : [null];
-    for (const m of copies) pages.push(copyLibPage(rec, pages.length + 1, { ...vals, module: m }));
+    for (const m of copies) pages.push(copyLibPage(rec, pages.length + 1, { ...vals, ...(a.tokens || {}), module: m, tokens: { ...(same ? tpl.pageFill?.[j] : null), ...(a.tokens || {}) } }));
   }
   if (!pages.length) throw new Error('template pages missing');
   if (tpl.type === 'proposal') {   // number pages by position: 01 after the cover, on through the back cover's predecessor

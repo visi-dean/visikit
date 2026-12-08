@@ -939,6 +939,24 @@ function mockRuntime({ uid, people }) {
     ok((await dean.textContent('#tq-missing')).includes('As an administrator you can create it anyway') && !!(await dean.$('#tq-force')), 'administrators get Create anyway when required details are missing');
     await dean.click('#tq-force'); await dean.waitForSelector('#pg-live', { timeout: 15000 });
     ok((await dean.$$('.thumb-pg')).length > 1, 'Create anyway makes the document with the details left to fill in');
+    {
+      // Image slots: an empty picture shows an Add image box; the panel or a drop fills it, and it can be emptied again.
+      await dean.evaluate(() => mutate((d) => { d.pages.filter((p) => !p.del).sort((a, b) => a.ord - b.ord)[0].els.push({ id: 'slot1', type: 'image', x: 200, y: 200, w: 600, h: 400, z: 90, ts: 0, props: { src: '', slot: true, label: 'Site photo' } }); }));
+      await dean.waitForSelector('#pg-live .el.imgslot[data-id="slot1"]', { timeout: 5000 });
+      ok((await dean.textContent('#pg-live .el[data-id="slot1"]')).includes('Site photo'), 'an empty image slot shows its label while editing');
+      await dean.click('#pg-live .el[data-id="slot1"]'); await dean.waitForSelector('#p-img');
+      ok((await dean.textContent('#p-img')) === 'Add image', 'the Image panel offers Add image for an empty slot');
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+      const [fc] = await Promise.all([dean.waitForEvent('filechooser'), dean.click('#p-img')]);
+      await fc.setFiles({ name: 'site.png', mimeType: 'image/png', buffer: png });
+      await dean.waitForSelector('#pg-live .el[data-id="slot1"]:not(.imgslot)', { timeout: 5000 }).catch(() => {});
+      ok(!(await dean.$('#pg-live .el.imgslot[data-id="slot1"]')) && (await dean.evaluate(() => window.__lastUpload)) === 'site.png', 'Add image uploads the photo into the slot');
+      await dean.click('#pg-live .el[data-id="slot1"]'); await dean.waitForSelector('#p-img-clear');
+      ok((await dean.textContent('#p-img')) === 'Replace image', 'a filled slot offers Replace image');
+      await dean.click('#p-img-clear'); await dean.waitForSelector('#pg-live .el.imgslot[data-id="slot1"]', { timeout: 5000 }).catch(() => {});
+      ok(!!(await dean.$('#pg-live .el.imgslot[data-id="slot1"]')), 'Empty the slot puts the Add image box back');
+      ok((await dean.evaluate(() => fillPlaceholders('[Section number] [Section name] for [client]', { client: 'Acme', tokens: { '[Section number]': '02', '[Section name]': 'The engine room' } }))) === '02 The engine room for Acme', 'a template fills each copy of a reused page with its own text');
+    }
     await dean.click('#mark'); await wait(300);
   }
   if (process.env.SHOTS) {
