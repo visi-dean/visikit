@@ -756,8 +756,8 @@ function mockRuntime({ uid, people }) {
     // Internal documents: internal library pages first, external ones folded into one collapsed External pages group.
     await menu(dean, 'create'); await dean.click('#aud-create [data-aud="internal"]'); await dean.waitForSelector('#c-title');
     await dean.fill('#c-title', 'Internal update'); await dean.click('#c-go'); await dean.waitForSelector('#ed-lib details.lgroup');
-    const ext = await dean.evaluate(() => { const d = document.querySelector('#ed-lib details.ext'); return { ext: !!d, open: !!d?.open, n: d?.querySelectorAll('.libpg').length || 0, label: d?.querySelector('summary')?.textContent || '', others: document.querySelectorAll('#ed-lib details.lgroup:not(.ext):not(.inuse)').length }; });
-    ok(ext.ext && !ext.open && ext.n > 0 && ext.label.startsWith('External pages') && ext.others === 0 && (await dean.isVisible('#ed-lib-noint')), 'in an internal document, external library pages sit in a collapsed External pages group');
+    const ext = await dean.evaluate(() => { const d = document.querySelector('#ed-lib details.ext'); return { ext: !!d, open: !!d?.open, n: d?.querySelectorAll('.libpg').length || 0, label: d?.querySelector('summary')?.textContent || '', others: document.querySelectorAll('#ed-lib details.lgroup:not(.ext):not(.inuse)').length, last: document.querySelector('#ed-lib').lastElementChild === d }; });
+    ok(ext.last && ext.ext && !ext.open && ext.n > 0 && ext.label.startsWith('External pages') && ext.others === 0 && (await dean.isVisible('#ed-lib-noint')), 'in an internal document, external library pages sit in a collapsed External pages group');
     await menu(dean, 'create'); await dean.click('#aud-create [data-aud="external"]'); await dean.waitForSelector('#c-client');
     await dean.click('#mark'); await dean.waitForSelector('.card');
   }
@@ -966,6 +966,13 @@ function mockRuntime({ uid, people }) {
       ok((await dean.textContent('#p-img')) === 'Replace image', 'a filled slot offers Replace image');
       await dean.click('#p-img-clear'); await dean.waitForSelector('#pg-live .el.imgslot[data-id="slot1"]', { timeout: 5000 }).catch(() => {});
       ok(!!(await dean.$('#pg-live .el.imgslot[data-id="slot1"]')), 'Empty the slot puts the Add image box back');
+      // Brand background: the mark with an inner glow; colours editable in Properties.
+      await dean.evaluate(() => mutate((d) => { d.pages.filter((p) => !p.del).sort((a, b) => a.ord - b.ord)[0].els.push({ id: 'bbg1', type: 'shape', x: 0, y: 0, w: 400, h: 300, z: 0, ts: 0, props: { shape: 'brand', fill: 'midgreen', glow: 'glow' } }); }));
+      await dean.waitForSelector('#pg-live .el[data-id="bbg1"] svg filter', { timeout: 5000 }).catch(() => {});
+      await dean.evaluate(() => { const n = document.querySelector('#pg-live .el[data-id="bbg1"]'); n.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 1, clientY: 1 })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); });
+      await dean.waitForSelector('#ed-props:has-text("Brand background")', { timeout: 3000 }).catch(() => {});
+      ok(!!(await dean.$('#pg-live .el[data-id="bbg1"] svg path')) && (await dean.textContent('#ed-props').catch(() => '')).includes('Logo glow colour'), 'a brand background draws the Visibuild mark, with background and glow colours in Properties');
+      await dean.evaluate(() => mutate((d) => { for (const p of d.pages) p.els = p.els.filter((e) => e.id !== 'bbg1'); }));
       // Double-clicking any text, even one that isn't selected yet, starts editing it.
       await dean.keyboard.press('Escape'); await wait(200);
       const tid = await dean.evaluate(() => [...document.querySelectorAll('#pg-live .el[data-type="text"]')].find((n) => { const r = n.getBoundingClientRect(); return r.width > 20 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.el') === n; })?.dataset.id || null);
