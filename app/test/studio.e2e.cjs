@@ -206,6 +206,7 @@ function mockRuntime({ uid, people }) {
   ok(true, 'switching back to External brings the client field back');
   await menu(alice, 'home');
 
+  ok(/^\/_blob\/[0-9a-f]{32}$/.test(await alice.getAttribute('#ask-mascot', 'src')) && (await alice.getAttribute('#ask-mascot', 'alt')) === '', 'a Vin or Vee character sits in the Home prompt in place of the search icon');
   // Frame: top bar + sidebar instead of the floating bottom menu.
   ok(!(await alice.$('#dock')) && await alice.isVisible('#side') && !(await alice.$('#new-btn')) && !(await alice.$('#q-top')), 'top bar (no search box, no New button) and sidebar replace the bottom menu');
   await alice.evaluate(() => { document.querySelector('[data-nav="kb"][data-tab="quotes"]').click(); }); await alice.waitForSelector('#pg-body .kb-src');

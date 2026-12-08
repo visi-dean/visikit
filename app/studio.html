@@ -181,6 +181,9 @@ a.card{color:inherit;text-decoration:none}
 @media(max-width:700px){.hrecent{width:310px}.hr-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ask{display:flex;align-items:center;gap:10px;height:52px;border-radius:99px;background:var(--pill);border:1px solid color-mix(in srgb,var(--line),var(--icon) 15%);padding:0 8px 0 18px}
 .ask svg{flex:none;color:var(--soft)}
+.ask-mascot{flex:none;width:48px;height:48px;object-fit:contain;margin:-14px -4px -6px -10px;filter:drop-shadow(0 4px 6px rgba(31,41,51,.18));transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.home-ask:focus-within .ask-mascot,.home-ask:hover .ask-mascot{transform:rotate(-6deg) scale(1.08)}
+@media (prefers-reduced-motion:reduce){.ask-mascot{transition:none}}
 .ask input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
 .ask input::placeholder{color:var(--icon)}
 .ask .go{border:0;background:var(--ink);color:var(--canvas);width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
@@ -681,7 +684,7 @@ body.doc-mode .tb-center{display:none}
       </div>
       <div id="home-aud" class="home-aud"></div>
       <form class="ask home-ask" id="ask" autocomplete="off">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <img class="ask-mascot" id="ask-mascot" alt="" width="48" height="48" hidden>
     <input id="prompt" placeholder="Describe what you need, or search your collateral" aria-label="Ask AI or search">
     <button class="go" id="go" type="submit" aria-label="Send" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   </form>
@@ -751,6 +754,9 @@ const aesFromRaw = (raw) => S.importKey('raw', raw, 'AES-GCM', true, ['encrypt',
 async function newDocKey() { const k = await S.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); return { key: k, raw: b64(await S.exportKey('raw', k)) }; }
 async function wrapFor(pubJwk, rawB64) { const pub = await S.importKey('jwk', pubJwk, RSA, false, ['encrypt']); return b64(await S.encrypt(RSA, pub, unb64(rawB64))); }
 
+// Vin and Vee, the VisiKit characters: one greets you in the Home prompt, picked at random on each visit.
+const MASCOTS = ['/_blob/a7bb932a2262318115d9398530adf237', '/_blob/b6fddd465f687ac2e11bc7c5438b2dc0', '/_blob/d8d9a97e3076f37fb4810cfc1ecf3945', '/_blob/478816bb9e72c9291438a9af98524d2b', '/_blob/c331ed63adffb0c1d460d2e2332f8803', '/_blob/ab196938a2da63d36b48a8c575e6bbeb'];
+{ const m = document.getElementById('ask-mascot'); if (m) { m.onload = () => { m.hidden = false; }; m.onerror = () => { m.hidden = true; }; m.src = MASCOTS[Math.floor(Math.random() * MASCOTS.length)]; } }
 const st = { pop: null, open: null, mine: new Map(), shared: new Map(), company: null, keys: new Map(), names: {}, grants: new Map(), pending: false, q: '', tab: 'all', ctype: 'pitch_deck', ai: null, page: 'home', layout: (() => { try { return localStorage.getItem('vcs.layout') || 'grid'; } catch { return 'grid'; } })() };
 let db, user, me, priv, admin = false, realAdmin = false, canWrite = true, sampler = null, install = null, mcp = null;
 const subs = new Map();
